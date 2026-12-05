@@ -52,8 +52,8 @@ class VideoPlan(BaseModel):
 def generate_script_with_retry(client: genai.Client, prompt: str) -> dict:
     models_to_try = [
         ("gemini-3.8-flash", 3),
-        ("gemini-3.8-flash-lite", 2),
-        ("gemini-2.5-flash-lite", 2),
+        ("gemini-3.5-flash-lite", 3),
+        ("gemini-3-flash-preview", 2),
     ]
     last_err = None
     for model_name, max_attempts in models_to_try:
@@ -73,7 +73,7 @@ def generate_script_with_retry(client: genai.Client, prompt: str) -> dict:
                 # Retry on transient 503/429 overload errors; skip immediately on 404
                 if "404" in err_str or "NOT_FOUND" in err_str:
                     break
-                time.sleep(5 * (attempt + 1))
+                time.sleep(8 * (attempt + 1))
     raise RuntimeError(f"All Gemini models unavailable after retries: {last_err}")
 
 async def synthesize_audio(text: str, voice_id: str, out_path: str):
