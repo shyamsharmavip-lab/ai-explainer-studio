@@ -1,4 +1,4 @@
-import os, sys, json, asyncio, requests
+import os, sys, json, time, asyncio, requests
 from google import genai
 from pydantic import BaseModel
 import edge_tts
@@ -49,6 +49,33 @@ class VideoPlan(BaseModel):
     aspect_ratio: str
     beats: list[Beat]
 
+def generate_script_with_retry(client: genai.Client, prompt: str) -> dict:
+    models_to_try = [
+        ("gemini-3.8-flash", 3),
+        ("gemini-3.8-flash-lite", 2),
+        ("gemini-2.5-flash-lite", 2),
+    ]
+    last_err = None
+    for model_name, max_attempts in models_to_try:
+        for attempt in range(max_attempts):
+            try:
+                print(f"[Gemini] Trying {model_name} (attempt {attempt + 1}/{max_attempts})...")
+                res = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config={"response_mime_type": "application/json", "response_schema": VideoPlan},
+                )
+                return json.loads(res.text)
+            except Exception as e:
+                last_err = e
+                err_str = str(e)
+                print(f"[Gemini warning] {model_name} failed: {err_str}")
+                # Retry on transient 503/429 overload errors; skip immediately on 404
+                if "404" in err_str or "NOT_FOUND" in err_str:
+                    break
+                time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"All Gemini models unavailable after retries: {last_err}")
+
 async def synthesize_audio(text: str, voice_id: str, out_path: str):
     clean_text = (text or "Let us examine this step.").strip()
     for attempt in range(3):
@@ -71,12 +98,7 @@ async def run():
         Keep each narration 12-22 words. Alternate visual_type across TITLE_SLAM, TERMINAL_LOG, QUIZ_CARD, and STICKY_CHECKLIST.
         Include 3 concise bullets or code lines per beat."""
 
-        res = client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents=prompt,
-            config={"response_mime_type": "application/json", "response_schema": VideoPlan},
-        )
-        plan = json.loads(res.text)
+        plan = generate_script_with_retry(client, prompt)
         plan["aspect_ratio"] = ASPECT_RATIO
 
         notify_webhook("SYNTHESIZING_AUDIO", 45)
