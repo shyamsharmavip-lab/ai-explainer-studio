@@ -1,19 +1,26 @@
 import React from "react";
 import { Composition } from "remotion";
-import { MainVideo } from "./MainVideo";
 import manifest from "./manifest.json";
+import { CloudWalkthroughComposition, VideoPlan } from "./CloudWalkthroughTemplate";
+
+const plan = manifest as unknown as VideoPlan;
 
 export const RemotionRoot: React.FC = () => {
-  const totalFrames = manifest.beats.reduce((sum, b) => sum + b.durationInFrames, 0) || 300;
-  const isVertical = manifest.aspect_ratio === "9:16";
+  const isPortrait = plan.aspect_ratio === "9:16";
+  const totalFrames = Math.max(
+    180,
+    (plan.beats || []).reduce((acc, b) => acc + (b.durationInFrames || 180), 0)
+  );
+
   return (
     <Composition
       id="ExplainerVideo"
-      component={MainVideo}
+      component={CloudWalkthroughComposition}
       durationInFrames={totalFrames}
       fps={60}
-      width={isVertical ? 1080 : 1920}
-      height={isVertical ? 1920 : 1080}
+      width={isPortrait ? 1080 : 1920}
+      height={isPortrait ? 1920 : 1080}
+      defaultProps={{ plan }}
     />
   );
 };
