@@ -50,24 +50,138 @@ export interface VideoPlan {
   beats: Beat[];
 }
 
+interface NicheTheme {
+  primaryBlue: string;
+  gradientTop: string;
+  gradientMid: string;
+  gradientBottom: string;
+  hillLight: string;
+  hillMid: string;
+  hillDark: string;
+  pineLight: string;
+  pineDark: string;
+  deepNavy: string;
+  actionBlue: string;
+  white: string;
+  tealAccent: string;
+  badgeIcon: string;
+}
+
 /**
- * 60-30-10 Color Palette System
- * 60% Primary (#00A1E0 Sky Blue Canvas)
- * 30% Secondary (#FFFFFF Crisp Interface)
- * 10% Accent (#2EC4B6 Teal Action Highlights)
+ * Niche-Matched 60-30-10 Color Theme System
+ * 60% Primary Atmosphere | 30% Crisp White Interface | 10% High-Contrast Accent
  */
-const PALETTE = {
-  primaryBlue: "#00A1E0",
-  deepNavy: "#032D60",     // Contrast Ratio > 12:1 against #FFFFFF and #E6F4FD
-  actionBlue: "#0176D3",
-  white: "#FFFFFF",
-  tealAccent: "#2EC4B6",   // Strictly for callout circles, button rings & progress highlights
+const NICHE_THEMES: Record<string, NicheTheme> = {
+  salesforce_agentforce: {
+    primaryBlue: "#00A1E0",
+    gradientTop: "#E8F6FE",
+    gradientMid: "#BCE3FA",
+    gradientBottom: "#0077B6",
+    hillLight: "#6EC2EE",
+    hillMid: "#2A8FD4",
+    hillDark: "#0F5C99",
+    pineLight: "#134E7A",
+    pineDark: "#0D3C61",
+    deepNavy: "#032D60",
+    actionBlue: "#0176D3",
+    white: "#FFFFFF",
+    tealAccent: "#2EC4B6",
+    badgeIcon: "☁",
+  },
+  microsoft: {
+    primaryBlue: "#0078D4",
+    gradientTop: "#EBF5FF",
+    gradientMid: "#C7E0F4",
+    gradientBottom: "#004578",
+    hillLight: "#71AFE5",
+    hillMid: "#2B88D8",
+    hillDark: "#106EBE",
+    pineLight: "#005A9E",
+    pineDark: "#004578",
+    deepNavy: "#102A43",
+    actionBlue: "#005A9E",
+    white: "#FFFFFF",
+    tealAccent: "#00B7C3",
+    badgeIcon: "⊞",
+  },
+  ai_llm_ml: {
+    primaryBlue: "#6366F1",
+    gradientTop: "#EEF2FF",
+    gradientMid: "#C7D2FE",
+    gradientBottom: "#3730A3",
+    hillLight: "#A5B4FC",
+    hillMid: "#6366F1",
+    hillDark: "#4338CA",
+    pineLight: "#3730A3",
+    pineDark: "#312E81",
+    deepNavy: "#1E1B4B",
+    actionBlue: "#4F46E5",
+    white: "#FFFFFF",
+    tealAccent: "#10B981",
+    badgeIcon: "🧠",
+  },
+  claude_agents: {
+    primaryBlue: "#D97757",
+    gradientTop: "#FDF4F0",
+    gradientMid: "#F7D9CC",
+    gradientBottom: "#9A3412",
+    hillLight: "#FDBA74",
+    hillMid: "#EA580C",
+    hillDark: "#C2410C",
+    pineLight: "#9A3412",
+    pineDark: "#7C2D12",
+    deepNavy: "#291D18",
+    actionBlue: "#C25938",
+    white: "#FFFFFF",
+    tealAccent: "#F59E0B",
+    badgeIcon: "✦",
+  },
+  dev_math: {
+    primaryBlue: "#0284C7",
+    gradientTop: "#F0F9FF",
+    gradientMid: "#BAE6FD",
+    gradientBottom: "#075985",
+    hillLight: "#7DD3FC",
+    hillMid: "#0EA5E9",
+    hillDark: "#0369A1",
+    pineLight: "#075985",
+    pineDark: "#0C4A6E",
+    deepNavy: "#0F172A",
+    actionBlue: "#0369A1",
+    white: "#FFFFFF",
+    tealAccent: "#38BDF8",
+    badgeIcon: "∑",
+  },
+  fresher_guide: {
+    primaryBlue: "#059669",
+    gradientTop: "#ECFDF5",
+    gradientMid: "#A7F3D0",
+    gradientBottom: "#065F46",
+    hillLight: "#6EE7B7",
+    hillMid: "#10B981",
+    hillDark: "#047857",
+    pineLight: "#065F46",
+    pineDark: "#064E3B",
+    deepNavy: "#064E3B",
+    actionBlue: "#047857",
+    white: "#FFFFFF",
+    tealAccent: "#FBBF24",
+    badgeIcon: "🚀",
+  },
 };
+
+function resolveTheme(slug?: string): NicheTheme {
+  if (!slug) return NICHE_THEMES.salesforce_agentforce;
+  return NICHE_THEMES[slug.toLowerCase().trim()] || NICHE_THEMES.salesforce_agentforce;
+}
 
 /**
  * LAYER 1 (Gradient Background) + LAYER 2 (Decorative Clouds & Landscape Silhouettes)
  */
-const BackgroundAndCloudsLayer: React.FC<{ isPortrait: boolean }> = ({ isPortrait }) => {
+const BackgroundAndCloudsLayer: React.FC<{ isPortrait: boolean; theme: NicheTheme }> = ({
+  isPortrait,
+  theme,
+}) => {
   const frame = useCurrentFrame();
   const cloudDriftRight = interpolate(frame, [0, 360], [0, 32]);
   const cloudDriftLeft = interpolate(frame, [0, 360], [0, -26]);
@@ -75,7 +189,7 @@ const BackgroundAndCloudsLayer: React.FC<{ isPortrait: boolean }> = ({ isPortrai
   return (
     <AbsoluteFill
       style={{
-        background: `linear-gradient(180deg, #E8F6FE 0%, #BCE3FA 38%, ${PALETTE.primaryBlue} 88%, #0077B6 100%)`,
+        background: `linear-gradient(180deg, ${theme.gradientTop} 0%, ${theme.gradientMid} 38%, ${theme.primaryBlue} 88%, ${theme.gradientBottom} 100%)`,
         overflow: "hidden",
       }}
     >
@@ -87,33 +201,44 @@ const BackgroundAndCloudsLayer: React.FC<{ isPortrait: boolean }> = ({ isPortrai
       >
         {/* Top-Right Soft Cloud */}
         <g transform={`translate(${cloudDriftRight}, 0)`} opacity={0.55}>
-          <circle cx={isPortrait ? 940 : 1720} cy="240" r="115" fill={PALETTE.white} />
-          <circle cx={isPortrait ? 1040 : 1820} cy="265" r="95" fill={PALETTE.white} />
-          <circle cx={isPortrait ? 850 : 1630} cy="280" r="78" fill={PALETTE.white} />
+          <circle cx={isPortrait ? 940 : 1720} cy="240" r="115" fill={theme.white} />
+          <circle cx={isPortrait ? 1040 : 1820} cy="265" r="95" fill={theme.white} />
+          <circle cx={isPortrait ? 850 : 1630} cy="280" r="78" fill={theme.white} />
         </g>
 
         {/* Mid-Left Soft Cloud */}
         <g transform={`translate(${cloudDriftLeft}, 0)`} opacity={0.42}>
-          <circle cx="110" cy={isPortrait ? 520 : 340} r="145" fill={PALETTE.white} />
-          <circle cx="240" cy={isPortrait ? 560 : 380} r="110" fill={PALETTE.white} />
+          <circle cx="110" cy={isPortrait ? 520 : 340} r="145" fill={theme.white} />
+          <circle cx="240" cy={isPortrait ? 560 : 380} r="110" fill={theme.white} />
         </g>
 
         {/* Bottom-Right Cloud */}
         <g transform={`translate(${cloudDriftRight * 0.6}, 0)`} opacity={0.45}>
-          <circle cx={isPortrait ? 960 : 1760} cy={isPortrait ? 1480 : 880} r="150" fill={PALETTE.white} />
-          <circle cx={isPortrait ? 830 : 1630} cy={isPortrait ? 1520 : 920} r="105" fill={PALETTE.white} />
+          <circle cx={isPortrait ? 960 : 1760} cy={isPortrait ? 1480 : 880} r="150" fill={theme.white} />
+          <circle cx={isPortrait ? 830 : 1630} cy={isPortrait ? 1520 : 920} r="105" fill={theme.white} />
         </g>
 
         {/* Distant Layered Hills & Pine Trees */}
         {isPortrait && (
           <g>
-            <path d="M0,1520 Q320,1415 640,1510 T1080,1470 L1080,1920 L0,1920 Z" fill="#6EC2EE" opacity={0.65} />
-            <path d="M0,1640 Q400,1550 780,1650 T1080,1600 L1080,1920 L0,1920 Z" fill="#2A8FD4" opacity={0.78} />
-            <path d="M0,1745 Q300,1695 660,1755 T1080,1715 L1080,1920 L0,1920 Z" fill="#0F5C99" />
-            <polygon points="55,1560 18,1765 92,1765" fill="#134E7A" />
-            <polygon points="112,1610 75,1785 148,1785" fill="#0D3C61" />
-            <polygon points="990,1530 945,1755 1035,1755" fill="#134E7A" />
-            <polygon points="1040,1590 1005,1775 1075,1775" fill="#0D3C61" />
+            <path
+              d="M0,1520 Q320,1415 640,1510 T1080,1470 L1080,1920 L0,1920 Z"
+              fill={theme.hillLight}
+              opacity={0.65}
+            />
+            <path
+              d="M0,1640 Q400,1550 780,1650 T1080,1600 L1080,1920 L0,1920 Z"
+              fill={theme.hillMid}
+              opacity={0.78}
+            />
+            <path
+              d="M0,1745 Q300,1695 660,1755 T1080,1715 L1080,1920 L0,1920 Z"
+              fill={theme.hillDark}
+            />
+            <polygon points="55,1560 18,1765 92,1765" fill={theme.pineLight} />
+            <polygon points="112,1610 75,1785 148,1785" fill={theme.pineDark} />
+            <polygon points="990,1530 945,1755 1035,1755" fill={theme.pineLight} />
+            <polygon points="1040,1590 1005,1775 1075,1775" fill={theme.pineDark} />
           </g>
         )}
       </svg>
@@ -126,7 +251,7 @@ const BackgroundAndCloudsLayer: React.FC<{ isPortrait: boolean }> = ({ isPortrai
             right: 34,
             top: 470,
             textAlign: "center",
-            color: PALETTE.deepNavy,
+            color: theme.deepNavy,
             fontSize: 14,
             fontWeight: 800,
             letterSpacing: "0.22em",
@@ -151,7 +276,8 @@ const BeatScene: React.FC<{
   totalBeats: number;
   plan: VideoPlan;
   isPortrait: boolean;
-}> = ({ beat, beatIndex, totalBeats, plan, isPortrait }) => {
+  theme: NicheTheme;
+}> = ({ beat, beatIndex, totalBeats, plan, isPortrait, theme }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -213,7 +339,6 @@ const BeatScene: React.FC<{
   const field1 = beat.fields?.[0];
   const field2 = beat.fields?.[2] || beat.fields?.[1];
 
-  // Overall progress percentage across the 5 beats (animated over 1.0s)
   const prevFraction = beatIndex / Math.max(1, totalBeats);
   const targetFraction = (beatIndex + 1) / Math.max(1, totalBeats);
   const currentFillFraction = prevFraction + (targetFraction - prevFraction) * progressFill;
@@ -239,30 +364,30 @@ const BeatScene: React.FC<{
           paddingTop: isPortrait ? 24 : 8,
         }}
       >
-        {/* Top-Left Rule-of-Thirds Intersection: Cloud Brand Logo */}
+        {/* Top-Left Rule-of-Thirds Intersection: Niche Brand Logo */}
         <div
           style={{
-            background: PALETTE.primaryBlue,
-            color: PALETTE.white,
+            background: theme.primaryBlue,
+            color: theme.white,
             fontWeight: 900,
             fontStyle: "italic",
             fontSize: isPortrait ? 32 : 22,
             padding: isPortrait ? "16px 32px" : "10px 22px",
             borderRadius: 999,
-            boxShadow: "0 12px 28px rgba(0, 161, 224, 0.35)",
+            boxShadow: "0 12px 28px rgba(3, 45, 96, 0.25)",
             border: "2px solid rgba(255,255,255,0.65)",
             letterSpacing: "-0.02em",
           }}
         >
-          ☁ {plan.brand_cloud_text || "salesforce"}
+          {theme.badgeIcon} {plan.brand_cloud_text || "salesforce"}
         </div>
 
         {/* Top-Right Pill: 60-SECOND LESSON */}
         <div
           style={{
-            background: "rgba(255, 255, 255, 0.85)",
-            border: `2px solid ${PALETTE.tealAccent}`,
-            color: PALETTE.deepNavy,
+            background: "rgba(255, 255, 255, 0.88)",
+            border: `2px solid ${theme.tealAccent}`,
+            color: theme.deepNavy,
             fontWeight: 800,
             fontSize: isPortrait ? 20 : 15,
             padding: isPortrait ? "12px 24px" : "8px 18px",
@@ -274,7 +399,7 @@ const BeatScene: React.FC<{
             boxShadow: "0 8px 20px rgba(3, 45, 96, 0.08)",
           }}
         >
-          <span style={{ color: PALETTE.tealAccent, fontSize: isPortrait ? 24 : 18 }}>⏱</span>
+          <span style={{ color: theme.tealAccent, fontSize: isPortrait ? 24 : 18 }}>⏱</span>
           <span>{plan.lesson_duration_tag || "60-SECOND LESSON"}</span>
         </div>
       </div>
@@ -298,7 +423,7 @@ const BeatScene: React.FC<{
           style={{
             fontSize: isPortrait ? 78 : 44,
             fontWeight: 900,
-            color: PALETTE.deepNavy,
+            color: theme.deepNavy,
             lineHeight: 1.02,
             letterSpacing: "-0.03em",
           }}
@@ -309,7 +434,7 @@ const BeatScene: React.FC<{
           style={{
             fontSize: isPortrait ? 58 : 34,
             fontWeight: 800,
-            color: PALETTE.actionBlue,
+            color: theme.actionBlue,
             lineHeight: 1.1,
             letterSpacing: "-0.02em",
             marginTop: 4,
@@ -321,10 +446,10 @@ const BeatScene: React.FC<{
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: isPortrait ? 14 : 8 }}>
           <span
             style={{
-              background: PALETTE.white,
+              background: theme.white,
               padding: isPortrait ? "8px 20px" : "5px 14px",
               borderRadius: 999,
-              color: PALETTE.deepNavy,
+              color: theme.deepNavy,
               fontWeight: 800,
               fontSize: isPortrait ? 18 : 13,
               letterSpacing: "0.08em",
@@ -336,8 +461,8 @@ const BeatScene: React.FC<{
           {beat.narrative_phase && (
             <span
               style={{
-                background: PALETTE.tealAccent,
-                color: PALETTE.deepNavy,
+                background: theme.tealAccent,
+                color: theme.deepNavy,
                 padding: isPortrait ? "8px 16px" : "5px 12px",
                 borderRadius: 999,
                 fontWeight: 900,
@@ -379,7 +504,7 @@ const BeatScene: React.FC<{
           {/* 30% Secondary White Interface Card */}
           <div
             style={{
-              background: PALETTE.white,
+              background: theme.white,
               borderRadius: 24,
               overflow: "hidden",
               border: "1px solid #E2E8F0",
@@ -388,8 +513,8 @@ const BeatScene: React.FC<{
             {/* App Header Bar */}
             <div
               style={{
-                background: PALETTE.actionBlue,
-                color: PALETTE.white,
+                background: theme.actionBlue,
+                color: theme.white,
                 padding: isPortrait ? "16px 24px" : "10px 20px",
                 display: "flex",
                 alignItems: "center",
@@ -398,7 +523,7 @@ const BeatScene: React.FC<{
             >
               <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
                 <span style={{ fontWeight: 800, fontSize: isPortrait ? 22 : 16 }}>
-                  ⠿ {beat.window_app_name || "Sales"}
+                  ⠿ {beat.window_app_name || "Console"}
                 </span>
                 <div style={{ display: "flex", gap: 6 }}>
                   {(beat.window_tabs || ["Home", "Objects", "Records", "Deploy"]).slice(0, 4).map((tab, i) => {
@@ -412,7 +537,7 @@ const BeatScene: React.FC<{
                           fontSize: isPortrait ? 17 : 13,
                           fontWeight: active ? 800 : 500,
                           background: active ? "rgba(255,255,255,0.22)" : "transparent",
-                          borderBottom: active ? `3px solid ${PALETTE.tealAccent}` : "none",
+                          borderBottom: active ? `3px solid ${theme.tealAccent}` : "none",
                         }}
                       >
                         {tab}
@@ -427,7 +552,7 @@ const BeatScene: React.FC<{
             {/* Object Subheader — Action Button aligned to Right-Third Focal Point */}
             <div
               style={{
-                background: PALETTE.white,
+                background: theme.white,
                 padding: isPortrait ? "20px 26px" : "12px 20px",
                 borderBottom: "1px solid #E2E8F0",
                 display: "flex",
@@ -441,8 +566,8 @@ const BeatScene: React.FC<{
                     width: isPortrait ? 52 : 38,
                     height: isPortrait ? 52 : 38,
                     borderRadius: 12,
-                    background: PALETTE.primaryBlue,
-                    color: PALETTE.white,
+                    background: theme.primaryBlue,
+                    color: theme.white,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -450,10 +575,10 @@ const BeatScene: React.FC<{
                     fontWeight: 900,
                   }}
                 >
-                  ★
+                  {theme.badgeIcon}
                 </div>
                 <div>
-                  <div style={{ fontSize: isPortrait ? 26 : 19, fontWeight: 800, color: PALETTE.deepNavy }}>
+                  <div style={{ fontSize: isPortrait ? 26 : 19, fontWeight: 800, color: theme.deepNavy }}>
                     {beat.card_heading}
                   </div>
                   <div style={{ fontSize: isPortrait ? 17 : 13, color: "#475569" }}>
@@ -462,21 +587,21 @@ const BeatScene: React.FC<{
                 </div>
               </div>
 
-              {/* Focal Action Button with 10% Teal Accent Ring */}
+              {/* Focal Action Button with 10% Accent Ring */}
               <div style={{ position: "relative" }}>
                 <div
                   style={{
                     position: "absolute",
                     inset: -10,
                     borderRadius: 999,
-                    border: `4px solid ${PALETTE.tealAccent}`,
+                    border: `4px solid ${theme.tealAccent}`,
                     transform: `scale(${accentPulse})`,
                   }}
                 />
                 <div
                   style={{
-                    background: PALETTE.actionBlue,
-                    color: PALETTE.white,
+                    background: theme.actionBlue,
+                    color: theme.white,
                     fontWeight: 800,
                     fontSize: isPortrait ? 19 : 14,
                     padding: isPortrait ? "10px 28px" : "6px 18px",
@@ -488,13 +613,13 @@ const BeatScene: React.FC<{
               </div>
             </div>
 
-            {/* Form / Code Body (High Contrast Navy Text on White Background) */}
+            {/* Form / Code Body (High Contrast Dark Text on White Background) */}
             <div style={{ padding: isPortrait ? "24px 28px" : "14px 22px", background: "#F8FAFC" }}>
               <div
                 style={{
                   fontSize: isPortrait ? 24 : 17,
                   fontWeight: 800,
-                  color: PALETTE.deepNavy,
+                  color: theme.deepNavy,
                   marginBottom: isPortrait ? 16 : 10,
                 }}
               >
@@ -512,18 +637,18 @@ const BeatScene: React.FC<{
                       gap: 14,
                     }}
                   >
-                    <span style={{ fontSize: isPortrait ? 18 : 14, fontWeight: 700, color: PALETTE.deepNavy }}>
+                    <span style={{ fontSize: isPortrait ? 18 : 14, fontWeight: 700, color: theme.deepNavy }}>
                       {field.label}
                     </span>
                     <div
                       style={{
-                        background: PALETTE.white,
-                        border: idx === 0 ? `2px solid ${PALETTE.tealAccent}` : "1.5px solid #CBD5E1",
+                        background: theme.white,
+                        border: idx === 0 ? `2px solid ${theme.tealAccent}` : "1.5px solid #CBD5E1",
                         borderRadius: 10,
                         padding: isPortrait ? "12px 16px" : "7px 12px",
                         fontSize: isPortrait ? 19 : 14,
                         fontWeight: 600,
-                        color: PALETTE.deepNavy,
+                        color: theme.deepNavy,
                       }}
                     >
                       {field.value}
@@ -546,8 +671,8 @@ const BeatScene: React.FC<{
                     padding: isPortrait ? "9px 20px" : "5px 14px",
                     borderRadius: 8,
                     border: "1px solid #CBD5E1",
-                    background: PALETTE.white,
-                    color: PALETTE.deepNavy,
+                    background: theme.white,
+                    color: theme.deepNavy,
                     fontSize: isPortrait ? 17 : 13,
                     fontWeight: 600,
                   }}
@@ -558,11 +683,11 @@ const BeatScene: React.FC<{
                   style={{
                     padding: isPortrait ? "9px 24px" : "5px 18px",
                     borderRadius: 8,
-                    background: PALETTE.actionBlue,
-                    color: PALETTE.white,
+                    background: theme.actionBlue,
+                    color: theme.white,
                     fontSize: isPortrait ? 17 : 13,
                     fontWeight: 800,
-                    boxShadow: `0 0 0 3px ${PALETTE.tealAccent}`,
+                    boxShadow: `0 0 0 3px ${theme.tealAccent}`,
                   }}
                 >
                   Save
@@ -571,7 +696,7 @@ const BeatScene: React.FC<{
             </div>
           </div>
 
-          {/* LAYER 4: CALLOUT 1 — Pop Animation (0.3s) with 10% Teal Accent Circle */}
+          {/* LAYER 4: CALLOUT 1 — Pop Animation (0.3s) with 10% Accent Circle */}
           {field1 && (
             <div
               style={{
@@ -579,14 +704,14 @@ const BeatScene: React.FC<{
                 left: -20,
                 top: "44%",
                 transform: `scale(${callout1Pop})`,
-                background: PALETTE.white,
+                background: theme.white,
                 borderRadius: 999,
                 padding: "8px 22px 8px 8px",
                 display: "flex",
                 alignItems: "center",
                 gap: 12,
                 boxShadow: "0 14px 30px rgba(3, 45, 96, 0.2)",
-                border: `2.5px solid ${PALETTE.tealAccent}`,
+                border: `2.5px solid ${theme.tealAccent}`,
                 zIndex: 40,
               }}
             >
@@ -595,8 +720,8 @@ const BeatScene: React.FC<{
                   width: 38,
                   height: 38,
                   borderRadius: 999,
-                  background: PALETTE.tealAccent,
-                  color: PALETTE.deepNavy,
+                  background: theme.tealAccent,
+                  color: theme.deepNavy,
                   fontWeight: 900,
                   fontSize: 20,
                   display: "flex",
@@ -606,13 +731,13 @@ const BeatScene: React.FC<{
               >
                 1
               </span>
-              <span style={{ fontWeight: 800, fontSize: isPortrait ? 20 : 15, color: PALETTE.deepNavy }}>
+              <span style={{ fontWeight: 800, fontSize: isPortrait ? 20 : 15, color: theme.deepNavy }}>
                 {field1.callout_text || "Add Details"}
               </span>
             </div>
           )}
 
-          {/* LAYER 4: CALLOUT 2 — Pop Animation (0.3s) with 10% Teal Accent Circle */}
+          {/* LAYER 4: CALLOUT 2 — Pop Animation (0.3s) with 10% Accent Circle */}
           {field2 && (
             <div
               style={{
@@ -620,14 +745,14 @@ const BeatScene: React.FC<{
                 right: -20,
                 bottom: 30,
                 transform: `scale(${callout2Pop})`,
-                background: PALETTE.white,
+                background: theme.white,
                 borderRadius: 999,
                 padding: "8px 22px 8px 8px",
                 display: "flex",
                 alignItems: "center",
                 gap: 12,
                 boxShadow: "0 14px 30px rgba(3, 45, 96, 0.2)",
-                border: `2.5px solid ${PALETTE.tealAccent}`,
+                border: `2.5px solid ${theme.tealAccent}`,
                 zIndex: 40,
               }}
             >
@@ -636,8 +761,8 @@ const BeatScene: React.FC<{
                   width: 38,
                   height: 38,
                   borderRadius: 999,
-                  background: PALETTE.tealAccent,
-                  color: PALETTE.deepNavy,
+                  background: theme.tealAccent,
+                  color: theme.deepNavy,
                   fontWeight: 900,
                   fontSize: 20,
                   display: "flex",
@@ -647,7 +772,7 @@ const BeatScene: React.FC<{
               >
                 2
               </span>
-              <span style={{ fontWeight: 800, fontSize: isPortrait ? 20 : 15, color: PALETTE.deepNavy }}>
+              <span style={{ fontWeight: 800, fontSize: isPortrait ? 20 : 15, color: theme.deepNavy }}>
                 {field2.callout_text || "Click Save"}
               </span>
             </div>
@@ -669,8 +794,8 @@ const BeatScene: React.FC<{
       >
         <div
           style={{
-            background: PALETTE.deepNavy,
-            color: PALETTE.white,
+            background: theme.deepNavy,
+            color: theme.white,
             borderRadius: 22,
             padding: isPortrait ? "20px 28px" : "12px 22px",
             display: "flex",
@@ -699,7 +824,7 @@ const BeatScene: React.FC<{
           gap: 10,
         }}
       >
-        {/* 3-Node Stepper + Animated Teal Fill Bar */}
+        {/* 3-Node Stepper + Animated Accent Fill Bar */}
         <div
           style={{
             width: "84%",
@@ -721,7 +846,7 @@ const BeatScene: React.FC<{
               background: "rgba(255,255,255,0.65)",
             }}
           />
-          {/* Animated Teal Fill */}
+          {/* Animated Accent Fill */}
           <div
             style={{
               position: "absolute",
@@ -730,7 +855,7 @@ const BeatScene: React.FC<{
               top: 15,
               height: 6,
               borderRadius: 999,
-              background: PALETTE.tealAccent,
+              background: theme.tealAccent,
             }}
           />
 
@@ -753,16 +878,16 @@ const BeatScene: React.FC<{
                     width: 34,
                     height: 34,
                     borderRadius: 999,
-                    background: active || completed ? PALETTE.tealAccent : PALETTE.white,
-                    border: `4px solid ${active ? PALETTE.deepNavy : PALETTE.white}`,
-                    boxShadow: active ? `0 0 0 4px rgba(46, 196, 182, 0.45)` : "none",
+                    background: active || completed ? theme.tealAccent : theme.white,
+                    border: `4px solid ${active ? theme.deepNavy : theme.white}`,
+                    boxShadow: active ? `0 0 0 4px rgba(255, 255, 255, 0.45)` : "none",
                   }}
                 />
                 <span
                   style={{
                     fontSize: isPortrait ? 20 : 14,
                     fontWeight: active ? 900 : 700,
-                    color: PALETTE.deepNavy,
+                    color: theme.deepNavy,
                   }}
                 >
                   {label}
@@ -789,8 +914,8 @@ const BeatScene: React.FC<{
                 style={{
                   fontSize: isPortrait ? 21 : 15,
                   fontWeight: isSpoken ? 900 : 700,
-                  color: PALETTE.deepNavy,
-                  background: isSpoken ? PALETTE.tealAccent : "rgba(255,255,255,0.72)",
+                  color: theme.deepNavy,
+                  background: isSpoken ? theme.tealAccent : "rgba(255,255,255,0.72)",
                   padding: "2px 8px",
                   borderRadius: 6,
                 }}
@@ -818,13 +943,13 @@ const BeatScene: React.FC<{
       >
         <div
           style={{
-            background: "rgba(3, 45, 96, 0.85)",
-            color: PALETTE.white,
+            background: "rgba(3, 45, 96, 0.88)",
+            color: theme.white,
             padding: isPortrait ? "10px 28px" : "6px 20px",
             borderRadius: 999,
             fontSize: isPortrait ? 20 : 14,
             fontWeight: 800,
-            border: `1.5px solid ${PALETTE.tealAccent}`,
+            border: `1.5px solid ${theme.tealAccent}`,
           }}
         >
           {plan.footer_cta || "Follow for more tech tutorials"}
@@ -834,7 +959,7 @@ const BeatScene: React.FC<{
             fontSize: isPortrait ? 13 : 10,
             fontWeight: 700,
             letterSpacing: "0.24em",
-            color: PALETTE.white,
+            color: theme.white,
             marginTop: 6,
             opacity: 0.9,
           }}
@@ -850,12 +975,13 @@ export const CloudWalkthroughComposition: React.FC<{ plan: VideoPlan }> = ({ pla
   const { width, height } = useVideoConfig();
   const isPortrait = height > width;
   const beats = plan.beats || [];
+  const theme = resolveTheme(plan.platform_slug);
   let runningStart = 0;
 
   return (
     <AbsoluteFill>
       {/* Layer 1 & Layer 2 */}
-      <BackgroundAndCloudsLayer isPortrait={isPortrait} />
+      <BackgroundAndCloudsLayer isPortrait={isPortrait} theme={theme} />
 
       {/* Layers 3, 4, 5 sequenced per beat */}
       {beats.map((beat, idx) => {
@@ -871,6 +997,7 @@ export const CloudWalkthroughComposition: React.FC<{ plan: VideoPlan }> = ({ pla
               totalBeats={beats.length}
               plan={plan}
               isPortrait={isPortrait}
+              theme={theme}
             />
           </Sequence>
         );

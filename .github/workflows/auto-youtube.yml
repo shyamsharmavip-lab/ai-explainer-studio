@@ -1,0 +1,66 @@
+name: Daily Autonomous YouTube Shorts Factory
+on:
+  schedule:
+    - cron: "30 13 * * *" # Runs daily at 7:00 PM IST (13:30 UTC)
+  workflow_dispatch:
+
+jobs:
+  autopilot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          cd worker/video-engine
+          rm -rf node_modules package-lock.json
+          npm install
+          chmod -R +x node_modules/.bin
+          cd ../..
+          pip install -U google-genai edge-tts gTTS faster-whisper pydantic supabase requests google-auth google-auth-oauthlib google-api-python-client
+
+      - name: 1. Smart Trending Niche Survey
+        id: survey
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python worker/trending_survey.py
+          echo "project_id=$(python -c 'import json; print(json.load(open(\"selected_topic.json\"))[\"project_id\"])')" >> $GITHUB_OUTPUT
+          echo "topic=$(python -c 'import json; print(json.load(open(\"selected_topic.json\"))[\"topic\"])')" >> $GITHUB_OUTPUT
+
+      - name: 2. Generate Niche Script & Audio
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+        run: python worker/pipeline.py "${{ steps.survey.outputs.project_id }}" "${{ steps.survey.outputs.topic }}" "en-US-AndrewNeural" "9:16"
+
+      - name: 3. Render 9:16 60fps Short
+        run: |
+          cd worker/video-engine
+          mkdir -p out
+          ./node_modules/.bin/remotion render src/index.ts ExplainerVideo out/video.mp4
+
+      - name: 4. Archive MP4 to Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+        run: python worker/upload_video.py "${{ steps.survey.outputs.project_id }}"
+
+      - name: 5. Publish to YouTube Shorts
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python worker/youtube_upload.py
