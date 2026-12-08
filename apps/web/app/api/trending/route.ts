@@ -1,17 +1,31 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  const { topic, voiceId, aspectRatio } = await req.json();
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  );
+
+  const {
+    topic,
+    voiceId,
+    aspectRatio,
+    duration = "60s",
+    template = "cloud-walkthrough",
+    humorMode = true,
+    includeGraphs = true,
+  } = await req.json();
 
   const { data: project, error } = await supabase
     .from("video_projects")
-    .insert({ topic, voice_id: voiceId, aspect_ratio: aspectRatio })
+    .insert({
+      topic,
+      voice_id: voiceId,
+      aspect_ratio: aspectRatio,
+    })
     .select()
     .single();
 
@@ -28,17 +42,25 @@ export async function POST(req: Request) {
       body: JSON.stringify({
         ref: "main",
         inputs: {
-          project_id: project.id,
+          project_id: String(project.id),
           topic,
           voice_id: voiceId,
           aspect_ratio: aspectRatio,
+          duration,
+          template,
+          humor_mode: String(humorMode),
+          include_graphs: String(includeGraphs),
         },
       }),
     }
   );
 
   if (!ghRes.ok) {
-    return NextResponse.json({ error: "Failed to trigger cloud render" }, { status: 502 });
+    const ghErr = await ghRes.text();
+    return NextResponse.json(
+      { error: `Failed to trigger cloud render: ${ghErr}` },
+      { status: 502 }
+    );
   }
 
   return NextResponse.json({ project });

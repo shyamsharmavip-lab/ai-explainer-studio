@@ -10,15 +10,25 @@ on:
         default: "en-US-AndrewNeural"
       aspect_ratio:
         default: "16:9"
+      duration:
+        default: "60s"
+      template:
+        default: "cloud-walkthrough"
+      humor_mode:
+        default: "true"
+      include_graphs:
+        default: "true"
 
 jobs:
   render:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -38,6 +48,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          DURATION: ${{ github.event.inputs.duration }}
+          TEMPLATE: ${{ github.event.inputs.template }}
+          HUMOR_MODE: ${{ github.event.inputs.humor_mode }}
+          INCLUDE_GRAPHS: ${{ github.event.inputs.include_graphs }}
         run: python worker/pipeline.py "${{ github.event.inputs.project_id }}" "${{ github.event.inputs.topic }}" "${{ github.event.inputs.voice_id }}" "${{ github.event.inputs.aspect_ratio }}"
 
       - name: Render 60fps MP4
