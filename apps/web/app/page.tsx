@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import {
   Zap,
   Sparkles,
-  Youtube,
+  MonitorPlay,
   Smartphone,
   Mic,
   Clock,
@@ -255,7 +255,7 @@ export default function StudioPage() {
                           : "text-slate-400 hover:text-white"
                       }`}
                     >
-                      <Youtube className="h-4 w-4" /> 16:9 YouTube
+                      <MonitorPlay className="h-4 w-4" /> 16:9 YouTube
                     </button>
                     <button
                       type="button"
