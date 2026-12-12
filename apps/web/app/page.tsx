@@ -93,11 +93,27 @@ export default function StudioPage() {
       )
       .subscribe();
 
-    // Optional: fetch live topics from your /api/trending route
+    // Fetch live topics from /api/trending and map niches -> Record<label, titles[]>
     fetch("/api/trending")
-      .then((res) => (res.ok ? res.json() : null))
+      .then(async (res) => {
+        const text = await res.text();
+        try {
+          return res.ok ? JSON.parse(text) : null;
+        } catch {
+          return null;
+        }
+      })
       .then((data) => {
-        if (data && data.topics) setTrendingTopics(data.topics);
+        if (data?.topics) {
+          setTrendingTopics(data.topics);
+        } else if (Array.isArray(data?.niches) && data.niches.length > 0) {
+          const mapped: Record<string, string[]> = {};
+          for (const niche of data.niches) {
+            mapped[niche.label] = (niche.items || []).map((i: { title: string }) => i.title);
+          }
+          setTrendingTopics(mapped);
+          setSelectedCategory(data.niches[0].label);
+        }
       })
       .catch(() => {});
 
@@ -106,7 +122,7 @@ export default function StudioPage() {
     };
   }, []);
 
-  // 2. Submit new render job to your existing /api/jobs route
+  // 2. Submit new render job to /api/jobs with safe JSON parsing
   const handleGenerate = async () => {
     if (!topic.trim()) return;
     setLoading(true);
@@ -127,9 +143,18 @@ export default function StudioPage() {
         }),
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: any = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        throw new Error(
+          `Server returned HTTP ${res.status} (HTML instead of JSON). Check /api/jobs route.`
+        );
+      }
+
       if (!res.ok) {
-        throw new Error(data.error || "Failed to queue video job");
+        throw new Error(data.error || `Failed to queue video job (HTTP ${res.status})`);
       }
 
       setTopic("");
@@ -189,7 +214,7 @@ export default function StudioPage() {
                   <TrendingUp className="h-4 w-4 text-amber-400" />
                   Trending Niche Topics
                 </div>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {Object.keys(trendingTopics).map((cat) => (
                     <button
                       key={cat}
