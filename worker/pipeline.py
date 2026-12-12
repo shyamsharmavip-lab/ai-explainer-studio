@@ -83,16 +83,35 @@ class VideoPlan(BaseModel):
 
 
 def generate_script_with_retry(client: genai.Client, prompt: str) -> dict:
-    models_to_try = [
-        ("gemini-3-flash-preview", 3),
-        ("gemini-2.5-flash", 4),
-        ("gemini-2.5-flash-lite", 4),
+    preferred_models = [
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash",
+        "gemini-3.0-flash",
+        "gemini-2.5-flash",
     ]
+
+    # Auto-discover any live Flash text models on this API key as automatic fallback
+    try:
+        available = [
+            m.name.replace("models/", "")
+            for m in client.models.list()
+            if "flash" in m.name.lower()
+            and "tts" not in m.name.lower()
+            and "image" not in m.name.lower()
+            and "audio" not in m.name.lower()
+            and "live" not in m.name.lower()
+        ]
+        for m_name in available:
+            if m_name not in preferred_models:
+                preferred_models.append(m_name)
+    except Exception as list_err:
+        print(f"[Gemini model list warning]: {list_err}")
+
     last_err = None
-    for model_name, max_attempts in models_to_try:
-        for attempt in range(max_attempts):
+    for model_name in preferred_models:
+        for attempt in range(3):
             try:
-                print(f"[Gemini] Trying {model_name} (attempt {attempt + 1}/{max_attempts})...")
+                print(f"[Gemini] Trying {model_name} (attempt {attempt + 1}/3)...")
                 res = client.models.generate_content(
                     model=model_name,
                     contents=prompt,
@@ -105,8 +124,9 @@ def generate_script_with_retry(client: genai.Client, prompt: str) -> dict:
                 print(f"[Gemini warning] {model_name} failed: {err_str}")
                 if "404" in err_str or "NOT_FOUND" in err_str:
                     break
-                wait_sec = min(45, (10 * (attempt + 1)) + random.uniform(1, 5))
+                wait_sec = min(30, (8 * (attempt + 1)) + random.uniform(1, 4))
                 time.sleep(wait_sec)
+
     raise RuntimeError(f"All Gemini models unavailable after retries: {last_err}")
 
 
