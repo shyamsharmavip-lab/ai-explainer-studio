@@ -1,4 +1,4 @@
-import os, sys, json, time, asyncio, requests
+import os, sys, json, time, random, asyncio, requests
 from google import genai
 from pydantic import BaseModel
 import edge_tts
@@ -84,9 +84,9 @@ class VideoPlan(BaseModel):
 
 def generate_script_with_retry(client: genai.Client, prompt: str) -> dict:
     models_to_try = [
-        ("gemini-2.5-flash", 3),
-        ("gemini-2.5-flash-lite", 3),
-        ("gemini-2.0-flash", 2),
+        ("gemini-3-flash-preview", 3),
+        ("gemini-2.5-flash", 4),
+        ("gemini-2.5-flash-lite", 4),
     ]
     last_err = None
     for model_name, max_attempts in models_to_try:
@@ -105,7 +105,8 @@ def generate_script_with_retry(client: genai.Client, prompt: str) -> dict:
                 print(f"[Gemini warning] {model_name} failed: {err_str}")
                 if "404" in err_str or "NOT_FOUND" in err_str:
                     break
-                time.sleep(8 * (attempt + 1))
+                wait_sec = min(45, (10 * (attempt + 1)) + random.uniform(1, 5))
+                time.sleep(wait_sec)
     raise RuntimeError(f"All Gemini models unavailable after retries: {last_err}")
 
 
