@@ -32,17 +32,17 @@ const TEMPLATES = [
 ];
 
 const FALLBACK_TRENDS: Record<string, string[]> = {
-  Salesforce: [
+  "Salesforce & Agentforce": [
     "Custom Metadata Types vs Custom Settings in 60 Seconds",
     "How Agentforce Reasoning Engine Orchestrates Apex Actions",
     "LWC Wire Service Lifecycle Explained Visually",
   ],
-  "Claude & AI": [
+  "Claude & Agents": [
     "How Claude Model Context Protocol (MCP) Connects Any External Tool",
     "Cosine Similarity Explained Visually for Vector Databases",
     "Why Multi-Agent Routers Beat Single LLM Prompts",
   ],
-  "System Design": [
+  "Fresher Tech Launchpad": [
     "How Java Spring Boot Microservices Communicate via Kafka",
     "Consistent Hashing & Load Balancing Visualized",
     "Redis Caching Strategies: Cache-Aside vs Write-Through",
@@ -58,14 +58,13 @@ export default function StudioPage() {
   const [humorMode, setHumorMode] = useState(true);
   const [includeGraphs, setIncludeGraphs] = useState(true);
 
-  const [selectedCategory, setSelectedCategory] = useState("Salesforce");
+  const [selectedCategory, setSelectedCategory] = useState("Salesforce & Agentforce");
   const [trendingTopics, setTrendingTopics] = useState<Record<string, string[]>>(FALLBACK_TRENDS);
 
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  // 1. Load projects & subscribe to Supabase Realtime updates
   useEffect(() => {
     supabase
       .from("video_projects")
@@ -93,7 +92,6 @@ export default function StudioPage() {
       )
       .subscribe();
 
-    // Fetch live topics from /api/trending and map niches -> Record<label, titles[]>
     fetch("/api/trending")
       .then(async (res) => {
         const text = await res.text();
@@ -122,7 +120,6 @@ export default function StudioPage() {
     };
   }, []);
 
-  // 2. Submit new render job to /api/jobs with safe JSON parsing
   const handleGenerate = async () => {
     if (!topic.trim()) return;
     setLoading(true);
@@ -167,13 +164,11 @@ export default function StudioPage() {
 
   return (
     <div className="min-h-screen bg-[#070B19] text-slate-100 relative overflow-hidden font-sans">
-      {/* Ambient Aurora Mesh Glows */}
       <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-[#00A1E0]/25 blur-[130px]" />
       <div className="pointer-events-none absolute top-40 right-0 h-96 w-96 rounded-full bg-fuchsia-600/20 blur-[140px]" />
       <div className="pointer-events-none absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-[#2EC4B6]/20 blur-[130px]" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-8">
-        {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-white/10">
           <div className="flex items-center gap-3">
             <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-pink-500 flex items-center justify-center shadow-lg shadow-orange-500/30">
@@ -195,7 +190,6 @@ export default function StudioPage() {
           </span>
         </header>
 
-        {/* Error Banner */}
         {errorMsg && (
           <div className="mt-6 p-4 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
@@ -203,11 +197,8 @@ export default function StudioPage() {
           </div>
         )}
 
-        {/* Main 2-Column Workspace */}
         <main className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8">
-          {/* LEFT: Studio Controls (7 cols) */}
           <section className="lg:col-span-7 space-y-6">
-            {/* Trending Topic Quick-Fill */}
             <div className="rounded-3xl bg-white/[0.04] backdrop-blur-xl border border-white/10 p-5 shadow-xl">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-cyan-300">
@@ -246,7 +237,6 @@ export default function StudioPage() {
               </div>
             </div>
 
-            {/* Prompt & Config Card */}
             <div className="rounded-3xl bg-gradient-to-b from-white/[0.07] to-white/[0.03] backdrop-blur-xl border border-white/15 p-6 shadow-2xl space-y-6">
               <div>
                 <label className="flex items-center justify-between text-sm font-semibold text-slate-200 mb-2">
@@ -264,7 +254,6 @@ export default function StudioPage() {
                 />
               </div>
 
-              {/* Format + Duration */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
@@ -319,7 +308,6 @@ export default function StudioPage() {
                 </div>
               </div>
 
-              {/* Visual Template Selector */}
               <div>
                 <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
                   <Palette className="h-3.5 w-3.5 text-cyan-400" /> Visual UI Template
@@ -343,7 +331,6 @@ export default function StudioPage() {
                 </div>
               </div>
 
-              {/* Narrator + Style Toggles */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                 <div>
                   <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
@@ -387,7 +374,6 @@ export default function StudioPage() {
                 </div>
               </div>
 
-              {/* Generate Button */}
               <button
                 type="button"
                 onClick={handleGenerate}
@@ -400,7 +386,6 @@ export default function StudioPage() {
             </div>
           </section>
 
-          {/* RIGHT: Supabase Realtime Cloud Videos (5 cols) */}
           <section className="lg:col-span-5 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold flex items-center gap-2">
@@ -450,7 +435,6 @@ export default function StudioPage() {
                       )}
                     </div>
 
-                    {/* Progress Bar */}
                     <div>
                       <div className="flex justify-between text-xs mb-1.5">
                         <span className="text-slate-300 flex items-center gap-1.5">
@@ -475,7 +459,6 @@ export default function StudioPage() {
                       </div>
                     </div>
 
-                    {/* Video Player / Download when completed */}
                     {isDone && proj.video_url && (
                       <div className="pt-2 space-y-3">
                         <video
