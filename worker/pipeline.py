@@ -72,10 +72,10 @@ class Beat(BaseModel):
 
 class VideoPlan(BaseModel):
     platform_slug: str         # "salesforce", "aws", "azure", "python", "powerbi", "excel", "sap", "servicenow", or "techcloud"
-    brand_cloud_text: str      # e.g. "salesforce"
+    brand_cloud_text: str      # Always overridden to "CloudAndCode60"
     lesson_duration_tag: str   # e.g. "30-SECOND LESSON", "60-SECOND LESSON", or "3-MINUTE DEEP DIVE"
     stepper_labels: list[str]  # 3 short milestone labels e.g. ["Navigate", "Create Lead", "Track"]
-    footer_cta: str            # e.g. "Follow for more Salesforce tips"
+    footer_cta: str            # Always overridden to "@CloudAndCode60"
     aspect_ratio: str
     template_id: str
     include_graphs: bool
@@ -206,6 +206,7 @@ Tone & Style Rules:
 
 Visual UI rules for EVERY beat:
 - Detect platform_slug from topic (salesforce, aws, azure, python, powerbi, excel, sap, servicenow, or techcloud).
+- Set brand_cloud_text to "CloudAndCode60".
 - title_dark: 2-3 punchy words (e.g. "Learn Salesforce").
 - title_blue: 2-4 action words (e.g. "Create Your First Lead").
 - fields: 3 realistic UI input rows or config values. Set callout_step=1 and a 2-3 word callout_text on row 0, and callout_step=2 and a 2-3 word callout_text on row 2.
@@ -215,6 +216,8 @@ Visual UI rules for EVERY beat:
         plan["aspect_ratio"] = ASPECT_RATIO
         plan["template_id"] = TEMPLATE
         plan["include_graphs"] = INCLUDE_GRAPHS
+        plan["brand_cloud_text"] = "CloudAndCode60"
+        plan["footer_cta"] = "Follow @CloudAndCode60 for daily 60s tech lessons"
 
         notify_webhook("SYNTHESIZING_AUDIO", 45)
         whisper = WhisperModel("tiny.en", device="cpu", compute_type="int8")
