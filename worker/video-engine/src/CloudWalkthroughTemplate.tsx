@@ -594,3 +594,5 @@ export const CloudWalkthroughTemplate: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+export default CloudWalkthroughTemplate;
