@@ -11,7 +11,6 @@ VOICE_ID = sys.argv[3] if len(sys.argv) > 3 else "en-US-AndrewNeural"
 ASPECT_RATIO = sys.argv[4] if len(sys.argv) > 4 else "9:16"
 FPS = 60
 
-# New Studio UI controls passed from GitHub Actions workflow env
 DURATION = os.getenv("DURATION", "60s").strip()
 TEMPLATE = os.getenv("TEMPLATE", "cloud-walkthrough").strip()
 HUMOR_MODE = os.getenv("HUMOR_MODE", "true").strip().lower() == "true"
@@ -43,39 +42,35 @@ def notify_webhook(status: str, progress: int, video_url: str = None, error_msg:
 
 
 class UIField(BaseModel):
-    label: str
-    value: str
-    callout_step: int  # 1 = left callout badge, 2 = right callout badge, 0 = none
-    callout_text: str  # Short 2-3 word action label e.g. "Add Lead Details"
+    label: str          # Left label e.g. "Trigger Name", "No. of SOQL", "SELECT Id, Name"
+    value: str          # Right input value e.g. "AccountTrigger", "101 Queries", "SUCCESS"
+    is_success: bool    # True to render green pill badge (e.g. "SUCCESS"), False for standard box
+    is_code: bool       # True to style as monospace code line
 
 
 class Beat(BaseModel):
     id: str
-    narrative_phase: str    # "HOOK", "VALUE", "PROOF", or "CTA"
-    step_badge: str         # e.g. "01 / 05 • SALESFORCE BASICS"
-    title_dark: str         # Priority 1 top line (2-3 words) e.g. "Learn Salesforce"
-    title_blue: str         # Priority 1 second line (2-4 words) e.g. "Create Your First Lead"
-    window_app_name: str    # e.g. "Sales", "AWS Console", "Python Studio"
-    window_tabs: list[str]  # 4 short navigation tabs
-    active_tab_index: int   # 0 to 3
-    card_heading: str       # e.g. "Leads"
-    card_subheading: str    # e.g. "Find and manage your leads"
-    action_button: str      # e.g. "New", "Run", "Deploy"
-    form_title: str         # e.g. "New Lead"
-    fields: list[UIField]   # 3 UI rows; row 0 has callout_step=1, row 2 has callout_step=2
-    visual_emoji: str       # Relevant expressive emoji for this beat e.g. "⚡", "🚀", "🧠"
-    graph_metric: str       # Short metric/node badge when graphs enabled e.g. "Latency: 12ms (-84%)"
-    takeaway: str           # Crisp 1-sentence key takeaway (max 8 words)
-    stepper_index: int      # 0, 1, or 2
-    narration: str          # Spoken narration matching target pacing
+    narrative_phase: str      # "HOOK", "VALUE", "PROOF", or "CTA"
+    hero_emoji: str           # Large left hero badge emoji e.g. "⚡", "💻", "🗄️", "📊", "🔔"
+    title_dark: str           # Top bold line (2 words) e.g. "Master Salesforce"
+    title_blue: str           # Second bold line (2-3 words) e.g. "Crush Governor Limits"
+    topic_tags: list[str]     # 2 or 3 short pill tags e.g. ["Apex", "Best Practices"]
+    breadcrumb_path: str      # e.g. "Developer Console  >  Execution Log"
+    card_heading: str         # e.g. "The Dreaded Error", "Collect IDs in a Set"
+    card_badge_type: str      # "alert" (red LIMIT EXCEEDED) or "button" (blue Save / Execute / Follow +)
+    card_badge_text: str      # e.g. "LIMIT EXCEEDED", "Save", "Execute", "Follow +"
+    section_title: str        # e.g. "Trigger Parameters", "SOQL Query", "Debug Summary"
+    fields: list[UIField]     # 3 to 4 rows inside the console card
+    takeaway_emoji: str       # Left badge emoji in bottom dark pill e.g. "🎯", "✅", "🚀", "📈", "⭐"
+    takeaway: str             # Crisp 1-sentence takeaway (max 7 words) e.g. "Never query inside loops."
+    narration: str            # Spoken narration matching target pacing
 
 
 class VideoPlan(BaseModel):
-    platform_slug: str         # "salesforce", "aws", "azure", "python", "powerbi", "excel", "sap", "servicenow", or "techcloud"
-    brand_cloud_text: str      # Always overridden to "CloudAndCode60"
-    lesson_duration_tag: str   # e.g. "30-SECOND LESSON", "60-SECOND LESSON", or "3-MINUTE DEEP DIVE"
-    stepper_labels: list[str]  # 3 short milestone labels e.g. ["Navigate", "Create Lead", "Track"]
-    footer_cta: str            # Always overridden to "@CloudAndCode60"
+    platform_slug: str
+    brand_cloud_text: str
+    lesson_duration_tag: str
+    footer_cta: str
     aspect_ratio: str
     template_id: str
     include_graphs: bool
@@ -89,8 +84,6 @@ def generate_script_with_retry(client: genai.Client, prompt: str) -> dict:
         "gemini-3.0-flash",
         "gemini-2.5-flash",
     ]
-
-    # Auto-discover any live Flash text models on this API key as automatic fallback
     try:
         available = [
             m.name.replace("models/", "")
@@ -150,29 +143,28 @@ def build_duration_instructions(duration: str) -> tuple[str, str]:
         return (
             "30-SECOND LESSON",
             """Design a crisp 4-beat 30-second video script:
-- Beat 1 (HOOK): narrative_phase="HOOK", stepper_index=0. Punchy 8-11 word hook.
-- Beat 2 (VALUE): narrative_phase="VALUE", stepper_index=1. Core mechanism/UI step (12-16 words).
-- Beat 3 (PROOF): narrative_phase="PROOF", stepper_index=2. Live result / outcome screen (10-14 words).
-- Beat 4 (CTA): narrative_phase="CTA", stepper_index=2. Quick wrap-up & follow CTA (8-11 words)."""
+- Beat 1 (HOOK): narrative_phase="HOOK". Punchy 8-11 word hook.
+- Beat 2 (VALUE): narrative_phase="VALUE". Core mechanism/UI step (12-16 words).
+- Beat 3 (PROOF): narrative_phase="PROOF". Live result / outcome screen (10-14 words).
+- Beat 4 (CTA): narrative_phase="CTA". Quick wrap-up & follow CTA (8-11 words)."""
         )
     if duration == "3m":
         return (
             "3-MINUTE DEEP DIVE",
             """Design a comprehensive 8-beat 3-minute architectural walkthrough script:
-- Beat 1 (HOOK): narrative_phase="HOOK", stepper_index=0. Real-world engineering problem hook (25-32 words).
-- Beats 2-6 (VALUE): narrative_phase="VALUE", stepper_index=1. Deep step-by-step architecture, configuration, edge cases, and flow (35-45 words per beat).
-- Beat 7 (PROOF): narrative_phase="PROOF", stepper_index=2. Production metrics, logs, and live verification (28-35 words).
-- Beat 8 (CTA): narrative_phase="CTA", stepper_index=2. Summary takeaway & subscribe CTA (20-25 words)."""
+- Beat 1 (HOOK): narrative_phase="HOOK". Real-world engineering problem hook (25-32 words).
+- Beats 2-6 (VALUE): narrative_phase="VALUE". Deep step-by-step architecture, configuration, edge cases, and flow (35-45 words per beat).
+- Beat 7 (PROOF): narrative_phase="PROOF". Production metrics, logs, and live verification (28-35 words).
+- Beat 8 (CTA): narrative_phase="CTA". Summary takeaway & subscribe CTA (20-25 words)."""
         )
-    # Default: 60s
     return (
         "60-SECOND LESSON",
-        """Design a 5-beat 60-second educational video script following the 10-60-20-10 Formula:
-- Beat 1 (10% HOOK): narrative_phase="HOOK", stepper_index=0. High-impact beginner hook (10-14 spoken words).
-- Beat 2 (30% VALUE): narrative_phase="VALUE", stepper_index=1. Step 1 of UI demonstration (16-22 spoken words).
-- Beat 3 (30% VALUE): narrative_phase="VALUE", stepper_index=1. Step 2 of UI demonstration (16-22 spoken words).
-- Beat 4 (20% PROOF): narrative_phase="PROOF", stepper_index=2. Live result / verification screen (14-18 spoken words).
-- Beat 5 (10% CTA): narrative_phase="CTA", stepper_index=2. Final recap & follow CTA (10-14 spoken words)."""
+        """Design a 5-beat 60-second educational video script following the 10-60-20-10 Storyboard Formula:
+- Beat 1 (HOOK): narrative_phase="HOOK". Identify common error/problem (10-14 spoken words). Use card_badge_type="alert" (e.g. "LIMIT EXCEEDED" or "BOTTLENECK").
+- Beat 2 (VALUE): narrative_phase="VALUE". Step 1 solution / setup (16-22 spoken words). Use card_badge_type="button" (e.g. "Save").
+- Beat 3 (VALUE): narrative_phase="VALUE". Step 2 optimized query / execution (16-22 spoken words). Use card_badge_type="button" (e.g. "Execute").
+- Beat 4 (PROOF): narrative_phase="PROOF". Execution success & metrics (14-18 spoken words). Set is_success=True on the final status row (e.g. value="SUCCESS").
+- Beat 5 (CTA): narrative_phase="CTA". Channel recap & follow tip (10-14 spoken words). Use breadcrumb_path="CloudAndCode60  >  Next Steps" and card_badge_text="Follow +"."""
     )
 
 
@@ -188,13 +180,12 @@ async def run():
             else "Keep the narration crisp, direct, and strictly professional."
         )
         graphs_rule = (
-            "Populate `graph_metric` on every beat with concrete benchmark numbers, latency deltas, or node-flow stats (e.g. 'Throughput: 12k req/s', 'Cache Hit: 94%') and pick a vivid `visual_emoji`."
+            "Include concrete benchmark numbers, latency deltas, and query counts in the card fields (e.g. '101 Queries' -> '1 (Optimized)', '240 ms' -> '8 ms')."
             if INCLUDE_GRAPHS
-            else "Keep `graph_metric` minimal (e.g. 'Step Ready') and focus purely on clean UI fields."
+            else "Keep card fields clean and focused on configuration steps."
         )
 
-        prompt = f"""You are an expert technical video director creating a {ASPECT_RATIO} video about: {TOPIC}.
-Selected Visual UI Template: "{TEMPLATE}".
+        prompt = f"""You are an expert technical video director creating a {ASPECT_RATIO} storyboard video about: {TOPIC}.
 Set `lesson_duration_tag` to "{duration_tag}".
 
 {beat_structure}
@@ -202,15 +193,18 @@ Set `lesson_duration_tag` to "{duration_tag}".
 Tone & Style Rules:
 - {humor_rule}
 - {graphs_rule}
-- If voice_id is an Indian English voice ({VOICE_ID}), keep phrasing natural and globally clear for Indian & international tech audiences.
+- If voice_id is an Indian English voice ({VOICE_ID}), keep phrasing natural and globally clear.
 
-Visual UI rules for EVERY beat:
+Storyboard Visual Rules for EVERY beat:
 - Detect platform_slug from topic (salesforce, aws, azure, python, powerbi, excel, sap, servicenow, or techcloud).
-- Set brand_cloud_text to "CloudAndCode60".
-- title_dark: 2-3 punchy words (e.g. "Learn Salesforce").
-- title_blue: 2-4 action words (e.g. "Create Your First Lead").
-- fields: 3 realistic UI input rows or config values. Set callout_step=1 and a 2-3 word callout_text on row 0, and callout_step=2 and a 2-3 word callout_text on row 2.
-- takeaway: 1 crisp sentence (max 8 words) with high clarity."""
+- hero_emoji: choose a distinct, relevant emoji per beat (e.g. Beat 1 "⚡", Beat 2 "💻", Beat 3 "🗄️", Beat 4 "📊", Beat 5 "🔔").
+- title_dark: 2 punchy words (e.g. "Master Salesforce", "Refactor Code", "Query Once", "Verify Results", "Keep Coding").
+- title_blue: 2-3 action words (e.g. "Crush Governor Limits", "Collect IDs First", "Bulkify SOQL Queries").
+- topic_tags: 2 or 3 crisp pill labels (e.g. ["Apex", "Best Practices"] or ["SOQL", "Bulkify", "Scalable"]).
+- breadcrumb_path: clean console path with ' > ' (e.g. "Developer Console  >  Execution Log").
+- fields: 3 or 4 realistic rows matching the beat. For code/query lines set is_code=True. For final pass/success status set is_success=True.
+- takeaway_emoji: distinct emoji matching the takeaway (e.g. "🎯", "✅", "🚀", "📈", "⭐").
+- takeaway: 1 crisp sentence (max 7 words) with high clarity."""
 
         plan = generate_script_with_retry(client, prompt)
         plan["aspect_ratio"] = ASPECT_RATIO

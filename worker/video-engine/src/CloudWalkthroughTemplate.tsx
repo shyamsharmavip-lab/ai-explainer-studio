@@ -2,1002 +2,591 @@ import React from "react";
 import {
   AbsoluteFill,
   Audio,
-  Easing,
   Sequence,
-  interpolate,
-  spring,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
+  spring,
+  interpolate,
 } from "remotion";
+import manifest from "./manifest.json";
 
-export interface UIField {
+interface UIField {
   label: string;
   value: string;
-  callout_step: number;
-  callout_text: string;
+  is_success?: boolean;
+  is_code?: boolean;
 }
 
-export interface Beat {
+interface Beat {
   id: string;
-  narrative_phase?: string;
-  step_badge: string;
+  narrative_phase: string;
+  hero_emoji?: string;
   title_dark: string;
   title_blue: string;
-  window_app_name: string;
-  window_tabs: string[];
-  active_tab_index: number;
+  topic_tags?: string[];
+  breadcrumb_path?: string;
   card_heading: string;
-  card_subheading: string;
-  action_button: string;
-  form_title: string;
+  card_badge_type?: "alert" | "button" | string;
+  card_badge_text?: string;
+  section_title?: string;
   fields: UIField[];
+  takeaway_emoji?: string;
   takeaway: string;
-  stepper_index: number;
-  narration: string;
   audioFile: string;
   durationInFrames: number;
-  words: { word: string; startFrame: number; endFrame: number }[];
 }
-
-export interface VideoPlan {
-  platform_slug?: string;
-  brand_cloud_text?: string;
-  lesson_duration_tag?: string;
-  stepper_labels?: string[];
-  footer_cta?: string;
-  aspect_ratio: string;
-  beats: Beat[];
-}
-
-interface NicheTheme {
-  primaryBlue: string;
-  gradientTop: string;
-  gradientMid: string;
-  gradientBottom: string;
-  hillLight: string;
-  hillMid: string;
-  hillDark: string;
-  pineLight: string;
-  pineDark: string;
-  deepNavy: string;
-  actionBlue: string;
-  white: string;
-  tealAccent: string;
-  badgeIcon: string;
-}
-
-/**
- * Niche-Matched 60-30-10 Color Theme System
- * 60% Primary Atmosphere | 30% Crisp White Interface | 10% High-Contrast Accent
- */
-const NICHE_THEMES: Record<string, NicheTheme> = {
-  salesforce_agentforce: {
-    primaryBlue: "#00A1E0",
-    gradientTop: "#E8F6FE",
-    gradientMid: "#BCE3FA",
-    gradientBottom: "#0077B6",
-    hillLight: "#6EC2EE",
-    hillMid: "#2A8FD4",
-    hillDark: "#0F5C99",
-    pineLight: "#134E7A",
-    pineDark: "#0D3C61",
-    deepNavy: "#032D60",
-    actionBlue: "#0176D3",
-    white: "#FFFFFF",
-    tealAccent: "#2EC4B6",
-    badgeIcon: "☁",
-  },
-  microsoft: {
-    primaryBlue: "#0078D4",
-    gradientTop: "#EBF5FF",
-    gradientMid: "#C7E0F4",
-    gradientBottom: "#004578",
-    hillLight: "#71AFE5",
-    hillMid: "#2B88D8",
-    hillDark: "#106EBE",
-    pineLight: "#005A9E",
-    pineDark: "#004578",
-    deepNavy: "#102A43",
-    actionBlue: "#005A9E",
-    white: "#FFFFFF",
-    tealAccent: "#00B7C3",
-    badgeIcon: "⊞",
-  },
-  ai_llm_ml: {
-    primaryBlue: "#6366F1",
-    gradientTop: "#EEF2FF",
-    gradientMid: "#C7D2FE",
-    gradientBottom: "#3730A3",
-    hillLight: "#A5B4FC",
-    hillMid: "#6366F1",
-    hillDark: "#4338CA",
-    pineLight: "#3730A3",
-    pineDark: "#312E81",
-    deepNavy: "#1E1B4B",
-    actionBlue: "#4F46E5",
-    white: "#FFFFFF",
-    tealAccent: "#10B981",
-    badgeIcon: "🧠",
-  },
-  claude_agents: {
-    primaryBlue: "#D97757",
-    gradientTop: "#FDF4F0",
-    gradientMid: "#F7D9CC",
-    gradientBottom: "#9A3412",
-    hillLight: "#FDBA74",
-    hillMid: "#EA580C",
-    hillDark: "#C2410C",
-    pineLight: "#9A3412",
-    pineDark: "#7C2D12",
-    deepNavy: "#291D18",
-    actionBlue: "#C25938",
-    white: "#FFFFFF",
-    tealAccent: "#F59E0B",
-    badgeIcon: "✦",
-  },
-  dev_math: {
-    primaryBlue: "#0284C7",
-    gradientTop: "#F0F9FF",
-    gradientMid: "#BAE6FD",
-    gradientBottom: "#075985",
-    hillLight: "#7DD3FC",
-    hillMid: "#0EA5E9",
-    hillDark: "#0369A1",
-    pineLight: "#075985",
-    pineDark: "#0C4A6E",
-    deepNavy: "#0F172A",
-    actionBlue: "#0369A1",
-    white: "#FFFFFF",
-    tealAccent: "#38BDF8",
-    badgeIcon: "∑",
-  },
-  fresher_guide: {
-    primaryBlue: "#059669",
-    gradientTop: "#ECFDF5",
-    gradientMid: "#A7F3D0",
-    gradientBottom: "#065F46",
-    hillLight: "#6EE7B7",
-    hillMid: "#10B981",
-    hillDark: "#047857",
-    pineLight: "#065F46",
-    pineDark: "#064E3B",
-    deepNavy: "#064E3B",
-    actionBlue: "#047857",
-    white: "#FFFFFF",
-    tealAccent: "#FBBF24",
-    badgeIcon: "🚀",
-  },
-};
-
-function resolveTheme(slug?: string): NicheTheme {
-  if (!slug) return NICHE_THEMES.salesforce_agentforce;
-  return NICHE_THEMES[slug.toLowerCase().trim()] || NICHE_THEMES.salesforce_agentforce;
-}
-
-/**
- * LAYER 1 (Gradient Background) + LAYER 2 (Decorative Clouds & Landscape Silhouettes)
- */
-const BackgroundAndCloudsLayer: React.FC<{ isPortrait: boolean; theme: NicheTheme }> = ({
-  isPortrait,
-  theme,
-}) => {
-  const frame = useCurrentFrame();
-  const cloudDriftRight = interpolate(frame, [0, 360], [0, 32]);
-  const cloudDriftLeft = interpolate(frame, [0, 360], [0, -26]);
-
-  return (
-    <AbsoluteFill
-      style={{
-        background: `linear-gradient(180deg, ${theme.gradientTop} 0%, ${theme.gradientMid} 38%, ${theme.primaryBlue} 88%, ${theme.gradientBottom} 100%)`,
-        overflow: "hidden",
-      }}
-    >
-      {/* Layer 2: Decorative Clouds + Horizon Pine Hills */}
-      <svg
-        viewBox={isPortrait ? "0 0 1080 1920" : "0 0 1920 1080"}
-        preserveAspectRatio="xMidYMid slice"
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
-      >
-        {/* Top-Right Soft Cloud */}
-        <g transform={`translate(${cloudDriftRight}, 0)`} opacity={0.55}>
-          <circle cx={isPortrait ? 940 : 1720} cy="240" r="115" fill={theme.white} />
-          <circle cx={isPortrait ? 1040 : 1820} cy="265" r="95" fill={theme.white} />
-          <circle cx={isPortrait ? 850 : 1630} cy="280" r="78" fill={theme.white} />
-        </g>
-
-        {/* Mid-Left Soft Cloud */}
-        <g transform={`translate(${cloudDriftLeft}, 0)`} opacity={0.42}>
-          <circle cx="110" cy={isPortrait ? 520 : 340} r="145" fill={theme.white} />
-          <circle cx="240" cy={isPortrait ? 560 : 380} r="110" fill={theme.white} />
-        </g>
-
-        {/* Bottom-Right Cloud */}
-        <g transform={`translate(${cloudDriftRight * 0.6}, 0)`} opacity={0.45}>
-          <circle cx={isPortrait ? 960 : 1760} cy={isPortrait ? 1480 : 880} r="150" fill={theme.white} />
-          <circle cx={isPortrait ? 830 : 1630} cy={isPortrait ? 1520 : 920} r="105" fill={theme.white} />
-        </g>
-
-        {/* Distant Layered Hills & Pine Trees */}
-        {isPortrait && (
-          <g>
-            <path
-              d="M0,1520 Q320,1415 640,1510 T1080,1470 L1080,1920 L0,1920 Z"
-              fill={theme.hillLight}
-              opacity={0.65}
-            />
-            <path
-              d="M0,1640 Q400,1550 780,1650 T1080,1600 L1080,1920 L0,1920 Z"
-              fill={theme.hillMid}
-              opacity={0.78}
-            />
-            <path
-              d="M0,1745 Q300,1695 660,1755 T1080,1715 L1080,1920 L0,1920 Z"
-              fill={theme.hillDark}
-            />
-            <polygon points="55,1560 18,1765 92,1765" fill={theme.pineLight} />
-            <polygon points="112,1610 75,1785 148,1785" fill={theme.pineDark} />
-            <polygon points="990,1530 945,1755 1035,1755" fill={theme.pineLight} />
-            <polygon points="1040,1590 1005,1775 1075,1775" fill={theme.pineDark} />
-          </g>
-        )}
-      </svg>
-
-      {/* Subtle Brand Values Watermark */}
-      {isPortrait && (
-        <div
-          style={{
-            position: "absolute",
-            right: 34,
-            top: 470,
-            textAlign: "center",
-            color: theme.deepNavy,
-            fontSize: 14,
-            fontWeight: 800,
-            letterSpacing: "0.22em",
-            lineHeight: 1.65,
-            opacity: 0.45,
-          }}
-        >
-          <div>PEOPLE</div>
-          <div>IDEAS</div>
-          <div>CUSTOMERS</div>
-          <div>A BRIGHTER</div>
-          <div>TOMORROW</div>
-        </div>
-      )}
-    </AbsoluteFill>
-  );
-};
 
 const BeatScene: React.FC<{
   beat: Beat;
-  beatIndex: number;
-  totalBeats: number;
-  plan: VideoPlan;
-  isPortrait: boolean;
-  theme: NicheTheme;
-}> = ({ beat, beatIndex, totalBeats, plan, isPortrait, theme }) => {
+  brandText: string;
+  durationTag: string;
+  isVertical: boolean;
+}> = ({ beat, brandText, durationTag, isVertical }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  /**
-   * STEP 10: EXACT MOTION CHOREOGRAPHY (60 FPS)
-   * 1. Title: Fade + Scale (0.8s = 48 frames)
-   * 2. SaaS UI: Slide Up (0.6s = 36 frames)
-   * 3. Callout 1: Pop Animation (0.3s = 18 frames, starts at frame 36)
-   * 4. Callout 2: Pop Animation (0.3s = 18 frames, starts at frame 60)
-   * 5. Progress Bar: Fill Animation (1.0s = 60 frames)
-   * 6. CTA: Bounce In (0.5s = 30 frames)
-   */
-  const titleProgress = interpolate(frame, [0, 48], [0, 1], {
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const titleScale = interpolate(titleProgress, [0, 1], [0.92, 1]);
+  const headerEnter = spring({ frame, fps, config: { damping: 16, stiffness: 120 } });
+  const titleEnter = spring({ frame: Math.max(0, frame - 4), fps, config: { damping: 15, stiffness: 110 } });
+  const cardEnter = spring({ frame: Math.max(0, frame - 9), fps, config: { damping: 16, stiffness: 105 } });
+  const takeawayEnter = spring({ frame: Math.max(0, frame - 15), fps, config: { damping: 16, stiffness: 110 } });
 
-  const uiSlideProgress = interpolate(frame, [0, 36], [0, 1], {
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const uiTranslateY = interpolate(uiSlideProgress, [0, 1], [64, 0]);
+  const titleTranslateY = interpolate(titleEnter, [0, 1], [24, 0]);
+  const cardScale = interpolate(cardEnter, [0, 1], [0.94, 1]);
+  const cardTranslateY = interpolate(cardEnter, [0, 1], [32, 0]);
+  const takeawayTranslateY = interpolate(takeawayEnter, [0, 1], [20, 0]);
 
-  const callout1Pop = spring({
-    frame: Math.max(0, frame - 36),
-    fps,
-    durationInFrames: 18,
-    config: { damping: 11, stiffness: 220 },
-  });
-
-  const callout2Pop = spring({
-    frame: Math.max(0, frame - 60),
-    fps,
-    durationInFrames: 18,
-    config: { damping: 11, stiffness: 220 },
-  });
-
-  const progressFill = interpolate(frame, [12, 72], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.quad),
-  });
-
-  const ctaBounce = spring({
-    frame: Math.max(0, frame - 18),
-    fps,
-    durationInFrames: 30,
-    config: { damping: 10, stiffness: 180 },
-  });
-
-  const accentPulse = 1 + 0.07 * Math.sin(frame / 6);
-
-  const stepperLabels =
-    plan.stepper_labels && plan.stepper_labels.length === 3
-      ? plan.stepper_labels
-      : ["Navigate", "Configure", "Deploy"];
-
-  const field1 = beat.fields?.[0];
-  const field2 = beat.fields?.[2] || beat.fields?.[1];
-
-  const prevFraction = beatIndex / Math.max(1, totalBeats);
-  const targetFraction = (beatIndex + 1) / Math.max(1, totalBeats);
-  const currentFillFraction = prevFraction + (targetFraction - prevFraction) * progressFill;
+  const tags = beat.topic_tags && beat.topic_tags.length > 0 ? beat.topic_tags : ["Cloud", "Best Practices"];
+  const isAlert = beat.card_badge_type === "alert";
 
   return (
     <AbsoluteFill
       style={{
+        background: "linear-gradient(180deg, #EAF6FF 0%, #BFE3FF 36%, #6BB9F0 72%, #2980B9 100%)",
         fontFamily: "'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif",
-        padding: isPortrait ? "0 52px" : "0 64px",
-        display: "flex",
-        flexDirection: "column",
+        overflow: "hidden",
       }}
     >
-      {/* =====================================================================
-          ZONE 1: HEADER (15% Height = 288px on 1920) — Rule of Thirds Top Band
-         ===================================================================== */}
+      {beat.audioFile && <Audio src={staticFile(beat.audioFile)} />}
+
+      {/* Soft Sky Clouds */}
       <div
         style={{
-          height: "15%",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          paddingTop: isPortrait ? 24 : 8,
+          position: "absolute",
+          top: isVertical ? 220 : 120,
+          left: -60,
+          width: 340,
+          height: 110,
+          borderRadius: 999,
+          background: "rgba(255, 255, 255, 0.55)",
+          filter: "blur(6px)",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          top: isVertical ? 360 : 190,
+          right: -50,
+          width: 380,
+          height: 120,
+          borderRadius: 999,
+          background: "rgba(255, 255, 255, 0.5)",
+          filter: "blur(6px)",
+        }}
+      />
+
+      {/* Bottom Mountain & Pine Landscape SVG */}
+      <svg
+        viewBox="0 0 1080 420"
+        preserveAspectRatio="none"
+        style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          width: "100%",
+          height: isVertical ? 410 : 250,
+          pointerEvents: "none",
         }}
       >
-        {/* Top-Left Rule-of-Thirds Intersection: Niche Brand Logo */}
-        <div
-          style={{
-            background: theme.primaryBlue,
-            color: theme.white,
-            fontWeight: 900,
-            fontStyle: "italic",
-            fontSize: isPortrait ? 32 : 22,
-            padding: isPortrait ? "16px 32px" : "10px 22px",
-            borderRadius: 999,
-            boxShadow: "0 12px 28px rgba(3, 45, 96, 0.25)",
-            border: "2px solid rgba(255,255,255,0.65)",
-            letterSpacing: "-0.02em",
-          }}
-        >
-          {theme.badgeIcon} {plan.brand_cloud_text || "salesforce"}
-        </div>
+        {/* Distant Mountain Range */}
+        <path
+          d="M0,250 L180,110 L360,220 L560,85 L780,210 L950,120 L1080,210 L1080,420 L0,420 Z"
+          fill="#5DA9E9"
+          opacity="0.7"
+        />
+        {/* Mid-ground Hills */}
+        <path
+          d="M0,290 Q280,210 560,280 T1080,250 L1080,420 L0,420 Z"
+          fill="#3498DB"
+        />
+        {/* Foreground Meadow */}
+        <path
+          d="M0,330 Q360,280 720,335 T1080,310 L1080,420 L0,420 Z"
+          fill="#2ECC71"
+        />
+        <path
+          d="M0,355 Q420,310 780,360 T1080,340 L1080,420 L0,420 Z"
+          fill="#27AE60"
+        />
+        {/* Winding Trail */}
+        <path
+          d="M490,420 C510,375 610,365 585,332 C565,308 495,305 515,285 C530,270 575,268 565,255"
+          fill="none"
+          stroke="#F4D03F"
+          strokeWidth="22"
+          strokeLinecap="round"
+          opacity="0.85"
+        />
+        {/* Left Pine Trees */}
+        <polygon points="75,245 35,365 115,365" fill="#145A32" />
+        <polygon points="75,215 42,315 108,315" fill="#196F3D" />
+        <polygon points="155,275 122,380 188,380" fill="#1E8449" />
+        <polygon points="225,295 198,385 252,385" fill="#145A32" />
+        {/* Right Pine Trees */}
+        <polygon points="1005,235 960,365 1050,365" fill="#145A32" />
+        <polygon points="1005,205 968,315 1042,315" fill="#196F3D" />
+        <polygon points="920,275 885,380 955,380" fill="#1E8449" />
+        <polygon points="845,295 815,385 875,385" fill="#145A32" />
+      </svg>
 
-        {/* Top-Right Pill: 60-SECOND LESSON */}
-        <div
-          style={{
-            background: "rgba(255, 255, 255, 0.88)",
-            border: `2px solid ${theme.tealAccent}`,
-            color: theme.deepNavy,
-            fontWeight: 800,
-            fontSize: isPortrait ? 20 : 15,
-            padding: isPortrait ? "12px 24px" : "8px 18px",
-            borderRadius: 999,
-            letterSpacing: "0.06em",
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            boxShadow: "0 8px 20px rgba(3, 45, 96, 0.08)",
-          }}
-        >
-          <span style={{ color: theme.tealAccent, fontSize: isPortrait ? 24 : 18 }}>⏱</span>
-          <span>{plan.lesson_duration_tag || "60-SECOND LESSON"}</span>
-        </div>
-      </div>
-
-      {/* =====================================================================
-          ZONE 2: TITLE (15% Height = 288px) — Layer 5 Top Priority (72-100px)
-         ===================================================================== */}
+      {/* Main Content Container */}
       <div
         style={{
-          height: "15%",
+          position: "relative",
+          zIndex: 10,
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          opacity: titleProgress,
-          transform: `scale(${titleScale})`,
-          transformOrigin: "left center",
-          zIndex: 50,
+          justifyContent: "space-between",
+          height: "100%",
+          padding: isVertical ? "68px 54px 86px" : "40px 80px 48px",
+          boxSizing: "border-box",
         }}
       >
+        {/* ZONE 1: TOP HEADER BAR */}
         <div
           style={{
-            fontSize: isPortrait ? 78 : 44,
-            fontWeight: 900,
-            color: theme.deepNavy,
-            lineHeight: 1.02,
-            letterSpacing: "-0.03em",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            opacity: headerEnter,
           }}
         >
-          {beat.title_dark}
-        </div>
-        <div
-          style={{
-            fontSize: isPortrait ? 58 : 34,
-            fontWeight: 800,
-            color: theme.actionBlue,
-            lineHeight: 1.1,
-            letterSpacing: "-0.02em",
-            marginTop: 4,
-          }}
-        >
-          {beat.title_blue}
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: isPortrait ? 14 : 8 }}>
-          <span
-            style={{
-              background: theme.white,
-              padding: isPortrait ? "8px 20px" : "5px 14px",
-              borderRadius: 999,
-              color: theme.deepNavy,
-              fontWeight: 800,
-              fontSize: isPortrait ? 18 : 13,
-              letterSpacing: "0.08em",
-              boxShadow: "0 4px 12px rgba(3,45,96,0.08)",
-            }}
-          >
-            {beat.step_badge}
-          </span>
-          {beat.narrative_phase && (
-            <span
-              style={{
-                background: theme.tealAccent,
-                color: theme.deepNavy,
-                padding: isPortrait ? "8px 16px" : "5px 12px",
-                borderRadius: 999,
-                fontWeight: 900,
-                fontSize: isPortrait ? 16 : 12,
-                letterSpacing: "0.1em",
-              }}
-            >
-              {beat.narrative_phase}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* =====================================================================
-          ZONE 3: MAIN DEMO (40% Height = 768px) — Layer 3 UI + Layer 4 Callouts
-         ===================================================================== */}
-      <div
-        style={{
-          height: "40%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          position: "relative",
-          zIndex: 30,
-        }}
-      >
-        <div
-          style={{
-            width: "100%",
-            position: "relative",
-            background: "rgba(255, 255, 255, 0.78)",
-            borderRadius: 34,
-            padding: 16,
-            boxShadow: "0 24px 60px rgba(3, 45, 96, 0.18)",
-            opacity: uiSlideProgress,
-            transform: `translateY(${uiTranslateY}px)`,
-          }}
-        >
-          {/* 30% Secondary White Interface Card */}
+          {/* Left CloudAndCode60 Pill */}
           <div
             style={{
-              background: theme.white,
-              borderRadius: 24,
-              overflow: "hidden",
-              border: "1px solid #E2E8F0",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 14,
+              background: "linear-gradient(135deg, #00A1E0 0%, #0077B6 100%)",
+              color: "#FFFFFF",
+              padding: "14px 28px",
+              borderRadius: 999,
+              boxShadow: "0 10px 25px rgba(0, 119, 182, 0.32)",
+              border: "2px solid rgba(255, 255, 255, 0.45)",
             }}
           >
-            {/* App Header Bar */}
-            <div
+            <span style={{ fontSize: 28 }}>☁️</span>
+            <span
               style={{
-                background: theme.actionBlue,
-                color: theme.white,
-                padding: isPortrait ? "16px 24px" : "10px 20px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
+                fontSize: 28,
+                fontWeight: 900,
+                letterSpacing: "-0.02em",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                <span style={{ fontWeight: 800, fontSize: isPortrait ? 22 : 16 }}>
-                  ⠿ {beat.window_app_name || "Console"}
-                </span>
-                <div style={{ display: "flex", gap: 6 }}>
-                  {(beat.window_tabs || ["Home", "Objects", "Records", "Deploy"]).slice(0, 4).map((tab, i) => {
-                    const active = i === (beat.active_tab_index ?? 1);
-                    return (
-                      <span
-                        key={i}
-                        style={{
-                          padding: isPortrait ? "6px 14px" : "4px 10px",
-                          borderRadius: 8,
-                          fontSize: isPortrait ? 17 : 13,
-                          fontWeight: active ? 800 : 500,
-                          background: active ? "rgba(255,255,255,0.22)" : "transparent",
-                          borderBottom: active ? `3px solid ${theme.tealAccent}` : "none",
-                        }}
-                      >
-                        {tab}
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-              <div style={{ fontSize: isPortrait ? 18 : 14 }}>🔍 🔔 👤</div>
-            </div>
+              {brandText || "CloudAndCode60"}
+            </span>
+          </div>
 
-            {/* Object Subheader — Action Button aligned to Right-Third Focal Point */}
-            <div
+          {/* Right Duration Lesson Pill */}
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 10,
+              background: "#FFFFFF",
+              color: "#0F172A",
+              padding: "14px 26px",
+              borderRadius: 999,
+              boxShadow: "0 8px 20px rgba(15, 23, 42, 0.1)",
+              border: "2px solid #E2E8F0",
+            }}
+          >
+            <span style={{ fontSize: 24 }}>⏱️</span>
+            <span
               style={{
-                background: theme.white,
-                padding: isPortrait ? "20px 26px" : "12px 20px",
-                borderBottom: "1px solid #E2E8F0",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
+                fontSize: 22,
+                fontWeight: 800,
+                letterSpacing: "0.04em",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                <div
-                  style={{
-                    width: isPortrait ? 52 : 38,
-                    height: isPortrait ? 52 : 38,
-                    borderRadius: 12,
-                    background: theme.primaryBlue,
-                    color: theme.white,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: isPortrait ? 26 : 18,
-                    fontWeight: 900,
-                  }}
-                >
-                  {theme.badgeIcon}
-                </div>
-                <div>
-                  <div style={{ fontSize: isPortrait ? 26 : 19, fontWeight: 800, color: theme.deepNavy }}>
-                    {beat.card_heading}
-                  </div>
-                  <div style={{ fontSize: isPortrait ? 17 : 13, color: "#475569" }}>
-                    {beat.card_subheading}
-                  </div>
-                </div>
-              </div>
+              {durationTag || "60-SECOND LESSON"}
+            </span>
+          </div>
+        </div>
 
-              {/* Focal Action Button with 10% Accent Ring */}
-              <div style={{ position: "relative" }}>
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: -10,
-                    borderRadius: 999,
-                    border: `4px solid ${theme.tealAccent}`,
-                    transform: `scale(${accentPulse})`,
-                  }}
-                />
-                <div
-                  style={{
-                    background: theme.actionBlue,
-                    color: theme.white,
-                    fontWeight: 800,
-                    fontSize: isPortrait ? 19 : 14,
-                    padding: isPortrait ? "10px 28px" : "6px 18px",
-                    borderRadius: 8,
-                  }}
-                >
-                  {beat.action_button || "New"}
-                </div>
-              </div>
+        {/* ZONE 2: HERO ICON + TWO-LINE TITLE + TOPIC TAG PILLS */}
+        <div
+          style={{
+            opacity: titleEnter,
+            transform: `translateY(${titleTranslateY}px)`,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 24,
+            marginTop: isVertical ? -10 : 0,
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 26,
+            }}
+          >
+            {/* 3D-Style Hero Badge Icon */}
+            <div
+              style={{
+                width: 112,
+                height: 112,
+                borderRadius: 30,
+                background: "linear-gradient(145deg, #FFFFFF 0%, #E0F2FE 100%)",
+                boxShadow: "0 16px 32px rgba(2, 132, 199, 0.22), inset 0 2px 4px #FFFFFF",
+                border: "3px solid #BAE6FD",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 58,
+                flexShrink: 0,
+              }}
+            >
+              {beat.hero_emoji || "⚡"}
             </div>
 
-            {/* Form / Code Body (High Contrast Dark Text on White Background) */}
-            <div style={{ padding: isPortrait ? "24px 28px" : "14px 22px", background: "#F8FAFC" }}>
+            {/* Two-Line Headline */}
+            <div style={{ display: "flex", flexDirection: "column", textAlign: "left" }}>
               <div
                 style={{
-                  fontSize: isPortrait ? 24 : 17,
+                  fontSize: isVertical ? 58 : 48,
+                  fontWeight: 900,
+                  color: "#0F172A",
+                  lineHeight: 1.08,
+                  letterSpacing: "-0.03em",
+                }}
+              >
+                {beat.title_dark}
+              </div>
+              <div
+                style={{
+                  fontSize: isVertical ? 48 : 40,
                   fontWeight: 800,
-                  color: theme.deepNavy,
-                  marginBottom: isPortrait ? 16 : 10,
+                  color: "#0284C7",
+                  lineHeight: 1.12,
+                  letterSpacing: "-0.02em",
+                  marginTop: 4,
                 }}
               >
-                {beat.form_title}
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: isPortrait ? 14 : 8 }}>
-                {(beat.fields || []).slice(0, 3).map((field, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "185px 1fr",
-                      alignItems: "center",
-                      gap: 14,
-                    }}
-                  >
-                    <span style={{ fontSize: isPortrait ? 18 : 14, fontWeight: 700, color: theme.deepNavy }}>
-                      {field.label}
-                    </span>
-                    <div
-                      style={{
-                        background: theme.white,
-                        border: idx === 0 ? `2px solid ${theme.tealAccent}` : "1.5px solid #CBD5E1",
-                        borderRadius: 10,
-                        padding: isPortrait ? "12px 16px" : "7px 12px",
-                        fontSize: isPortrait ? 19 : 14,
-                        fontWeight: 600,
-                        color: theme.deepNavy,
-                      }}
-                    >
-                      {field.value}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Save / Cancel Action Row */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: 12,
-                  marginTop: isPortrait ? 20 : 12,
-                }}
-              >
-                <span
-                  style={{
-                    padding: isPortrait ? "9px 20px" : "5px 14px",
-                    borderRadius: 8,
-                    border: "1px solid #CBD5E1",
-                    background: theme.white,
-                    color: theme.deepNavy,
-                    fontSize: isPortrait ? 17 : 13,
-                    fontWeight: 600,
-                  }}
-                >
-                  Cancel
-                </span>
-                <span
-                  style={{
-                    padding: isPortrait ? "9px 24px" : "5px 18px",
-                    borderRadius: 8,
-                    background: theme.actionBlue,
-                    color: theme.white,
-                    fontSize: isPortrait ? 17 : 13,
-                    fontWeight: 800,
-                    boxShadow: `0 0 0 3px ${theme.tealAccent}`,
-                  }}
-                >
-                  Save
-                </span>
+                {beat.title_blue}
               </div>
             </div>
           </div>
 
-          {/* LAYER 4: CALLOUT 1 — Pop Animation (0.3s) with 10% Accent Circle */}
-          {field1 && (
-            <div
-              style={{
-                position: "absolute",
-                left: -20,
-                top: "44%",
-                transform: `scale(${callout1Pop})`,
-                background: theme.white,
-                borderRadius: 999,
-                padding: "8px 22px 8px 8px",
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                boxShadow: "0 14px 30px rgba(3, 45, 96, 0.2)",
-                border: `2.5px solid ${theme.tealAccent}`,
-                zIndex: 40,
-              }}
-            >
-              <span
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 999,
-                  background: theme.tealAccent,
-                  color: theme.deepNavy,
-                  fontWeight: 900,
-                  fontSize: 20,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                1
-              </span>
-              <span style={{ fontWeight: 800, fontSize: isPortrait ? 20 : 15, color: theme.deepNavy }}>
-                {field1.callout_text || "Add Details"}
-              </span>
-            </div>
-          )}
-
-          {/* LAYER 4: CALLOUT 2 — Pop Animation (0.3s) with 10% Accent Circle */}
-          {field2 && (
-            <div
-              style={{
-                position: "absolute",
-                right: -20,
-                bottom: 30,
-                transform: `scale(${callout2Pop})`,
-                background: theme.white,
-                borderRadius: 999,
-                padding: "8px 22px 8px 8px",
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                boxShadow: "0 14px 30px rgba(3, 45, 96, 0.2)",
-                border: `2.5px solid ${theme.tealAccent}`,
-                zIndex: 40,
-              }}
-            >
-              <span
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 999,
-                  background: theme.tealAccent,
-                  color: theme.deepNavy,
-                  fontWeight: 900,
-                  fontSize: 20,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                2
-              </span>
-              <span style={{ fontWeight: 800, fontSize: isPortrait ? 20 : 15, color: theme.deepNavy }}>
-                {field2.callout_text || "Click Save"}
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* =====================================================================
-          ZONE 4: EXPLANATION / KEY TAKEAWAY (10% Height = 192px)
-         ===================================================================== */}
-      <div
-        style={{
-          height: "10%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          gap: 10,
-        }}
-      >
-        <div
-          style={{
-            background: theme.deepNavy,
-            color: theme.white,
-            borderRadius: 22,
-            padding: isPortrait ? "20px 28px" : "12px 22px",
-            display: "flex",
-            alignItems: "center",
-            gap: 18,
-            boxShadow: "0 14px 32px rgba(3, 45, 96, 0.28)",
-          }}
-        >
-          <span style={{ fontSize: isPortrait ? 36 : 24 }}>💡</span>
-          <span style={{ fontSize: isPortrait ? 27 : 19, fontWeight: 800 }}>
-            {beat.takeaway}
-          </span>
-        </div>
-      </div>
-
-      {/* =====================================================================
-          ZONE 5: PROGRESS INDICATOR (10% Height = 192px) — 1.0s Fill Animation
-         ===================================================================== */}
-      <div
-        style={{
-          height: "10%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          alignItems: "center",
-          gap: 10,
-        }}
-      >
-        {/* 3-Node Stepper + Animated Accent Fill Bar */}
-        <div
-          style={{
-            width: "84%",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            position: "relative",
-          }}
-        >
-          {/* Track Background */}
-          <div
-            style={{
-              position: "absolute",
-              left: "10%",
-              right: "10%",
-              top: 15,
-              height: 6,
-              borderRadius: 999,
-              background: "rgba(255,255,255,0.65)",
-            }}
-          />
-          {/* Animated Accent Fill */}
-          <div
-            style={{
-              position: "absolute",
-              left: "10%",
-              width: `${80 * currentFillFraction}%`,
-              top: 15,
-              height: 6,
-              borderRadius: 999,
-              background: theme.tealAccent,
-            }}
-          />
-
-          {stepperLabels.map((label, idx) => {
-            const active = idx === (beat.stepper_index % 3);
-            const completed = idx < (beat.stepper_index % 3);
-            return (
-              <div
-                key={idx}
-                style={{
-                  zIndex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: 6,
-                }}
-              >
+          {/* Topic Pill Badges */}
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14 }}>
+            {tags.map((tag, i) => {
+              const tagIcons = ["⚡", "🏷️", "✨"];
+              return (
                 <div
+                  key={i}
                   style={{
-                    width: 34,
-                    height: 34,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
+                    background: "#FFFFFF",
+                    color: "#0F172A",
+                    padding: "10px 24px",
                     borderRadius: 999,
-                    background: active || completed ? theme.tealAccent : theme.white,
-                    border: `4px solid ${active ? theme.deepNavy : theme.white}`,
-                    boxShadow: active ? `0 0 0 4px rgba(255, 255, 255, 0.45)` : "none",
-                  }}
-                />
-                <span
-                  style={{
-                    fontSize: isPortrait ? 20 : 14,
-                    fontWeight: active ? 900 : 700,
-                    color: theme.deepNavy,
+                    fontSize: 23,
+                    fontWeight: 800,
+                    boxShadow: "0 6px 16px rgba(15, 23, 42, 0.08)",
+                    border: "2px solid #CBD5E1",
                   }}
                 >
-                  {label}
-                </span>
-              </div>
-            );
-          })}
+                  <span>{tagIcons[i % tagIcons.length]}</span>
+                  <span>{tag}</span>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Synchronized Word-by-Word Karaoke Captions */}
+        {/* ZONE 3: MAIN BREADCRUMB CONSOLE CARD */}
         <div
           style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            gap: 6,
+            opacity: cardEnter,
+            transform: `translateY(${cardTranslateY}px) scale(${cardScale})`,
+            background: "#FFFFFF",
+            borderRadius: 32,
+            boxShadow: "0 28px 60px rgba(15, 23, 42, 0.24)",
+            border: "3px solid rgba(255, 255, 255, 0.9)",
+            overflow: "hidden",
+            width: "100%",
           }}
         >
-          {(beat.words || []).map((w, idx) => {
-            const isSpoken = frame >= w.startFrame && frame <= w.endFrame + 8;
-            return (
-              <span
-                key={idx}
+          {/* Blue Top Breadcrumb Bar */}
+          <div
+            style={{
+              background: "linear-gradient(90deg, #0077B6 0%, #00A1E0 100%)",
+              padding: "18px 28px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              color: "#FFFFFF",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 23, fontWeight: 700 }}>
+              <span>🏠</span>
+              <span>{beat.breadcrumb_path || "Developer Console  >  Execution Log"}</span>
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <span style={{ width: 12, height: 12, borderRadius: 999, background: "rgba(255,255,255,0.5)" }} />
+              <span style={{ width: 12, height: 12, borderRadius: 999, background: "rgba(255,255,255,0.5)" }} />
+            </div>
+          </div>
+
+          {/* Card Sub-Header Row */}
+          <div
+            style={{
+              padding: "24px 32px 18px",
+              borderBottom: "2px solid #F1F5F9",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 16,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <span style={{ fontSize: 32 }}>{isAlert ? "⚠️" : "✅"}</span>
+              <span style={{ fontSize: 32, fontWeight: 900, color: "#0F172A", letterSpacing: "-0.02em" }}>
+                {beat.card_heading}
+              </span>
+            </div>
+
+            {isAlert ? (
+              <div
                 style={{
-                  fontSize: isPortrait ? 21 : 15,
-                  fontWeight: isSpoken ? 900 : 700,
-                  color: theme.deepNavy,
-                  background: isSpoken ? theme.tealAccent : "rgba(255,255,255,0.72)",
-                  padding: "2px 8px",
-                  borderRadius: 6,
+                  background: "#FEE2E2",
+                  color: "#DC2626",
+                  border: "2px solid #FCA5A5",
+                  padding: "10px 20px",
+                  borderRadius: 12,
+                  fontSize: 21,
+                  fontWeight: 900,
+                  letterSpacing: "0.03em",
                 }}
               >
-                {w.word}
-              </span>
-            );
-          })}
-        </div>
-      </div>
+                ▲ {beat.card_badge_text || "LIMIT EXCEEDED"}
+              </div>
+            ) : (
+              <div
+                style={{
+                  background: "#0284C7",
+                  color: "#FFFFFF",
+                  padding: "10px 24px",
+                  borderRadius: 12,
+                  fontSize: 22,
+                  fontWeight: 800,
+                  boxShadow: "0 4px 12px rgba(2, 132, 199, 0.3)",
+                }}
+              >
+                {beat.card_badge_text || "Execute ▾"}
+              </div>
+            )}
+          </div>
 
-      {/* =====================================================================
-          ZONE 6: CTA FOOTER (10% Height = 192px) — 0.5s Bounce-In Animation
-         ===================================================================== */}
-      <div
-        style={{
-          height: "10%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          alignItems: "center",
-          transform: `scale(${0.85 + 0.15 * ctaBounce})`,
-          opacity: ctaBounce,
-        }}
-      >
-        <div
-          style={{
-            background: "rgba(3, 45, 96, 0.88)",
-            color: theme.white,
-            padding: isPortrait ? "10px 28px" : "6px 20px",
-            borderRadius: 999,
-            fontSize: isPortrait ? 20 : 14,
-            fontWeight: 800,
-            border: `1.5px solid ${theme.tealAccent}`,
-          }}
-        >
-          {plan.footer_cta || "Follow for more tech tutorials"}
+          {/* Card Body: Section Title & Structured Rows */}
+          <div style={{ padding: "22px 32px 26px" }}>
+            <div
+              style={{
+                fontSize: 24,
+                fontWeight: 800,
+                color: "#334155",
+                marginBottom: 16,
+              }}
+            >
+              {beat.section_title || "Execution Details"}
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              {(beat.fields || []).map((field, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 18,
+                    background: "#F8FAFC",
+                    border: "2px solid #E2E8F0",
+                    borderRadius: 16,
+                    padding: "14px 20px",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: 24,
+                      fontWeight: 700,
+                      color: field.is_code ? "#0369A1" : "#475569",
+                      fontFamily: field.is_code ? "'Fira Code', 'Consolas', monospace" : "inherit",
+                      minWidth: "34%",
+                    }}
+                  >
+                    {field.label}
+                  </span>
+
+                  {field.is_success ? (
+                    <span
+                      style={{
+                        background: "#DCFCE7",
+                        color: "#15803D",
+                        border: "2px solid #86EFAC",
+                        padding: "6px 22px",
+                        borderRadius: 999,
+                        fontSize: 23,
+                        fontWeight: 900,
+                        letterSpacing: "0.04em",
+                      }}
+                    >
+                      {field.value}
+                    </span>
+                  ) : (
+                    <div
+                      style={{
+                        flex: 1,
+                        background: "#FFFFFF",
+                        border: "2px solid #CBD5E1",
+                        borderRadius: 12,
+                        padding: "10px 18px",
+                        fontSize: 24,
+                        fontWeight: 800,
+                        color: "#0F172A",
+                        fontFamily: field.is_code ? "'Fira Code', 'Consolas', monospace" : "inherit",
+                      }}
+                    >
+                      {field.value}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Bottom Console Action Buttons */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 14,
+                marginTop: 22,
+              }}
+            >
+              <div
+                style={{
+                  padding: "10px 26px",
+                  borderRadius: 12,
+                  border: "2px solid #CBD5E1",
+                  background: "#FFFFFF",
+                  color: "#475569",
+                  fontSize: 21,
+                  fontWeight: 800,
+                }}
+              >
+                CLOSE
+              </div>
+              <div
+                style={{
+                  padding: "10px 28px",
+                  borderRadius: 12,
+                  background: "#0284C7",
+                  color: "#FFFFFF",
+                  fontSize: 21,
+                  fontWeight: 800,
+                }}
+              >
+                SAVE
+              </div>
+            </div>
+          </div>
         </div>
+
+        {/* ZONE 4: DARK NAVY TAKEAWAY PILL */}
         <div
           style={{
-            fontSize: isPortrait ? 13 : 10,
-            fontWeight: 700,
-            letterSpacing: "0.24em",
-            color: theme.white,
-            marginTop: 6,
-            opacity: 0.9,
+            opacity: takeawayEnter,
+            transform: `translateY(${takeawayTranslateY}px)`,
+            background: "linear-gradient(90deg, #091E3A 0%, #0F294A 100%)",
+            borderRadius: 28,
+            padding: "20px 30px",
+            display: "flex",
+            alignItems: "center",
+            gap: 20,
+            boxShadow: "0 18px 36px rgba(9, 30, 58, 0.35)",
+            border: "2px solid rgba(56, 189, 248, 0.35)",
           }}
         >
-          INDEPENDENT LEARNING SERIES
+          <div
+            style={{
+              width: 64,
+              height: 64,
+              borderRadius: 999,
+              background: "rgba(255, 255, 255, 0.14)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 36,
+              flexShrink: 0,
+            }}
+          >
+            {beat.takeaway_emoji || "🎯"}
+          </div>
+          <div
+            style={{
+              fontSize: isVertical ? 32 : 28,
+              fontWeight: 800,
+              color: "#FFFFFF",
+              lineHeight: 1.25,
+              letterSpacing: "-0.01em",
+            }}
+          >
+            {beat.takeaway}
+          </div>
         </div>
       </div>
     </AbsoluteFill>
   );
 };
 
-export const CloudWalkthroughComposition: React.FC<{ plan: VideoPlan }> = ({ plan }) => {
-  const { width, height } = useVideoConfig();
-  const isPortrait = height > width;
-  const beats = plan.beats || [];
-  const theme = resolveTheme(plan.platform_slug);
-  let runningStart = 0;
+export const CloudWalkthroughTemplate: React.FC = () => {
+  const beats: Beat[] = (manifest as any).beats || [];
+  const brandText: string = (manifest as any).brand_cloud_text || "CloudAndCode60";
+  const durationTag: string = (manifest as any).lesson_duration_tag || "60-SECOND LESSON";
+  const isVertical = ((manifest as any).aspect_ratio || "9:16") === "9:16";
+
+  let currentStartFrame = 0;
 
   return (
-    <AbsoluteFill>
-      {/* Layer 1 & Layer 2 */}
-      <BackgroundAndCloudsLayer isPortrait={isPortrait} theme={theme} />
-
-      {/* Layers 3, 4, 5 sequenced per beat */}
+    <AbsoluteFill style={{ backgroundColor: "#0F172A" }}>
       {beats.map((beat, idx) => {
-        const from = runningStart;
         const duration = beat.durationInFrames || 180;
-        runningStart += duration;
+        const from = currentStartFrame;
+        currentStartFrame += duration;
+
         return (
           <Sequence key={beat.id || idx} from={from} durationInFrames={duration}>
-            {beat.audioFile && <Audio src={staticFile(beat.audioFile)} />}
             <BeatScene
               beat={beat}
-              beatIndex={idx}
-              totalBeats={beats.length}
-              plan={plan}
-              isPortrait={isPortrait}
-              theme={theme}
+              brandText={brandText}
+              durationTag={durationTag}
+              isVertical={isVertical}
             />
           </Sequence>
         );
