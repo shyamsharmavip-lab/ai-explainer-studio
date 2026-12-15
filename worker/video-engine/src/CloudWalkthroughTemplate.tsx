@@ -11,14 +11,14 @@ import {
 } from "remotion";
 import manifest from "./manifest.json";
 
-interface UIField {
+export interface UIField {
   label: string;
   value: string;
   is_success?: boolean;
   is_code?: boolean;
 }
 
-interface Beat {
+export interface Beat {
   id: string;
   narrative_phase: string;
   hero_emoji?: string;
@@ -35,6 +35,17 @@ interface Beat {
   takeaway: string;
   audioFile: string;
   durationInFrames: number;
+}
+
+export interface VideoPlan {
+  platform_slug?: string;
+  brand_cloud_text?: string;
+  lesson_duration_tag?: string;
+  footer_cta?: string;
+  aspect_ratio?: string;
+  template_id?: string;
+  include_graphs?: boolean;
+  beats: Beat[];
 }
 
 const BeatScene: React.FC<{
@@ -108,18 +119,15 @@ const BeatScene: React.FC<{
           pointerEvents: "none",
         }}
       >
-        {/* Distant Mountain Range */}
         <path
           d="M0,250 L180,110 L360,220 L560,85 L780,210 L950,120 L1080,210 L1080,420 L0,420 Z"
           fill="#5DA9E9"
           opacity="0.7"
         />
-        {/* Mid-ground Hills */}
         <path
           d="M0,290 Q280,210 560,280 T1080,250 L1080,420 L0,420 Z"
           fill="#3498DB"
         />
-        {/* Foreground Meadow */}
         <path
           d="M0,330 Q360,280 720,335 T1080,310 L1080,420 L0,420 Z"
           fill="#2ECC71"
@@ -128,7 +136,6 @@ const BeatScene: React.FC<{
           d="M0,355 Q420,310 780,360 T1080,340 L1080,420 L0,420 Z"
           fill="#27AE60"
         />
-        {/* Winding Trail */}
         <path
           d="M490,420 C510,375 610,365 585,332 C565,308 495,305 515,285 C530,270 575,268 565,255"
           fill="none"
@@ -137,12 +144,10 @@ const BeatScene: React.FC<{
           strokeLinecap="round"
           opacity="0.85"
         />
-        {/* Left Pine Trees */}
         <polygon points="75,245 35,365 115,365" fill="#145A32" />
         <polygon points="75,215 42,315 108,315" fill="#196F3D" />
         <polygon points="155,275 122,380 188,380" fill="#1E8449" />
         <polygon points="225,295 198,385 252,385" fill="#145A32" />
-        {/* Right Pine Trees */}
         <polygon points="1005,235 960,365 1050,365" fill="#145A32" />
         <polygon points="1005,205 968,315 1042,315" fill="#196F3D" />
         <polygon points="920,275 885,380 955,380" fill="#1E8449" />
@@ -171,7 +176,6 @@ const BeatScene: React.FC<{
             opacity: headerEnter,
           }}
         >
-          {/* Left CloudAndCode60 Pill */}
           <div
             style={{
               display: "inline-flex",
@@ -197,7 +201,6 @@ const BeatScene: React.FC<{
             </span>
           </div>
 
-          {/* Right Duration Lesson Pill */}
           <div
             style={{
               display: "inline-flex",
@@ -244,7 +247,6 @@ const BeatScene: React.FC<{
               gap: 26,
             }}
           >
-            {/* 3D-Style Hero Badge Icon */}
             <div
               style={{
                 width: 112,
@@ -263,7 +265,6 @@ const BeatScene: React.FC<{
               {beat.hero_emoji || "⚡"}
             </div>
 
-            {/* Two-Line Headline */}
             <div style={{ display: "flex", flexDirection: "column", textAlign: "left" }}>
               <div
                 style={{
@@ -291,7 +292,6 @@ const BeatScene: React.FC<{
             </div>
           </div>
 
-          {/* Topic Pill Badges */}
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14 }}>
             {tags.map((tag, i) => {
               const tagIcons = ["⚡", "🏷️", "✨"];
@@ -333,7 +333,6 @@ const BeatScene: React.FC<{
             width: "100%",
           }}
         >
-          {/* Blue Top Breadcrumb Bar */}
           <div
             style={{
               background: "linear-gradient(90deg, #0077B6 0%, #00A1E0 100%)",
@@ -354,7 +353,6 @@ const BeatScene: React.FC<{
             </div>
           </div>
 
-          {/* Card Sub-Header Row */}
           <div
             style={{
               padding: "24px 32px 18px",
@@ -404,7 +402,6 @@ const BeatScene: React.FC<{
             )}
           </div>
 
-          {/* Card Body: Section Title & Structured Rows */}
           <div style={{ padding: "22px 32px 26px" }}>
             <div
               style={{
@@ -480,7 +477,6 @@ const BeatScene: React.FC<{
               ))}
             </div>
 
-            {/* Bottom Console Action Buttons */}
             <div
               style={{
                 display: "flex",
@@ -565,11 +561,12 @@ const BeatScene: React.FC<{
   );
 };
 
-export const CloudWalkthroughTemplate: React.FC = () => {
-  const beats: Beat[] = (manifest as any).beats || [];
-  const brandText: string = (manifest as any).brand_cloud_text || "CloudAndCode60";
-  const durationTag: string = (manifest as any).lesson_duration_tag || "60-SECOND LESSON";
-  const isVertical = ((manifest as any).aspect_ratio || "9:16") === "9:16";
+export const CloudWalkthroughComposition: React.FC<{ plan?: VideoPlan }> = ({ plan }) => {
+  const activePlan = plan || (manifest as unknown as VideoPlan);
+  const beats: Beat[] = activePlan.beats || [];
+  const brandText: string = activePlan.brand_cloud_text || "CloudAndCode60";
+  const durationTag: string = activePlan.lesson_duration_tag || "60-SECOND LESSON";
+  const isVertical = (activePlan.aspect_ratio || "9:16") === "9:16";
 
   let currentStartFrame = 0;
 
@@ -595,4 +592,5 @@ export const CloudWalkthroughTemplate: React.FC = () => {
   );
 };
 
-export default CloudWalkthroughTemplate;
+export const CloudWalkthroughTemplate = CloudWalkthroughComposition;
+export default CloudWalkthroughComposition;
