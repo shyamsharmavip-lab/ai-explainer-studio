@@ -5,28 +5,26 @@ export async function POST(req: Request) {
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
     if (!supabaseUrl || !supabaseServiceKey) {
-      return NextResponse.json(
-        { error: "Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY" },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "Missing Supabase credentials" }, { status: 500 });
     }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
     const {
       topic,
-      voiceId = "en-US-AndrewNeural",
+      voiceId = "en-IN-PrabhatNeural",
       aspectRatio = "9:16",
       duration = "60s",
-      template = "cloud-walkthrough",
+      template = "ai-automatic",
+      theme = "cinematic-tech",
+      language = "hinglish",
+      audienceLevel = "intermediate",
+      voiceSpeed = 1.05,
+      videoSpeed = 1.0,
       humorMode = true,
       includeGraphs = true,
-      videoSpeed = 1.0,
-      pacingMode = "adaptive",
-      voiceSpeed = 1.1,
-      quality = "1080p",
+      enableSfx = true,
+      enableBgm = true,
     } = await req.json();
 
     if (!topic || !topic.trim()) {
@@ -50,16 +48,11 @@ export async function POST(req: Request) {
     const owner = process.env.GITHUB_OWNER || "shyamsharmavip-lab";
     const repo = process.env.GITHUB_REPO || "ai-explainer-studio";
     const pat = process.env.GITHUB_PAT;
-
     if (!pat) {
-      return NextResponse.json(
-        { error: "Missing GITHUB_PAT in Vercel Environment Variables" },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "Missing GITHUB_PAT" }, { status: 500 });
     }
 
-    // Embed speed/pacing metadata into the prompt header so existing workflow inputs stay compatible
-    const enrichedPrompt = `[CONFIG: speed=${videoSpeed}x | pacing=${pacingMode} | voice_speed=${voiceSpeed}x | quality=${quality}]\n${topic.trim()}`;
+    const enrichedPrompt = `[CONFIG: theme=${theme} | lang=${language} | audience=${audienceLevel} | voice_speed=${voiceSpeed} | video_speed=${videoSpeed} | sfx=${enableSfx} | bgm=${enableBgm}]\n${topic.trim()}`;
 
     const ghRes = await fetch(
       `https://api.github.com/repos/${owner}/${repo}/actions/workflows/cloud-render.yml/dispatches`,
@@ -88,10 +81,7 @@ export async function POST(req: Request) {
 
     if (!ghRes.ok) {
       const ghErr = await ghRes.text();
-      return NextResponse.json(
-        { error: `Failed to trigger cloud render (${ghRes.status}): ${ghErr}` },
-        { status: 502 }
-      );
+      return NextResponse.json({ error: `Dispatch failed (${ghRes.status}): ${ghErr}` }, { status: 502 });
     }
 
     return NextResponse.json({ project });

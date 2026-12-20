@@ -43,8 +43,8 @@ const ASPECT_RATIOS = [
 const DURATIONS = ["15s", "30s", "45s", "60s", "90s", "3m", "5m", "Auto"] as const;
 
 const VISUAL_STYLES = [
-  { id: "cloud-walkthrough", label: "Cloud Walkthrough" },
   { id: "ai-automatic", label: "AI Automatic" },
+  { id: "cloud-walkthrough", label: "Cloud Walkthrough" },
   { id: "motion-graphics", label: "Motion Graphics" },
   { id: "code-walkthrough", label: "Code Walkthrough" },
   { id: "chaos-clarity", label: "Chaos to Clarity" },
@@ -109,16 +109,16 @@ export default function StudioPage() {
   // Core Video Configuration
   const [aspectRatio, setAspectRatio] = useState<"9:16" | "16:9" | "1:1" | "4:5">("9:16");
   const [duration, setDuration] = useState<string>("60s");
-  const [template, setTemplate] = useState("cloud-walkthrough");
+  const [template, setTemplate] = useState("ai-automatic");
 
   // Speed & Adaptive Pacing
   const [videoSpeed, setVideoSpeed] = useState<number>(1.0);
   const [pacingMode, setPacingMode] = useState<string>("adaptive");
-  const [voiceSpeed, setVoiceSpeed] = useState<number>(1.1);
+  const [voiceSpeed, setVoiceSpeed] = useState<number>(1.05);
 
   // Collapsible Advanced Settings
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [voiceId, setVoiceId] = useState("en-US-AndrewNeural");
+  const [voiceId, setVoiceId] = useState("en-IN-PrabhatNeural");
   const [humorMode, setHumorMode] = useState(true);
   const [includeGraphs, setIncludeGraphs] = useState(true);
   const [quality, setQuality] = useState("1080p");
@@ -258,6 +258,8 @@ export default function StudioPage() {
           voiceId,
           duration,
           template,
+          theme: "cinematic-tech",
+          language: "hinglish",
           humorMode,
           includeGraphs,
           videoSpeed,
@@ -305,7 +307,7 @@ export default function StudioPage() {
                 CloudAndCode60 Studio
               </h1>
               <p className="text-[11px] text-slate-400 hidden sm:block">
-                Prompt-driven 60fps AI Explainer Engine • Remotion + Edge-TTS
+                Prompt-driven 30fps AI Explainer Engine • Remotion + Edge-TTS
               </p>
             </div>
           </div>
@@ -600,10 +602,8 @@ export default function StudioPage() {
                           onChange={(e) => setVoiceId(e.target.value)}
                           className="w-full rounded-xl bg-[#0D1322] border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-violet-400"
                         >
-                          <option value="en-US-AndrewNeural">Andrew (Tech Explainer)</option>
-                          <option value="en-IN-PrabhatNeural">Prabhat (Indian Tech Accent)</option>
-                          <option value="en-IN-NeerjaNeural">Neerja (Indian English)</option>
-                          <option value="en-GB-RyanNeural">Ryan (UK Deep Dive)</option>
+                          <option value="en-IN-PrabhatNeural">Prabhat (Indian Male Hinglish)</option>
+                          <option value="hi-IN-MadhurNeural">Madhur (Indian Male Hindi/Hinglish)</option>
                         </select>
                       </div>
 
@@ -616,7 +616,7 @@ export default function StudioPage() {
                           onChange={(e) => setQuality(e.target.value)}
                           className="w-full rounded-xl bg-[#0D1322] border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-violet-400"
                         >
-                          <option value="1080p">1080p • 60fps MP4</option>
+                          <option value="1080p">1080p • 30fps MP4</option>
                           <option value="720p">720p • Fast Render</option>
                         </select>
                       </div>

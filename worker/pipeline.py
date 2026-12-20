@@ -1,29 +1,41 @@
-import os, sys, json, time, random, asyncio, requests
+import os, sys, json, time, random, hashlib, asyncio, requests, subprocess
 from google import genai
 from pydantic import BaseModel
 import edge_tts
-from gtts import gTTS
 from faster_whisper import WhisperModel
 
 PROJECT_ID = sys.argv[1]
 USER_PROMPT = sys.argv[2]
-VOICE_ID = sys.argv[3] if len(sys.argv) > 3 else "en-US-AndrewNeural"
-ASPECT_RATIO = sys.argv[4] if len(sys.argv) > 4 else "9:16"
-FPS = int(os.getenv("RENDER_FPS", "60"))
+VOICE_ID = (sys.argv[3] if len(sys.argv) > 3 else "").strip() or "en-IN-PrabhatNeural"
+ASPECT_RATIO = (sys.argv[4] if len(sys.argv) > 4 else "").strip() or "9:16"
 
+FPS = int(os.getenv("RENDER_FPS", "30"))
 DURATION = os.getenv("DURATION", "60s").strip()
-TEMPLATE = os.getenv("TEMPLATE", "ai-automatic").strip()
+THEME = os.getenv("THEME", "cinematic-tech").strip()
+LANGUAGE = os.getenv("LANGUAGE", "hinglish").strip().lower()
+AUDIENCE_LEVEL = os.getenv("AUDIENCE_LEVEL", "intermediate").strip()
 HUMOR_MODE = os.getenv("HUMOR_MODE", "true").strip().lower() == "true"
 INCLUDE_GRAPHS = os.getenv("INCLUDE_GRAPHS", "true").strip().lower() == "true"
-ANIMATION_SPEED = float(os.getenv("ANIMATION_SPEED", "1.0"))
-VOICE_RATE = os.getenv("VOICE_RATE", "+10%").strip()
+ENABLE_SFX = os.getenv("ENABLE_SFX", "true").strip().lower() == "true"
+ENABLE_BGM = os.getenv("ENABLE_BGM", "true").strip().lower() == "true"
+
+VOICE_SPEED = max(0.75, min(1.5, float(os.getenv("VOICE_SPEED", "1.05"))))
+VIDEO_SPEED = max(0.5, min(2.0, float(os.getenv("VIDEO_SPEED", "1.0"))))
+
+ALLOWED_MALE_HINGLISH_VOICES = [
+    "en-IN-PrabhatNeural",
+    "hi-IN-MadhurNeural",
+]
+
+CACHE_DIR = "worker/.cache/tts"
+os.makedirs(CACHE_DIR, exist_ok=True)
 
 
 def notify_webhook(status: str, progress: int, video_url: str = None, error_msg: str = None):
     webhook_url = os.environ.get("WEBHOOK_URL", "").strip()
     webhook_secret = os.environ.get("WEBHOOK_SECRET", "").strip()
     if not webhook_url:
-        print(f"[Webhook skipped] {status} ({progress}%)")
+        print(f"[Webhook skipped] {status} ({progress}%) {error_msg or ''}")
         return
     try:
         res = requests.post(
@@ -43,43 +55,91 @@ def notify_webhook(status: str, progress: int, video_url: str = None, error_msg:
         print(f"[Webhook warning] {wh_err}")
 
 
-class SceneNode(BaseModel):
+def chunk_long_prompt(text: str, max_chars: int = 18000) -> list[str]:
+    cleaned = text.strip()
+    if len(cleaned) <= max_chars:
+        return [cleaned]
+    chunks, current = [], []
+    current_len = 0
+    for para in cleaned.split("\n\n"):
+        if current_len + len(para) > max_chars and current:
+            chunks.append("\n\n".join(current))
+            current = [para]
+            current_len = len(para)
+        else:
+            current.append(para)
+            current_len += len(para)
+    if current:
+        chunks.append("\n\n".join(current))
+    return chunks
+
+
+class DiagramNode(BaseModel):
+    id: str
     label: str
     sublabel: str
     icon: str
+    color: str
+    key_badge: str = ""
+
+
+class DiagramEdge(BaseModel):
+    from_id: str
+    to_id: str
+    label: str = ""
+
+
+class ChartBar(BaseModel):
+    label: str
+    value: float
+    unit: str
     color: str
 
 
 class Scene(BaseModel):
     id: str
-    # One of the 8 cardless templates (never repeat consecutively)
+    phase: str
     scene_template: str
-    # "floating_3d" | "kinetic_type" | "floating_code" | "connected_arch" |
-    # "exploded_3d" | "dynamic_compare" | "orbital" | "cinematic_flow"
-    accent_color: str         # Primary hex glow e.g. "#38BDF8"
-    secondary_color: str      # Secondary hex glow e.g. "#A855F7"
-    eyebrow: str              # Short uppercase tag e.g. "APEX ENGINE"
-    headline_top: str         # 1-3 bold words
-    headline_accent: str      # 1-3 bold words in glowing gradient
-    hero_icon: str            # Single expressive emoji
-    # Content slots used by the chosen template
-    nodes: list[SceneNode]    # 3-5 items for connected_arch, exploded_3d, orbital
-    code_lines: list[str]     # 4-8 lines for floating_code
-    code_language: str        # e.g. "apex", "python", "json"
-    compare_bad_title: str    # For dynamic_compare e.g. "SOQL in Loop"
-    compare_bad_stat: str     # e.g. "101 Queries • 420ms"
-    compare_good_title: str   # e.g. "Bulkified Set<Id>"
-    compare_good_stat: str    # e.g. "1 Query • 18ms"
-    kinetic_words: list[str]  # 3-5 punchy high-impact words for kinetic_type / cinematic_flow
-    narration: str            # Spoken voiceover text
+    accent_color: str
+    secondary_color: str
+    eyebrow: str
+    headline_top: str
+    headline_accent: str
+    hero_icon: str
+    code_language: str
+    code_lines: list[str]
+    code_error_line: int
+    code_before_lines: list[str]
+    code_after_lines: list[str]
+    terminal_output: list[str]
+    is_simulated_output: bool
+    nodes: list[DiagramNode]
+    edges: list[DiagramEdge]
+    chart_bars: list[ChartBar]
+    is_illustrative_data: bool
+    compare_bad_title: str
+    compare_bad_stat: str
+    compare_good_title: str
+    compare_good_stat: str
+    kinetic_words: list[str]
+    sfx_cue: str
+    narration: str
 
 
 class VideoPlan(BaseModel):
     brand_cloud_text: str
     lesson_duration_tag: str
     aspect_ratio: str
+    width: int
+    height: int
     fps: int
-    animation_speed: float
+    theme: str
+    language: str
+    voice_id: str
+    voice_speed: float
+    video_speed: float
+    enable_sfx: bool
+    enable_bgm: bool
     scenes: list[Scene]
 
 
@@ -95,10 +155,7 @@ def generate_script_with_retry(client: genai.Client, prompt: str) -> dict:
             m.name.replace("models/", "")
             for m in client.models.list()
             if "flash" in m.name.lower()
-            and "tts" not in m.name.lower()
-            and "image" not in m.name.lower()
-            and "audio" not in m.name.lower()
-            and "live" not in m.name.lower()
+            and not any(x in m.name.lower() for x in ("tts", "image", "audio", "live"))
         ]
         for m_name in available:
             if m_name not in preferred_models:
@@ -127,89 +184,166 @@ def generate_script_with_retry(client: genai.Client, prompt: str) -> dict:
     raise RuntimeError(f"All Gemini models unavailable after retries: {last_err}")
 
 
-async def synthesize_audio(text: str, voice_id: str, out_path: str):
-    clean_text = (text or "Let us dive in.").strip()
-    for attempt in range(3):
-        try:
-            comm = edge_tts.Communicate(clean_text, voice_id, rate=VOICE_RATE)
-            await comm.save(out_path)
-            if os.path.exists(out_path) and os.path.getsize(out_path) > 0:
-                return
-        except Exception as e:
-            print(f"[edge-tts attempt {attempt + 1} failed]: {e}")
-            await asyncio.sleep(2)
-    gTTS(text=clean_text, lang="en").save(out_path)
+def summarize_chunk(client: genai.Client, chunk: str, idx: int, total: int) -> str:
+    summary_prompt = (
+        f"You are preparing chunk {idx}/{total} of a technical video prompt. "
+        "Preserve ALL code blocks, exact identifiers, technical instructions, visual cues, "
+        "and numbers concisely. Do not drop any code or requirements.\n\n"
+        f"{chunk}"
+    )
+    res = client.models.generate_content(model="gemini-3.5-flash-lite", contents=summary_prompt)
+    return res.text or chunk[:4000]
 
 
-def build_scene_count(duration: str) -> str:
-    if duration in ("15s", "30s"):
-        return "Create 4 fast-paced scenes (8-14 spoken words each)."
-    if duration in ("3m", "5m"):
-        return "Create 8 detailed scenes (25-40 spoken words each)."
-    return "Create 6 dynamic scenes (12-18 spoken words each)."
+def voice_rate_to_edge_str(speed: float) -> str:
+    pct = int(round((speed - 1.0) * 100))
+    return f"+{pct}%" if pct >= 0 else f"{pct}%"
+
+
+async def synthesize_hinglish_male(text: str, preferred_voice: str, rate_str: str, out_path: str) -> str:
+    clean_text = (text or "").strip()
+    if not clean_text:
+        raise RuntimeError("Empty narration text provided to TTS.")
+
+    candidates = [preferred_voice] if preferred_voice in ALLOWED_MALE_HINGLISH_VOICES else []
+    for v in ALLOWED_MALE_HINGLISH_VOICES:
+        if v not in candidates:
+            candidates.append(v)
+
+    cache_key = hashlib.sha256(f"{candidates[0]}|{rate_str}|{clean_text}".encode("utf-8")).hexdigest()
+    cached_mp3 = os.path.join(CACHE_DIR, f"{cache_key}.mp3")
+    if os.path.exists(cached_mp3) and os.path.getsize(cached_mp3) > 512:
+        with open(cached_mp3, "rb") as src, open(out_path, "wb") as dst:
+            dst.write(src.read())
+        return candidates[0]
+
+    errors = []
+    for voice in candidates:
+        for attempt in range(3):
+            try:
+                comm = edge_tts.Communicate(clean_text, voice, rate=rate_str)
+                await comm.save(out_path)
+                if os.path.exists(out_path) and os.path.getsize(out_path) > 512:
+                    with open(out_path, "rb") as src, open(cached_mp3, "wb") as dst:
+                        dst.write(src.read())
+                    print(f"[TTS OK] voice={voice} rate={rate_str} bytes={os.path.getsize(out_path)}")
+                    return voice
+            except Exception as e:
+                errors.append(f"{voice} attempt {attempt + 1}: {e}")
+                await asyncio.sleep(2)
+
+    raise RuntimeError(
+        "CRITICAL: No compatible Indian male Hinglish TTS voice succeeded. "
+        f"Tried {candidates}. Refusing silent English/female fallback. Details: {errors}"
+    )
+
+
+def get_audio_duration_sec(mp3_path: str) -> float:
+    try:
+        out = subprocess.check_output(
+            [
+                "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1", mp3_path,
+            ],
+            text=True,
+        ).strip()
+        return max(0.5, float(out))
+    except Exception:
+        return 3.0
 
 
 async def run():
     try:
-        notify_webhook("GENERATING_SCRIPT", 20)
+        notify_webhook("GENERATING_SCRIPT", 15)
         client = genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip())
-        pacing_rule = build_scene_count(DURATION)
-        humor_rule = "Add sharp, relatable developer wit." if HUMOR_MODE else "Keep it sleek and technical."
 
-        prompt = f"""You are a senior After Effects motion graphics director designing a CARDLESS, full-screen {ASPECT_RATIO} YouTube Short from this prompt:
+        chunks = chunk_long_prompt(USER_PROMPT)
+        if len(chunks) > 1:
+            print(f"[Long Prompt] Chunking into {len(chunks)} segments...")
+            condensed = [summarize_chunk(client, c, i + 1, len(chunks)) for i, c in enumerate(chunks)]
+            effective_prompt = "\n\n---\n\n".join(condensed)
+        else:
+            effective_prompt = chunks[0]
 
-\"\"\"{USER_PROMPT}\"\"\"
+        is_portrait = ASPECT_RATIO.strip() == "9:16"
+        width = 1080 if is_portrait else (1080 if ASPECT_RATIO in ("1:1", "4:5") else 1920)
+        height = 1920 if is_portrait else (1080 if ASPECT_RATIO == "1:1" else (1350 if ASPECT_RATIO == "4:5" else 1080))
 
-{pacing_rule}
-Tone: {humor_rule}
+        narration_rule = (
+            "Write `narration` in natural Indian male Hinglish (Devanagari Hindi mixed with English technical terms, "
+            "e.g. 'अगर आप Salesforce Developer हैं, तो ये SOQL mistake आपका पूरा transaction fail कर सकती है।'). "
+            "Keep technical terms (Apex, SOQL, Trigger, API, SQL, JSON, Loop, Set<Id>) in English."
+            if LANGUAGE == "hinglish"
+            else "Write crisp, globally clear technical narration."
+        )
 
-CRITICAL TEMPLATE RULES:
-- Use ONLY these 8 `scene_template` values:
-  1. "floating_3d" (glowing 3D hero emblem with depth rings & floating particles)
-  2. "kinetic_type" (huge bouncy, staggered kinetic words flying in)
-  3. "floating_code" (syntax-highlighted code typing directly on the dark space)
-  4. "connected_arch" (free-floating tech nodes linked by animated glowing SVG lines)
-  5. "exploded_3d" (layered components separating in 3D space with depth parallax)
-  6. "dynamic_compare" (giant floating ❌ vs ✅ animated before/after comparison)
-  7. "orbital" (central glowing core surrounded by orbiting tech icons)
-  8. "cinematic_flow" (flowing neon light ribbons & dramatic kinetic headline)
-- NEVER repeat the same `scene_template` in consecutive scenes!
-- Always populate `nodes` (3-4 items), `code_lines` (4-6 crisp lines), `kinetic_words` (3-4 punchy words), and comparison fields so every template has rich content.
+        humor_rule = "Add subtle relatable developer humor without fluff." if HUMOR_MODE else "Keep tone sharp and direct."
+
+        prompt = f"""You are a senior technical YouTube Shorts director creating a native {width}x{height} ({ASPECT_RATIO}) video at {FPS} FPS.
+Target Duration: {DURATION} | Audience: {AUDIENCE_LEVEL} | Theme: {THEME}.
+
+User Prompt / Script Instructions:
+\"\"\"{effective_prompt}\"\"\"
+
+RETENTION RULES:
+- Scene 1 MUST be a strong 1-3 second visual hook (phase="HOOK"). Zero intros like "Hi guys welcome back".
+- Introduce a meaningful visual change every 2-4 seconds (micro-hooks, demos, solution reveal, crisp takeaway).
+- NEVER repeat the same `scene_template` consecutively.
+- Choose from: "kinetic_type", "floating_code", "code_diff", "connected_arch", "er_diagram", "bar_chart", "dynamic_compare", "orbital", "cinematic_flow".
+- If code output is shown, set `is_simulated_output=true` unless literally executed.
+- If chart data is illustrative, set `is_illustrative_data=true` — never fabricate real-world benchmarks.
+
+NARRATION RULES:
+- {narration_rule}
+- {humor_rule}
 - Set `brand_cloud_text` to "CloudAndCode60"."""
 
         plan = generate_script_with_retry(client, prompt)
         plan["aspect_ratio"] = ASPECT_RATIO
+        plan["width"] = width
+        plan["height"] = height
         plan["fps"] = FPS
-        plan["animation_speed"] = max(0.5, min(2.0, ANIMATION_SPEED))
+        plan["theme"] = THEME
+        plan["language"] = LANGUAGE
+        plan["voice_speed"] = VOICE_SPEED
+        plan["video_speed"] = VIDEO_SPEED
+        plan["enable_sfx"] = ENABLE_SFX
+        plan["enable_bgm"] = ENABLE_BGM
         plan["brand_cloud_text"] = "CloudAndCode60"
-        plan["lesson_duration_tag"] = f"{DURATION.upper()} • MOTION"
+        plan["lesson_duration_tag"] = f"{DURATION.upper()} • SHORTS"
 
-        notify_webhook("SYNTHESIZING_AUDIO", 45)
-        whisper = WhisperModel("tiny.en", device="cpu", compute_type="int8")
+        notify_webhook("SYNTHESIZING_AUDIO", 40)
+        rate_str = voice_rate_to_edge_str(VOICE_SPEED)
+        whisper = WhisperModel("base", device="cpu", compute_type="int8")
+
         audio_dir = "worker/video-engine/public/audio"
         os.makedirs(audio_dir, exist_ok=True)
 
+        used_voice = VOICE_ID
         for idx, scene in enumerate(plan["scenes"]):
             mp3_path = f"{audio_dir}/beat_{idx}.mp3"
-            await synthesize_audio(scene["narration"], VOICE_ID, mp3_path)
+            used_voice = await synthesize_hinglish_male(scene["narration"], VOICE_ID, rate_str, mp3_path)
 
+            duration_sec = get_audio_duration_sec(mp3_path)
             segments, _ = whisper.transcribe(mp3_path, word_timestamps=True)
             words = [
                 {
                     "word": w.word.strip(),
-                    "startFrame": int(round(w.start * FPS)),
-                    "endFrame": int(round(w.end * FPS)),
+                    "startFrame": int(round((w.start * FPS) / VIDEO_SPEED)),
+                    "endFrame": int(round((w.end * FPS) / VIDEO_SPEED)),
                 }
                 for seg in segments
                 for w in seg.words
             ]
-            last_frame = words[-1]["endFrame"] if words else FPS * 3
+            audio_frames = int(round((duration_sec * FPS) / VIDEO_SPEED))
             scene["audioFile"] = f"audio/beat_{idx}.mp3"
-            scene["durationInFrames"] = max(FPS * 2, last_frame + int(FPS * 0.45))
+            scene["durationInFrames"] = max(FPS * 2, audio_frames + int(FPS * 0.35))
             scene["words"] = words
 
-        with open("worker/video-engine/src/manifest.json", "w") as f:
-            json.dump(plan, f, indent=2)
+        plan["voice_id"] = used_voice
+
+        with open("worker/video-engine/src/manifest.json", "w", encoding="utf-8") as f:
+            json.dump(plan, f, indent=2, ensure_ascii=False)
 
         notify_webhook("RENDERING_VIDEO", 70)
     except Exception as e:

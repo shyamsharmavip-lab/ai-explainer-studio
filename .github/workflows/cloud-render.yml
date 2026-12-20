@@ -1,49 +1,83 @@
-name: Cloud Video Render
+name: Cloud Render Video
+
 on:
   workflow_dispatch:
     inputs:
       project_id:
+        description: "Supabase project ID"
         required: true
+        type: string
       topic:
+        description: "Video prompt / topic"
         required: true
+        type: string
       voice_id:
-        default: "en-US-AndrewNeural"
+        description: "TTS Voice ID"
+        required: false
+        default: "en-IN-PrabhatNeural"
+        type: string
       aspect_ratio:
-        default: "16:9"
+        description: "Aspect ratio (9:16, 16:9, 1:1, 4:5)"
+        required: false
+        default: "9:16"
+        type: string
       duration:
+        description: "Target duration"
+        required: false
         default: "60s"
+        type: string
       template:
-        default: "cloud-walkthrough"
+        description: "Visual template"
+        required: false
+        default: "ai-automatic"
+        type: string
       humor_mode:
+        description: "Include developer humor"
+        required: false
         default: "true"
+        type: string
       include_graphs:
+        description: "Include charts and graphs"
+        required: false
         default: "true"
+        type: string
 
 jobs:
   render:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "20"
 
-      - uses: actions/setup-python@v5
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install Dependencies
+      - name: Install FFmpeg
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
-          cd worker/video-engine
-          rm -rf node_modules package-lock.json
-          npm install
-          chmod -R +x node_modules/.bin
-          cd ../..
-          pip install -U google-genai edge-tts gTTS faster-whisper pydantic supabase requests
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+          ffprobe -version
 
-      - name: Generate AI Script & Word-Synced Audio
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install google-genai pydantic edge-tts faster-whisper requests
+
+      - name: Install Remotion dependencies
+        working-directory: worker/video-engine
+        run: npm install
+
+      - name: Generate AI Script & Hinglish Word-Synced Audio
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
@@ -52,18 +86,81 @@ jobs:
           TEMPLATE: ${{ github.event.inputs.template }}
           HUMOR_MODE: ${{ github.event.inputs.humor_mode }}
           INCLUDE_GRAPHS: ${{ github.event.inputs.include_graphs }}
-        run: python worker/pipeline.py "${{ github.event.inputs.project_id }}" "${{ github.event.inputs.topic }}" "${{ github.event.inputs.voice_id }}" "${{ github.event.inputs.aspect_ratio }}"
-
-      - name: Render 60fps MP4
+          RENDER_FPS: "30"
+          THEME: "cinematic-tech"
+          LANGUAGE: "hinglish"
+          VOICE_SPEED: "1.05"
+          VIDEO_SPEED: "1.0"
+          ENABLE_SFX: "true"
+          ENABLE_BGM: "true"
         run: |
-          cd worker/video-engine
+          python worker/pipeline.py \
+            "${{ github.event.inputs.project_id }}" \
+            "${{ github.event.inputs.topic }}" \
+            "${{ github.event.inputs.voice_id }}" \
+            "${{ github.event.inputs.aspect_ratio }}"
+
+      - name: Render Native MP4 (H.264 / AAC)
+        working-directory: worker/video-engine
+        run: |
           mkdir -p out
-          ./node_modules/.bin/remotion render src/index.ts ExplainerVideo out/video.mp4
+          npx remotion render ExplainerVideo out/final.mp4 \
+            --codec=h264 \
+            --audio-codec=aac \
+            --pixel-format=yuv420p
+
+      - name: Validate Export with FFprobe
+        run: |
+          if [ "${{ github.event.inputs.aspect_ratio }}" = "9:16" ]; then
+            python worker/validate_export.py worker/video-engine/out/final.mp4
+          else
+            ffprobe -v error -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 worker/video-engine/out/final.mp4
+          fi
 
       - name: Upload MP4 to Supabase Storage
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
-        run: python worker/upload_video.py "${{ github.event.inputs.project_id }}"
+          PROJECT_ID: ${{ github.event.inputs.project_id }}
+        run: |
+          python - <<'EOF'
+          import os, requests
+
+          url = os.environ["SUPABASE_URL"].rstrip("/")
+          key = os.environ["SUPABASE_SERVICE_KEY"]
+          project_id = os.environ["PROJECT_ID"]
+          file_path = "worker/video-engine/out/final.mp4"
+          dest_path = f"renders/{project_id}.mp4"
+
+          with open(file_path, "rb") as f:
+              upload = requests.post(
+                  f"{url}/storage/v1/object/videos/{dest_path}",
+                  headers={
+                      "Authorization": f"Bearer {key}",
+                      "apikey": key,
+                      "Content-Type": "video/mp4",
+                      "x-upsert": "true",
+                  },
+                  data=f,
+                  timeout=120,
+              )
+          upload.raise_for_status()
+          public_url = f"{url}/storage/v1/object/public/videos/{dest_path}"
+          print("Uploaded:", public_url)
+
+          wh_url = os.environ.get("WEBHOOK_URL", "").strip()
+          if wh_url:
+              requests.post(
+                  wh_url,
+                  headers={"x-webhook-secret": os.environ.get("WEBHOOK_SECRET", "")},
+                  json={
+                      "projectId": project_id,
+                      "status": "COMPLETED",
+                      "progress": 100,
+                      "videoUrl": public_url,
+                  },
+                  timeout=15,
+              )
+          EOF

@@ -11,14 +11,14 @@ export const RemotionRoot: React.FC = () => {
   const isSquare = ratio === "1:1";
   const isFourFive = ratio === "4:5";
 
-  const width = isPortrait ? 1080 : isSquare ? 1080 : isFourFive ? 1080 : 1920;
-  const height = isPortrait ? 1920 : isSquare ? 1080 : isFourFive ? 1350 : 1080;
-  const fps = plan.fps === 30 ? 30 : 60;
+  const width = plan.width || (isPortrait ? 1080 : isSquare ? 1080 : isFourFive ? 1080 : 1920);
+  const height = plan.height || (isPortrait ? 1920 : isSquare ? 1080 : isFourFive ? 1350 : 1080);
+  const fps = plan.fps === 60 ? 60 : 30;
 
   const list = plan.scenes || plan.beats || [];
   const totalFrames = Math.max(
-    180,
-    list.reduce((acc, s) => acc + (s.durationInFrames || 180), 0)
+    fps * 3,
+    list.reduce((acc, s) => acc + (s.durationInFrames || fps * 3), 0)
   );
 
   return (
