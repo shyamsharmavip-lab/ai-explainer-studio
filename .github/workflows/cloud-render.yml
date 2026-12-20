@@ -82,6 +82,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          PROJECT_ID: ${{ github.event.inputs.project_id }}
+          TOPIC: ${{ github.event.inputs.topic }}
+          VOICE_ID: ${{ github.event.inputs.voice_id }}
+          ASPECT_RATIO: ${{ github.event.inputs.aspect_ratio }}
           DURATION: ${{ github.event.inputs.duration }}
           TEMPLATE: ${{ github.event.inputs.template }}
           HUMOR_MODE: ${{ github.event.inputs.humor_mode }}
@@ -94,11 +98,7 @@ jobs:
           ENABLE_SFX: "true"
           ENABLE_BGM: "true"
         run: |
-          python worker/pipeline.py \
-            "${{ github.event.inputs.project_id }}" \
-            "${{ github.event.inputs.topic }}" \
-            "${{ github.event.inputs.voice_id }}" \
-            "${{ github.event.inputs.aspect_ratio }}"
+          python worker/pipeline.py "$PROJECT_ID" "$TOPIC" "$VOICE_ID" "$ASPECT_RATIO"
 
       - name: Render Native MP4 (H.264 / AAC)
         working-directory: worker/video-engine
@@ -110,8 +110,10 @@ jobs:
             --pixel-format=yuv420p
 
       - name: Validate Export with FFprobe
+        env:
+          ASPECT_RATIO: ${{ github.event.inputs.aspect_ratio }}
         run: |
-          if [ "${{ github.event.inputs.aspect_ratio }}" = "9:16" ]; then
+          if [ "$ASPECT_RATIO" = "9:16" ]; then
             python worker/validate_export.py worker/video-engine/out/final.mp4
           else
             ffprobe -v error -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 worker/video-engine/out/final.mp4
