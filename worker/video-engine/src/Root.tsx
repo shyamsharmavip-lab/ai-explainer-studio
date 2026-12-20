@@ -6,7 +6,14 @@ import { CloudWalkthroughComposition, VideoPlan } from "./CloudWalkthroughTempla
 const plan = manifest as unknown as VideoPlan;
 
 export const RemotionRoot: React.FC = () => {
-  const isPortrait = plan.aspect_ratio === "9:16";
+  const ratio = (plan.aspect_ratio || "9:16").trim();
+  const isPortrait = ratio === "9:16";
+  const isSquare = ratio === "1:1";
+  const isFourFive = ratio === "4:5";
+
+  const width = isPortrait ? 1080 : isSquare ? 1080 : isFourFive ? 1080 : 1920;
+  const height = isPortrait ? 1920 : isSquare ? 1080 : isFourFive ? 1350 : 1080;
+
   const totalFrames = Math.max(
     180,
     (plan.beats || []).reduce((acc, b) => acc + (b.durationInFrames || 180), 0)
@@ -18,8 +25,8 @@ export const RemotionRoot: React.FC = () => {
       component={CloudWalkthroughComposition}
       durationInFrames={totalFrames}
       fps={60}
-      width={isPortrait ? 1080 : 1920}
-      height={isPortrait ? 1920 : 1080}
+      width={width}
+      height={height}
       defaultProps={{ plan }}
     />
   );

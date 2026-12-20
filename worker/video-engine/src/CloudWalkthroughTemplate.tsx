@@ -11,11 +11,39 @@ import {
 } from "remotion";
 import manifest from "./manifest.json";
 
+export interface FlowNode {
+  title: string;
+  subtitle: string;
+  icon: string;
+  color: string;
+}
+
+export interface ChartBar {
+  label: string;
+  value: number;
+  unit: string;
+  color: string;
+}
+
+export interface MetricItem {
+  label: string;
+  value: string;
+  delta: string;
+  is_positive: boolean;
+}
+
 export interface UIField {
   label: string;
   value: string;
   is_success?: boolean;
   is_code?: boolean;
+}
+
+export interface ComparisonSide {
+  heading: string;
+  badge: string;
+  points: string[];
+  accent_color: string;
 }
 
 export interface Beat {
@@ -25,12 +53,25 @@ export interface Beat {
   title_dark: string;
   title_blue: string;
   topic_tags?: string[];
+  visual_type?:
+    | "flow_diagram"
+    | "bar_chart"
+    | "metric_grid"
+    | "code_block"
+    | "comparison"
+    | "console_card"
+    | string;
+  motion_style?: string;
+  visual_heading?: string;
+  flow_nodes?: FlowNode[];
+  chart_bars?: ChartBar[];
+  metrics?: MetricItem[];
+  code_language?: string;
+  code_lines?: string[];
+  comparison_left?: ComparisonSide;
+  comparison_right?: ComparisonSide;
   breadcrumb_path?: string;
-  card_heading: string;
-  card_badge_type?: "alert" | "button" | string;
-  card_badge_text?: string;
-  section_title?: string;
-  fields: UIField[];
+  fields?: UIField[];
   takeaway_emoji?: string;
   takeaway: string;
   audioFile: string;
@@ -48,6 +89,421 @@ export interface VideoPlan {
   beats: Beat[];
 }
 
+const DynamicVisualStage: React.FC<{ beat: Beat; isVertical: boolean }> = ({
+  beat,
+  isVertical,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const vType = beat.visual_type || "console_card";
+
+  // 1. ANIMATED FLOW DIAGRAM
+  if (vType === "flow_diagram" && beat.flow_nodes && beat.flow_nodes.length > 0) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          flexDirection: isVertical ? "column" : "row",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 18,
+          width: "100%",
+        }}
+      >
+        {beat.flow_nodes.map((node, idx) => {
+          const p = spring({
+            frame: Math.max(0, frame - 4 - idx * 8),
+            fps,
+            config: { damping: 14, stiffness: 120 },
+          });
+          const pulse = Math.sin((frame + idx * 14) / 9) * 5;
+          const accent = node.color || "#38BDF8";
+          return (
+            <React.Fragment key={idx}>
+              <div
+                style={{
+                  width: isVertical ? "100%" : 220,
+                  opacity: p,
+                  transform: `translateY(${interpolate(p, [0, 1], [26, 0])}px) scale(${interpolate(
+                    p,
+                    [0, 1],
+                    [0.9, 1]
+                  )})`,
+                  background: "rgba(15, 23, 42, 0.85)",
+                  borderRadius: 22,
+                  padding: "20px 24px",
+                  border: `2px solid ${accent}`,
+                  boxShadow: `0 0 28px ${accent}33`,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 16,
+                }}
+              >
+                <div
+                  style={{
+                    width: 58,
+                    height: 58,
+                    borderRadius: 16,
+                    background: `${accent}26`,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 30,
+                    flexShrink: 0,
+                  }}
+                >
+                  {node.icon || "⚡"}
+                </div>
+                <div>
+                  <div style={{ fontSize: 25, fontWeight: 900, color: "#F8FAFC" }}>
+                    {node.title}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 18,
+                      fontWeight: 600,
+                      color: "#94A3B8",
+                      marginTop: 2,
+                    }}
+                  >
+                    {node.subtitle}
+                  </div>
+                </div>
+              </div>
+              {idx < (beat.flow_nodes?.length || 0) - 1 && (
+                <div
+                  style={{
+                    fontSize: 34,
+                    fontWeight: 900,
+                    color: "#38BDF8",
+                    transform: isVertical
+                      ? `translateY(${pulse}px)`
+                      : `translateX(${pulse}px)`,
+                    opacity: p,
+                    textShadow: "0 0 14px rgba(56, 189, 248, 0.8)",
+                  }}
+                >
+                  {isVertical ? "↓" : "→"}
+                </div>
+              )}
+            </React.Fragment>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // 2. ANIMATED GROWING BAR CHART
+  if (vType === "bar_chart" && beat.chart_bars && beat.chart_bars.length > 0) {
+    const maxVal = Math.max(...beat.chart_bars.map((b) => Math.max(1, b.value)));
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 24, width: "100%" }}>
+        {beat.chart_bars.map((bar, idx) => {
+          const grow = spring({
+            frame: Math.max(0, frame - 4 - idx * 8),
+            fps,
+            config: { damping: 16, stiffness: 80 },
+          });
+          const pct = Math.min(100, (bar.value / maxVal) * 100);
+          const color = bar.color || "#38BDF8";
+          return (
+            <div key={idx} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  fontSize: 25,
+                  fontWeight: 800,
+                  color: "#F8FAFC",
+                }}
+              >
+                <span>{bar.label}</span>
+                <span style={{ color }}>
+                  {Math.round(bar.value * grow)} {bar.unit}
+                </span>
+              </div>
+              <div
+                style={{
+                  width: "100%",
+                  height: 40,
+                  background: "rgba(30, 41, 59, 0.9)",
+                  borderRadius: 999,
+                  overflow: "hidden",
+                  padding: 4,
+                  border: "1px solid rgba(148, 163, 184, 0.2)",
+                }}
+              >
+                <div
+                  style={{
+                    width: `${pct * grow}%`,
+                    height: "100%",
+                    borderRadius: 999,
+                    background: `linear-gradient(90deg, ${color}, #38BDF8)`,
+                    boxShadow: `0 0 20px ${color}66`,
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // 3. ANIMATED METRIC GRID
+  if (vType === "metric_grid" && beat.metrics && beat.metrics.length > 0) {
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18, width: "100%" }}>
+        {beat.metrics.map((m, idx) => {
+          const p = spring({
+            frame: Math.max(0, frame - 4 - idx * 6),
+            fps,
+            config: { damping: 14, stiffness: 120 },
+          });
+          const borderCol = m.is_positive
+            ? "rgba(52, 211, 153, 0.5)"
+            : "rgba(248, 113, 113, 0.5)";
+          return (
+            <div
+              key={idx}
+              style={{
+                opacity: p,
+                transform: `scale(${interpolate(p, [0, 1], [0.88, 1])})`,
+                background: "rgba(15, 23, 42, 0.9)",
+                border: `2px solid ${borderCol}`,
+                borderRadius: 22,
+                padding: "22px 24px",
+                display: "flex",
+                flexDirection: "column",
+                gap: 8,
+              }}
+            >
+              <div style={{ fontSize: 19, fontWeight: 700, color: "#94A3B8" }}>
+                {m.label}
+              </div>
+              <div
+                style={{
+                  fontSize: 42,
+                  fontWeight: 900,
+                  color: "#FFFFFF",
+                  lineHeight: 1.05,
+                }}
+              >
+                {m.value}
+              </div>
+              <div
+                style={{
+                  alignSelf: "flex-start",
+                  fontSize: 16,
+                  fontWeight: 900,
+                  padding: "4px 12px",
+                  borderRadius: 999,
+                  background: m.is_positive
+                    ? "rgba(16, 185, 129, 0.2)"
+                    : "rgba(239, 68, 68, 0.2)",
+                  color: m.is_positive ? "#34D399" : "#F87171",
+                }}
+              >
+                {m.delta}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // 4. ANIMATED CODE BLOCK
+  if (vType === "code_block" && beat.code_lines && beat.code_lines.length > 0) {
+    return (
+      <div
+        style={{
+          background: "#020617",
+          borderRadius: 22,
+          padding: "24px 28px",
+          fontFamily: "'Fira Code', 'Consolas', monospace",
+          border: "1px solid rgba(56, 189, 248, 0.3)",
+          display: "flex",
+          flexDirection: "column",
+          gap: 12,
+          width: "100%",
+        }}
+      >
+        <div
+          style={{
+            fontSize: 15,
+            fontWeight: 800,
+            color: "#38BDF8",
+            textTransform: "uppercase",
+            marginBottom: 4,
+          }}
+        >
+          {beat.code_language || "CODE"}
+        </div>
+        {beat.code_lines.map((line, idx) => {
+          const p = spring({
+            frame: Math.max(0, frame - 4 - idx * 6),
+            fps,
+            config: { damping: 16, stiffness: 120 },
+          });
+          return (
+            <div
+              key={idx}
+              style={{
+                opacity: p,
+                transform: `translateX(${interpolate(p, [0, 1], [-18, 0])}px)`,
+                fontSize: isVertical ? 23 : 20,
+                color: "#E2E8F0",
+                lineHeight: 1.4,
+                display: "flex",
+                gap: 14,
+              }}
+            >
+              <span style={{ color: "#475569", userSelect: "none" }}>{idx + 1}</span>
+              <span>{line}</span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // 5. SIDE-BY-SIDE COMPARISON
+  if (vType === "comparison" && beat.comparison_left && beat.comparison_right) {
+    const sides = [beat.comparison_left, beat.comparison_right];
+    return (
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: isVertical ? "1fr" : "1fr 1fr",
+          gap: 18,
+          width: "100%",
+        }}
+      >
+        {sides.map((side, idx) => {
+          const p = spring({
+            frame: Math.max(0, frame - 4 - idx * 10),
+            fps,
+            config: { damping: 15, stiffness: 110 },
+          });
+          const col = side.accent_color || "#38BDF8";
+          return (
+            <div
+              key={idx}
+              style={{
+                opacity: p,
+                transform: `translateY(${interpolate(p, [0, 1], [20, 0])}px)`,
+                background: "rgba(15, 23, 42, 0.9)",
+                border: `2px solid ${col}`,
+                borderRadius: 22,
+                padding: "20px 24px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 14,
+                }}
+              >
+                <span style={{ fontSize: 23, fontWeight: 900, color: "#FFFFFF" }}>
+                  {side.heading}
+                </span>
+                <span
+                  style={{
+                    fontSize: 15,
+                    fontWeight: 900,
+                    padding: "4px 12px",
+                    borderRadius: 999,
+                    background: `${col}26`,
+                    color: col,
+                  }}
+                >
+                  {side.badge}
+                </span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {(side.points || []).map((pt, i) => (
+                  <div
+                    key={i}
+                    style={{ fontSize: 20, fontWeight: 600, color: "#CBD5E1" }}
+                  >
+                    • {pt}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // 6. MODERN GLASS CONSOLE CARD (Fallback)
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 14, width: "100%" }}>
+      {(beat.fields || []).map((field, idx) => (
+        <div
+          key={idx}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 18,
+            background: "rgba(15, 23, 42, 0.85)",
+            border: "1px solid rgba(148, 163, 184, 0.25)",
+            borderRadius: 16,
+            padding: "16px 22px",
+          }}
+        >
+          <span
+            style={{
+              fontSize: 23,
+              fontWeight: 700,
+              color: field.is_code ? "#38BDF8" : "#94A3B8",
+              fontFamily: field.is_code
+                ? "'Fira Code', 'Consolas', monospace"
+                : "inherit",
+            }}
+          >
+            {field.label}
+          </span>
+          {field.is_success ? (
+            <span
+              style={{
+                background: "rgba(16, 185, 129, 0.2)",
+                color: "#34D399",
+                border: "1px solid rgba(52, 211, 153, 0.5)",
+                padding: "6px 20px",
+                borderRadius: 999,
+                fontSize: 21,
+                fontWeight: 900,
+              }}
+            >
+              {field.value}
+            </span>
+          ) : (
+            <span
+              style={{
+                background: "rgba(30, 41, 59, 0.9)",
+                border: "1px solid rgba(148, 163, 184, 0.3)",
+                borderRadius: 12,
+                padding: "8px 18px",
+                fontSize: 22,
+                fontWeight: 800,
+                color: "#F8FAFC",
+              }}
+            >
+              {field.value}
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};
+
 const BeatScene: React.FC<{
   beat: Beat;
   brandText: string;
@@ -57,102 +513,81 @@ const BeatScene: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const headerEnter = spring({ frame, fps, config: { damping: 16, stiffness: 120 } });
-  const titleEnter = spring({ frame: Math.max(0, frame - 4), fps, config: { damping: 15, stiffness: 110 } });
-  const cardEnter = spring({ frame: Math.max(0, frame - 9), fps, config: { damping: 16, stiffness: 105 } });
-  const takeawayEnter = spring({ frame: Math.max(0, frame - 15), fps, config: { damping: 16, stiffness: 110 } });
+  // Fast crisp entrances so frame 0 never looks blank
+  const titleEnter = spring({ frame, fps, config: { damping: 14, stiffness: 130 } });
+  const cardEnter = spring({
+    frame: Math.max(0, frame - 3),
+    fps,
+    config: { damping: 15, stiffness: 120 },
+  });
+  const takeawayEnter = spring({
+    frame: Math.max(0, frame - 7),
+    fps,
+    config: { damping: 15, stiffness: 120 },
+  });
 
-  const titleTranslateY = interpolate(titleEnter, [0, 1], [24, 0]);
-  const cardScale = interpolate(cardEnter, [0, 1], [0.94, 1]);
-  const cardTranslateY = interpolate(cardEnter, [0, 1], [32, 0]);
-  const takeawayTranslateY = interpolate(takeawayEnter, [0, 1], [20, 0]);
+  // Continuous ambient motion
+  const orb1X = Math.sin(frame / 40) * 60;
+  const orb1Y = Math.cos(frame / 50) * 40;
+  const orb2X = Math.cos(frame / 38) * 70;
+  const orb2Y = Math.sin(frame / 46) * 50;
+  const gridShift = (frame * 1.2) % 64;
 
-  const tags = beat.topic_tags && beat.topic_tags.length > 0 ? beat.topic_tags : ["Cloud", "Best Practices"];
-  const isAlert = beat.card_badge_type === "alert";
+  const tags =
+    beat.topic_tags && beat.topic_tags.length > 0
+      ? beat.topic_tags
+      : ["Cloud", "Motion"];
 
   return (
     <AbsoluteFill
       style={{
-        background: "linear-gradient(180deg, #EAF6FF 0%, #BFE3FF 36%, #6BB9F0 72%, #2980B9 100%)",
+        background:
+          "radial-gradient(circle at 20% 15%, #0F172A 0%, #050816 55%, #020617 100%)",
         fontFamily: "'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif",
         overflow: "hidden",
       }}
     >
       {beat.audioFile && <Audio src={staticFile(beat.audioFile)} />}
 
-      {/* Soft Sky Clouds */}
+      {/* Animated Tech Grid */}
       <div
         style={{
           position: "absolute",
-          top: isVertical ? 220 : 120,
-          left: -60,
-          width: 340,
-          height: 110,
-          borderRadius: 999,
-          background: "rgba(255, 255, 255, 0.55)",
-          filter: "blur(6px)",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: isVertical ? 360 : 190,
-          right: -50,
-          width: 380,
-          height: 120,
-          borderRadius: 999,
-          background: "rgba(255, 255, 255, 0.5)",
-          filter: "blur(6px)",
+          inset: -64,
+          backgroundImage:
+            "linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
+          transform: `translate(${gridShift}px, ${gridShift}px)`,
         }}
       />
 
-      {/* Bottom Mountain & Pine Landscape SVG */}
-      <svg
-        viewBox="0 0 1080 420"
-        preserveAspectRatio="none"
+      {/* Drifting Aurora Glow Orbs */}
+      <div
         style={{
           position: "absolute",
-          bottom: 0,
-          left: 0,
-          width: "100%",
-          height: isVertical ? 410 : 250,
-          pointerEvents: "none",
+          top: isVertical ? 140 + orb1Y : -80 + orb1Y,
+          left: -100 + orb1X,
+          width: 560,
+          height: 560,
+          borderRadius: 999,
+          background:
+            "radial-gradient(circle, rgba(139, 92, 246, 0.35) 0%, transparent 70%)",
+          filter: "blur(50px)",
         }}
-      >
-        <path
-          d="M0,250 L180,110 L360,220 L560,85 L780,210 L950,120 L1080,210 L1080,420 L0,420 Z"
-          fill="#5DA9E9"
-          opacity="0.7"
-        />
-        <path
-          d="M0,290 Q280,210 560,280 T1080,250 L1080,420 L0,420 Z"
-          fill="#3498DB"
-        />
-        <path
-          d="M0,330 Q360,280 720,335 T1080,310 L1080,420 L0,420 Z"
-          fill="#2ECC71"
-        />
-        <path
-          d="M0,355 Q420,310 780,360 T1080,340 L1080,420 L0,420 Z"
-          fill="#27AE60"
-        />
-        <path
-          d="M490,420 C510,375 610,365 585,332 C565,308 495,305 515,285 C530,270 575,268 565,255"
-          fill="none"
-          stroke="#F4D03F"
-          strokeWidth="22"
-          strokeLinecap="round"
-          opacity="0.85"
-        />
-        <polygon points="75,245 35,365 115,365" fill="#145A32" />
-        <polygon points="75,215 42,315 108,315" fill="#196F3D" />
-        <polygon points="155,275 122,380 188,380" fill="#1E8449" />
-        <polygon points="225,295 198,385 252,385" fill="#145A32" />
-        <polygon points="1005,235 960,365 1050,365" fill="#145A32" />
-        <polygon points="1005,205 968,315 1042,315" fill="#196F3D" />
-        <polygon points="920,275 885,380 955,380" fill="#1E8449" />
-        <polygon points="845,295 815,385 875,385" fill="#145A32" />
-      </svg>
+      />
+      <div
+        style={{
+          position: "absolute",
+          bottom: -120 + orb2Y,
+          right: -120 + orb2X,
+          width: 620,
+          height: 620,
+          borderRadius: 999,
+          background:
+            "radial-gradient(circle, rgba(6, 182, 212, 0.32) 0%, transparent 70%)",
+          filter: "blur(55px)",
+        }}
+      />
 
       {/* Main Content Container */}
       <div
@@ -167,411 +602,231 @@ const BeatScene: React.FC<{
           boxSizing: "border-box",
         }}
       >
-        {/* ZONE 1: TOP HEADER BAR */}
+        {/* Top Header Bar */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            opacity: headerEnter,
           }}
         >
           <div
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: 14,
-              background: "linear-gradient(135deg, #00A1E0 0%, #0077B6 100%)",
+              gap: 12,
+              background: "linear-gradient(135deg, #00A1E0 0%, #6366F1 100%)",
               color: "#FFFFFF",
-              padding: "14px 28px",
+              padding: "12px 26px",
               borderRadius: 999,
-              boxShadow: "0 10px 25px rgba(0, 119, 182, 0.32)",
-              border: "2px solid rgba(255, 255, 255, 0.45)",
+              boxShadow: "0 0 28px rgba(0, 161, 224, 0.45)",
+              border: "1px solid rgba(255, 255, 255, 0.25)",
             }}
           >
-            <span style={{ fontSize: 28 }}>☁️</span>
-            <span
-              style={{
-                fontSize: 28,
-                fontWeight: 900,
-                letterSpacing: "-0.02em",
-              }}
-            >
+            <span style={{ fontSize: 26 }}>☁️</span>
+            <span style={{ fontSize: 26, fontWeight: 900 }}>
               {brandText || "CloudAndCode60"}
             </span>
           </div>
-
           <div
             style={{
               display: "inline-flex",
               alignItems: "center",
               gap: 10,
-              background: "#FFFFFF",
-              color: "#0F172A",
-              padding: "14px 26px",
+              background: "rgba(15, 23, 42, 0.85)",
+              color: "#E2E8F0",
+              padding: "12px 24px",
               borderRadius: 999,
-              boxShadow: "0 8px 20px rgba(15, 23, 42, 0.1)",
-              border: "2px solid #E2E8F0",
+              border: "1px solid rgba(148, 163, 184, 0.3)",
             }}
           >
-            <span style={{ fontSize: 24 }}>⏱️</span>
-            <span
-              style={{
-                fontSize: 22,
-                fontWeight: 800,
-                letterSpacing: "0.04em",
-              }}
-            >
+            <span style={{ fontSize: 22 }}>⏱️</span>
+            <span style={{ fontSize: 20, fontWeight: 800 }}>
               {durationTag || "60-SECOND LESSON"}
             </span>
           </div>
         </div>
 
-        {/* ZONE 2: HERO ICON + TWO-LINE TITLE + TOPIC TAG PILLS */}
+        {/* Hero Headline */}
         <div
           style={{
             opacity: titleEnter,
-            transform: `translateY(${titleTranslateY}px)`,
+            transform: `translateY(${interpolate(titleEnter, [0, 1], [18, 0])}px)`,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: 24,
-            marginTop: isVertical ? -10 : 0,
+            gap: 20,
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 26,
-            }}
-          >
+          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
             <div
               style={{
-                width: 112,
-                height: 112,
-                borderRadius: 30,
-                background: "linear-gradient(145deg, #FFFFFF 0%, #E0F2FE 100%)",
-                boxShadow: "0 16px 32px rgba(2, 132, 199, 0.22), inset 0 2px 4px #FFFFFF",
-                border: "3px solid #BAE6FD",
+                width: 102,
+                height: 102,
+                borderRadius: 28,
+                background:
+                  "linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95))",
+                border: "2px solid rgba(56, 189, 248, 0.45)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: 58,
-                flexShrink: 0,
+                fontSize: 52,
+                boxShadow: "0 0 32px rgba(56, 189, 248, 0.25)",
               }}
             >
               {beat.hero_emoji || "⚡"}
             </div>
-
-            <div style={{ display: "flex", flexDirection: "column", textAlign: "left" }}>
+            <div>
               <div
                 style={{
-                  fontSize: isVertical ? 58 : 48,
+                  fontSize: isVertical ? 54 : 46,
                   fontWeight: 900,
-                  color: "#0F172A",
+                  color: "#FFFFFF",
                   lineHeight: 1.08,
-                  letterSpacing: "-0.03em",
                 }}
               >
                 {beat.title_dark}
               </div>
               <div
                 style={{
-                  fontSize: isVertical ? 48 : 40,
+                  fontSize: isVertical ? 44 : 38,
                   fontWeight: 800,
-                  color: "#0284C7",
+                  background: "linear-gradient(90deg, #38BDF8, #A78BFA)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
                   lineHeight: 1.12,
-                  letterSpacing: "-0.02em",
-                  marginTop: 4,
                 }}
               >
                 {beat.title_blue}
               </div>
             </div>
           </div>
-
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14 }}>
-            {tags.map((tag, i) => {
-              const tagIcons = ["⚡", "🏷️", "✨"];
-              return (
-                <div
-                  key={i}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 8,
-                    background: "#FFFFFF",
-                    color: "#0F172A",
-                    padding: "10px 24px",
-                    borderRadius: 999,
-                    fontSize: 23,
-                    fontWeight: 800,
-                    boxShadow: "0 6px 16px rgba(15, 23, 42, 0.08)",
-                    border: "2px solid #CBD5E1",
-                  }}
-                >
-                  <span>{tagIcons[i % tagIcons.length]}</span>
-                  <span>{tag}</span>
-                </div>
-              );
-            })}
+          <div
+            style={{
+              display: "flex",
+              gap: 12,
+              flexWrap: "wrap",
+              justifyContent: "center",
+            }}
+          >
+            {tags.map((t, i) => (
+              <span
+                key={i}
+                style={{
+                  background: "rgba(30, 41, 59, 0.8)",
+                  color: "#BAE6FD",
+                  padding: "8px 22px",
+                  borderRadius: 999,
+                  fontSize: 21,
+                  fontWeight: 700,
+                  border: "1px solid rgba(56, 189, 248, 0.35)",
+                }}
+              >
+                {t}
+              </span>
+            ))}
           </div>
         </div>
 
-        {/* ZONE 3: MAIN BREADCRUMB CONSOLE CARD */}
+        {/* Dynamic Glass Stage */}
         <div
           style={{
             opacity: cardEnter,
-            transform: `translateY(${cardTranslateY}px) scale(${cardScale})`,
-            background: "#FFFFFF",
+            transform: `translateY(${interpolate(cardEnter, [0, 1], [24, 0])}px) scale(${interpolate(
+              cardEnter,
+              [0, 1],
+              [0.95, 1]
+            )})`,
+            background: "rgba(15, 23, 42, 0.72)",
+            backdropFilter: "blur(20px)",
             borderRadius: 32,
-            boxShadow: "0 28px 60px rgba(15, 23, 42, 0.24)",
-            border: "3px solid rgba(255, 255, 255, 0.9)",
+            boxShadow: "0 30px 70px rgba(0, 0, 0, 0.55)",
+            border: "1px solid rgba(148, 163, 184, 0.25)",
             overflow: "hidden",
             width: "100%",
           }}
         >
           <div
             style={{
-              background: "linear-gradient(90deg, #0077B6 0%, #00A1E0 100%)",
-              padding: "18px 28px",
+              background:
+                "linear-gradient(90deg, rgba(14, 165, 233, 0.25), rgba(139, 92, 246, 0.25))",
+              borderBottom: "1px solid rgba(148, 163, 184, 0.2)",
+              padding: "16px 28px",
+              color: "#E2E8F0",
+              fontSize: 21,
+              fontWeight: 800,
               display: "flex",
-              alignItems: "center",
               justifyContent: "space-between",
-              color: "#FFFFFF",
+              alignItems: "center",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 23, fontWeight: 700 }}>
-              <span>🏠</span>
-              <span>{beat.breadcrumb_path || "Developer Console  >  Execution Log"}</span>
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <span style={{ width: 12, height: 12, borderRadius: 999, background: "rgba(255,255,255,0.5)" }} />
-              <span style={{ width: 12, height: 12, borderRadius: 999, background: "rgba(255,255,255,0.5)" }} />
-            </div>
-          </div>
-
-          <div
-            style={{
-              padding: "24px 32px 18px",
-              borderBottom: "2px solid #F1F5F9",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 16,
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <span style={{ fontSize: 32 }}>{isAlert ? "⚠️" : "✅"}</span>
-              <span style={{ fontSize: 32, fontWeight: 900, color: "#0F172A", letterSpacing: "-0.02em" }}>
-                {beat.card_heading}
-              </span>
-            </div>
-
-            {isAlert ? (
-              <div
-                style={{
-                  background: "#FEE2E2",
-                  color: "#DC2626",
-                  border: "2px solid #FCA5A5",
-                  padding: "10px 20px",
-                  borderRadius: 12,
-                  fontSize: 21,
-                  fontWeight: 900,
-                  letterSpacing: "0.03em",
-                }}
-              >
-                ▲ {beat.card_badge_text || "LIMIT EXCEEDED"}
-              </div>
-            ) : (
-              <div
-                style={{
-                  background: "#0284C7",
-                  color: "#FFFFFF",
-                  padding: "10px 24px",
-                  borderRadius: 12,
-                  fontSize: 22,
-                  fontWeight: 800,
-                  boxShadow: "0 4px 12px rgba(2, 132, 199, 0.3)",
-                }}
-              >
-                {beat.card_badge_text || "Execute ▾"}
-              </div>
-            )}
-          </div>
-
-          <div style={{ padding: "22px 32px 26px" }}>
-            <div
+            <span>
+              {beat.visual_heading ||
+                beat.breadcrumb_path ||
+                "CloudAndCode60  >  Visual Flow"}
+            </span>
+            <span
               style={{
-                fontSize: 24,
-                fontWeight: 800,
-                color: "#334155",
-                marginBottom: 16,
+                fontSize: 15,
+                color: "#38BDF8",
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
               }}
             >
-              {beat.section_title || "Execution Details"}
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {(beat.fields || []).map((field, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 18,
-                    background: "#F8FAFC",
-                    border: "2px solid #E2E8F0",
-                    borderRadius: 16,
-                    padding: "14px 20px",
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: 24,
-                      fontWeight: 700,
-                      color: field.is_code ? "#0369A1" : "#475569",
-                      fontFamily: field.is_code ? "'Fira Code', 'Consolas', monospace" : "inherit",
-                      minWidth: "34%",
-                    }}
-                  >
-                    {field.label}
-                  </span>
-
-                  {field.is_success ? (
-                    <span
-                      style={{
-                        background: "#DCFCE7",
-                        color: "#15803D",
-                        border: "2px solid #86EFAC",
-                        padding: "6px 22px",
-                        borderRadius: 999,
-                        fontSize: 23,
-                        fontWeight: 900,
-                        letterSpacing: "0.04em",
-                      }}
-                    >
-                      {field.value}
-                    </span>
-                  ) : (
-                    <div
-                      style={{
-                        flex: 1,
-                        background: "#FFFFFF",
-                        border: "2px solid #CBD5E1",
-                        borderRadius: 12,
-                        padding: "10px 18px",
-                        fontSize: 24,
-                        fontWeight: 800,
-                        color: "#0F172A",
-                        fontFamily: field.is_code ? "'Fira Code', 'Consolas', monospace" : "inherit",
-                      }}
-                    >
-                      {field.value}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 14,
-                marginTop: 22,
-              }}
-            >
-              <div
-                style={{
-                  padding: "10px 26px",
-                  borderRadius: 12,
-                  border: "2px solid #CBD5E1",
-                  background: "#FFFFFF",
-                  color: "#475569",
-                  fontSize: 21,
-                  fontWeight: 800,
-                }}
-              >
-                CLOSE
-              </div>
-              <div
-                style={{
-                  padding: "10px 28px",
-                  borderRadius: 12,
-                  background: "#0284C7",
-                  color: "#FFFFFF",
-                  fontSize: 21,
-                  fontWeight: 800,
-                }}
-              >
-                SAVE
-              </div>
-            </div>
+              {(beat.visual_type || "card").replace("_", " ")}
+            </span>
+          </div>
+          <div style={{ padding: "28px 30px" }}>
+            <DynamicVisualStage beat={beat} isVertical={isVertical} />
           </div>
         </div>
 
-        {/* ZONE 4: DARK NAVY TAKEAWAY PILL */}
+        {/* Bottom Takeaway Pill */}
         <div
           style={{
             opacity: takeawayEnter,
-            transform: `translateY(${takeawayTranslateY}px)`,
-            background: "linear-gradient(90deg, #091E3A 0%, #0F294A 100%)",
-            borderRadius: 28,
+            transform: `translateY(${interpolate(takeawayEnter, [0, 1], [16, 0])}px)`,
+            background:
+              "linear-gradient(90deg, rgba(14, 165, 233, 0.18), rgba(139, 92, 246, 0.18))",
+            borderRadius: 26,
             padding: "20px 30px",
             display: "flex",
             alignItems: "center",
             gap: 20,
-            boxShadow: "0 18px 36px rgba(9, 30, 58, 0.35)",
-            border: "2px solid rgba(56, 189, 248, 0.35)",
+            border: "1px solid rgba(56, 189, 248, 0.4)",
+            boxShadow: "0 0 28px rgba(14, 165, 233, 0.18)",
           }}
         >
-          <div
+          <span style={{ fontSize: 38 }}>{beat.takeaway_emoji || "🎯"}</span>
+          <span
             style={{
-              width: 64,
-              height: 64,
-              borderRadius: 999,
-              background: "rgba(255, 255, 255, 0.14)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 36,
-              flexShrink: 0,
-            }}
-          >
-            {beat.takeaway_emoji || "🎯"}
-          </div>
-          <div
-            style={{
-              fontSize: isVertical ? 32 : 28,
+              fontSize: isVertical ? 31 : 27,
               fontWeight: 800,
               color: "#FFFFFF",
-              lineHeight: 1.25,
-              letterSpacing: "-0.01em",
             }}
           >
             {beat.takeaway}
-          </div>
+          </span>
         </div>
       </div>
     </AbsoluteFill>
   );
 };
 
-export const CloudWalkthroughComposition: React.FC<{ plan?: VideoPlan }> = ({ plan }) => {
+export const CloudWalkthroughComposition: React.FC<{ plan?: VideoPlan }> = ({
+  plan,
+}) => {
   const activePlan = plan || (manifest as unknown as VideoPlan);
   const beats: Beat[] = activePlan.beats || [];
   const brandText: string = activePlan.brand_cloud_text || "CloudAndCode60";
-  const durationTag: string = activePlan.lesson_duration_tag || "60-SECOND LESSON";
+  const durationTag: string =
+    activePlan.lesson_duration_tag || "60-SECOND LESSON";
   const isVertical = (activePlan.aspect_ratio || "9:16") === "9:16";
 
   let currentStartFrame = 0;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0F172A" }}>
+    <AbsoluteFill style={{ backgroundColor: "#050816" }}>
       {beats.map((beat, idx) => {
         const duration = beat.durationInFrames || 180;
         const from = currentStartFrame;
