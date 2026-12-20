@@ -252,6 +252,48 @@ def get_audio_duration_sec(mp3_path: str) -> float:
         return 3.0
 
 
+def has_urdu_script(text: str) -> bool:
+    return any("\u0600" <= ch <= "\u06FF" or "\u0750" <= ch <= "\u077F" for ch in text)
+
+
+def build_punchline_captions(scene: dict, audio_frames: int) -> list[dict]:
+    """
+    Build short punchline captions instead of displaying every single word
+    of the full voiceover script on screen.
+    """
+    # Prefer scene kinetic_words if available and clean (no Urdu script)
+    punch_tokens = [
+        w.strip()
+        for w in (scene.get("kinetic_words") or [])
+        if w and w.strip() and not has_urdu_script(w)
+    ]
+
+    # Fallback: use short headline_top + headline_accent punchline
+    if not punch_tokens:
+        headline_text = f"{scene.get('headline_top', '')} {scene.get('headline_accent', '')}".strip()
+        punch_tokens = [t for t in headline_text.split() if t.strip() and not has_urdu_script(t)]
+
+    # Final fallback: first 5 words of narration
+    if not punch_tokens:
+        narration_tokens = [t for t in (scene.get("narration") or "").split() if t.strip() and not has_urdu_script(t)]
+        punch_tokens = narration_tokens[:5]
+
+    # Cap to a concise punchline (max 5-6 words)
+    punch_tokens = punch_tokens[:6]
+    if not punch_tokens:
+        return []
+
+    step = audio_frames / len(punch_tokens)
+    return [
+        {
+            "word": tok,
+            "startFrame": int(round(i * step)),
+            "endFrame": int(round((i + 1) * step)),
+        }
+        for i, tok in enumerate(punch_tokens)
+    ]
+
+
 async def run():
     try:
         notify_webhook("GENERATING_SCRIPT", 15)
@@ -270,9 +312,9 @@ async def run():
         height = 1920 if is_portrait else (1080 if ASPECT_RATIO == "1:1" else (1350 if ASPECT_RATIO == "4:5" else 1080))
 
         narration_rule = (
-            "Write `narration` in natural Indian male Hinglish (Devanagari Hindi mixed with English technical terms, "
+            "Write `narration` in natural Indian male Hinglish (strictly Devanagari Hindi mixed with English technical terms, "
             "e.g. 'अगर आप Salesforce Developer हैं, तो ये SOQL mistake आपका पूरा transaction fail कर सकती है।'). "
-            "Keep technical terms (Apex, SOQL, Trigger, API, SQL, JSON, Loop, Set<Id>) in English."
+            "NEVER use Urdu / Perso-Arabic script anywhere. Keep technical terms (Apex, SOQL, Trigger, API, SQL, JSON, Loop, Set<Id>) in English."
             if LANGUAGE == "hinglish"
             else "Write crisp, globally clear technical narration."
         )
@@ -292,6 +334,9 @@ RETENTION RULES:
 - Choose from: "kinetic_type", "floating_code", "code_diff", "connected_arch", "er_diagram", "bar_chart", "dynamic_compare", "orbital", "cinematic_flow".
 - If code output is shown, set `is_simulated_output=true` unless literally executed.
 - If chart data is illustrative, set `is_illustrative_data=true` — never fabricate real-world benchmarks.
+
+CAPTION & PUNCHLINE RULES:
+- Populate `kinetic_words` with ONLY 3 to 5 punchline words per scene (e.g., ["ये", "Salesforce", "वीडियो"] or ["SOQL", "Limit", "Saved!"]) in pure Devanagari Hindi or English. NEVER copy the whole narration.
 
 NARRATION RULES:
 - {narration_rule}
@@ -325,17 +370,28 @@ NARRATION RULES:
             used_voice = await synthesize_hinglish_male(scene["narration"], VOICE_ID, rate_str, mp3_path)
 
             duration_sec = get_audio_duration_sec(mp3_path)
-            segments, _ = whisper.transcribe(mp3_path, word_timestamps=True)
-            words = [
-                {
-                    "word": w.word.strip(),
-                    "startFrame": int(round((w.start * FPS) / VIDEO_SPEED)),
-                    "endFrame": int(round((w.end * FPS) / VIDEO_SPEED)),
-                }
-                for seg in segments
-                for w in seg.words
-            ]
             audio_frames = int(round((duration_sec * FPS) / VIDEO_SPEED))
+
+            # Transcribe strictly as Hindi (hi) with English tech-term preservation
+            whisper_lang = "hi" if LANGUAGE in ("hinglish", "hindi") else "en"
+            segments, _ = whisper.transcribe(
+                mp3_path,
+                language=whisper_lang,
+                task="transcribe",
+                initial_prompt=scene["narration"],
+                word_timestamps=True,
+                beam_size=5,
+            )
+
+            # Use short punchline captions (pure Devanagari Hindi + English, zero Urdu)
+            words = build_punchline_captions(scene, audio_frames)
+
+            # Log warning if Whisper returned Urdu script (for debugging visibility)
+            for seg in segments:
+                if has_urdu_script(seg.text or ""):
+                    print(f"[Caption Guard] Blocked Urdu output in scene {idx}; using punchline captions.")
+                    break
+
             scene["audioFile"] = f"audio/beat_{idx}.mp3"
             scene["durationInFrames"] = max(FPS * 2, audio_frames + int(FPS * 0.35))
             scene["words"] = words

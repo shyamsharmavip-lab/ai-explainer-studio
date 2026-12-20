@@ -75,23 +75,57 @@ const PROMPT_EXAMPLES = [
   },
 ];
 
-const FALLBACK_TRENDS: Record<string, string[]> = {
+const TOPIC_POOL: Record<string, string[]> = {
   "Salesforce & Agentforce": [
     "Custom Metadata Types vs Custom Settings in 60 Seconds",
     "How Agentforce Reasoning Engine Orchestrates Apex Actions",
     "LWC Wire Service Lifecycle Explained Visually",
     "Record-Triggered Flows vs Apex Triggers: when to use which",
+    "SOQL vs SOSL: When to Use Which Query in Salesforce",
+    "Salesforce Governor Limits Explained Without Boring Docs",
+    "Platform Events vs Change Data Capture (CDC) Visualized",
+    "Queueable Apex vs Batch Apex vs Future Methods",
+    "How OAuth 2.0 Web Server Flow Works in Salesforce",
+    "Lookup vs Master-Detail Relationship in 60 Seconds",
+    "Salesforce Order of Execution Cheat Sheet",
+    "How to Avoid Too Many SOQL Queries: 101 Error",
   ],
   "Claude & Agents": [
     "How Claude Model Context Protocol (MCP) Connects Any External Tool",
     "Prompt Caching in Claude: cut API latency by 80%",
     "Why Multi-Agent Routers Beat Single LLM Prompts",
+    "RAG vs Fine-Tuning vs Long Context Window Explained",
+    "How Function Calling / Tool Use Works Under the Hood",
+    "Structured JSON Outputs with Pydantic & LLMs",
+    "AI Agent Memory: Short-Term vs Long-Term Vector DBs",
+    "How to Build a Zero-Cost AI Video Pipeline with GitHub Actions",
   ],
   "Fresher Tech Launchpad": [
     "How Java Spring Boot Microservices Communicate via Kafka",
     "Consistent Hashing & Load Balancing Visualized",
     "REST vs GraphQL vs gRPC: what freshers must know",
+    "SQL Indexing: Why B-Trees Make Queries 100x Faster",
+    "Docker Containers vs Virtual Machines in 60 Seconds",
+    "How JWT Authentication Actually Works (Step-by-Step)",
+    "Redis Caching Strategies: Cache-Aside vs Write-Through",
+    "Git Rebase vs Git Merge: Visualized for Beginners",
   ],
+};
+
+function pickFreshBatch(pool: string[], current: string[], count = 4): string[] {
+  const unseen = pool.filter((item) => !current.includes(item));
+  const source = unseen.length >= count ? unseen : [...pool];
+  for (let i = source.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [source[i], source[j]] = [source[j], source[i]];
+  }
+  return source.slice(0, count);
+}
+
+const INITIAL_TRENDS: Record<string, string[]> = {
+  "Salesforce & Agentforce": TOPIC_POOL["Salesforce & Agentforce"].slice(0, 4),
+  "Claude & Agents": TOPIC_POOL["Claude & Agents"].slice(0, 4),
+  "Fresher Tech Launchpad": TOPIC_POOL["Fresher Tech Launchpad"].slice(0, 4),
 };
 
 function countWords(text: string): number {
@@ -125,7 +159,7 @@ export default function StudioPage() {
 
   // Trending Topics
   const [selectedCategory, setSelectedCategory] = useState("Salesforce & Agentforce");
-  const [trendingTopics, setTrendingTopics] = useState<Record<string, string[]>>(FALLBACK_TRENDS);
+  const [trendingTopics, setTrendingTopics] = useState<Record<string, string[]>>(INITIAL_TRENDS);
   const [refreshingTopics, setRefreshingTopics] = useState(false);
 
   // Jobs & Realtime State
@@ -166,27 +200,66 @@ export default function StudioPage() {
       try {
         const res = await fetch(`/api/trending?t=${Date.now()}`, { cache: "no-store" });
         const text = await res.text();
-        const data = res.ok ? JSON.parse(text) : null;
+        let data: any = null;
+        try {
+          data = res.ok ? JSON.parse(text) : null;
+        } catch {
+          data = null;
+        }
 
-        if (data?.topics) {
-          setTrendingTopics(data.topics);
+        let apiUpdated = false;
+
+        if (data?.topics && Object.keys(data.topics).length > 0) {
+          setTrendingTopics((prev) => {
+            const next: Record<string, string[]> = {};
+            for (const cat of Object.keys(data.topics)) {
+              const incoming = data.topics[cat] || [];
+              const mergedPool = Array.from(new Set([...(TOPIC_POOL[cat] || []), ...incoming]));
+              next[cat] = pickFreshBatch(mergedPool, prev[cat] || [], 4);
+            }
+            return next;
+          });
+          apiUpdated = true;
         } else if (Array.isArray(data?.niches) && data.niches.length > 0) {
-          const mapped: Record<string, string[]> = {};
-          for (const niche of data.niches) {
-            mapped[niche.label] = (niche.items || []).map((i: { title: string }) => i.title);
-          }
-          setTrendingTopics(mapped);
-          if (!keepCurrentCategory || !mapped[selectedCategory]) {
+          setTrendingTopics((prev) => {
+            const mapped: Record<string, string[]> = {};
+            for (const niche of data.niches) {
+              const incoming = (niche.items || []).map((i: { title: string }) => i.title);
+              const mergedPool = Array.from(
+                new Set([...(TOPIC_POOL[niche.label] || []), ...incoming])
+              );
+              mapped[niche.label] = pickFreshBatch(mergedPool, prev[niche.label] || [], 4);
+            }
+            return mapped;
+          });
+          if (!keepCurrentCategory) {
             setSelectedCategory(data.niches[0].label);
           }
+          apiUpdated = true;
+        }
+
+        if (!apiUpdated) {
+          setTrendingTopics((prev) => {
+            const next: Record<string, string[]> = {};
+            for (const cat of Object.keys(TOPIC_POOL)) {
+              next[cat] = pickFreshBatch(TOPIC_POOL[cat], prev[cat] || [], 4);
+            }
+            return next;
+          });
         }
       } catch {
-        // fallback stays visible
+        setTrendingTopics((prev) => {
+          const next: Record<string, string[]> = {};
+          for (const cat of Object.keys(TOPIC_POOL)) {
+            next[cat] = pickFreshBatch(TOPIC_POOL[cat], prev[cat] || [], 4);
+          }
+          return next;
+        });
       } finally {
         setRefreshingTopics(false);
       }
     },
-    [selectedCategory]
+    []
   );
 
   // Load Supabase projects + Realtime subscription
@@ -222,7 +295,7 @@ export default function StudioPage() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [fetchFreshTrends]);
 
   const handleCopyPrompt = async () => {
     if (!prompt) return;
