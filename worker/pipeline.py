@@ -2,7 +2,6 @@ import os, sys, json, time, random, hashlib, asyncio, requests, subprocess
 from google import genai
 from pydantic import BaseModel
 import edge_tts
-from faster_whisper import WhisperModel
 
 PROJECT_ID = sys.argv[1]
 USER_PROMPT = sys.argv[2]
@@ -359,7 +358,6 @@ NARRATION RULES:
 
         notify_webhook("SYNTHESIZING_AUDIO", 40)
         rate_str = voice_rate_to_edge_str(VOICE_SPEED)
-        whisper = WhisperModel("base", device="cpu", compute_type="int8")
 
         audio_dir = "worker/video-engine/public/audio"
         os.makedirs(audio_dir, exist_ok=True)
@@ -372,25 +370,8 @@ NARRATION RULES:
             duration_sec = get_audio_duration_sec(mp3_path)
             audio_frames = int(round((duration_sec * FPS) / VIDEO_SPEED))
 
-            # Transcribe strictly as Hindi (hi) with English tech-term preservation
-            whisper_lang = "hi" if LANGUAGE in ("hinglish", "hindi") else "en"
-            segments, _ = whisper.transcribe(
-                mp3_path,
-                language=whisper_lang,
-                task="transcribe",
-                initial_prompt=scene["narration"],
-                word_timestamps=True,
-                beam_size=5,
-            )
-
             # Use short punchline captions (pure Devanagari Hindi + English, zero Urdu)
             words = build_punchline_captions(scene, audio_frames)
-
-            # Log warning if Whisper returned Urdu script (for debugging visibility)
-            for seg in segments:
-                if has_urdu_script(seg.text or ""):
-                    print(f"[Caption Guard] Blocked Urdu output in scene {idx}; using punchline captions.")
-                    break
 
             scene["audioFile"] = f"audio/beat_{idx}.mp3"
             scene["durationInFrames"] = max(FPS * 2, audio_frames + int(FPS * 0.35))
