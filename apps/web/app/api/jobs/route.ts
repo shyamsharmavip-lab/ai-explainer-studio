@@ -18,21 +18,25 @@ export async function POST(req: Request) {
     const {
       topic,
       voiceId = "en-US-AndrewNeural",
-      aspectRatio = "16:9",
+      aspectRatio = "9:16",
       duration = "60s",
       template = "cloud-walkthrough",
       humorMode = true,
       includeGraphs = true,
+      videoSpeed = 1.0,
+      pacingMode = "adaptive",
+      voiceSpeed = 1.1,
+      quality = "1080p",
     } = await req.json();
 
     if (!topic || !topic.trim()) {
-      return NextResponse.json({ error: "Topic is required" }, { status: 400 });
+      return NextResponse.json({ error: "Prompt is required" }, { status: 400 });
     }
 
     const { data: project, error } = await supabase
       .from("video_projects")
       .insert({
-        topic: topic.trim(),
+        topic: topic.trim().slice(0, 200),
         voice_id: voiceId,
         aspect_ratio: aspectRatio,
       })
@@ -54,6 +58,9 @@ export async function POST(req: Request) {
       );
     }
 
+    // Embed speed/pacing metadata into the prompt header so existing workflow inputs stay compatible
+    const enrichedPrompt = `[CONFIG: speed=${videoSpeed}x | pacing=${pacingMode} | voice_speed=${voiceSpeed}x | quality=${quality}]\n${topic.trim()}`;
+
     const ghRes = await fetch(
       `https://api.github.com/repos/${owner}/${repo}/actions/workflows/cloud-render.yml/dispatches`,
       {
@@ -67,7 +74,7 @@ export async function POST(req: Request) {
           ref: "main",
           inputs: {
             project_id: String(project.id),
-            topic: topic.trim(),
+            topic: enrichedPrompt.slice(0, 60000),
             voice_id: voiceId,
             aspect_ratio: aspectRatio,
             duration,
