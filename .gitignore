@@ -1,0 +1,13 @@
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.env*
+!.env.example
+worker/.cache/
+worker/video-engine/out/
+worker/video-engine/public/audio/
+worker/video-engine/public/sound/
+worker/video-engine/src/generated-manifest.json
+
+/samples/

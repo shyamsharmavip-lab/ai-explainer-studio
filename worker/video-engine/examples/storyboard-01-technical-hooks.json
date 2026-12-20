@@ -1,0 +1,156 @@
+{
+  "plan": {
+    "engine": "cinematic-3d",
+    "storyboard_version": "2.1",
+    "render_backend": "software",
+    "demo": true,
+    "brand_cloud_text": "CloudAndCode60",
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "video_speed": 1,
+    "enable_bgm": true,
+    "enable_sfx": true,
+    "sound_assets": true,
+    "scenes": [
+      {
+        "id": "bug_explosion",
+        "phase": "DEMO",
+        "scene_template": "bug_explosion",
+        "headline_top": "A critical bug?",
+        "headline_accent": "Find the root cause.",
+        "visual_focus": "Diagnose before changing code.",
+        "accent_color": "#FF637A",
+        "secondary_color": "#FFAD67",
+        "camera": "impact",
+        "durationInFrames": 75,
+        "audioFile": "",
+        "sfx_cue": "reveal"
+      },
+      {
+        "id": "floating_code_studio",
+        "phase": "DEMO",
+        "scene_template": "floating_code_studio",
+        "headline_top": "Fix the query.",
+        "headline_accent": "Use a single collection.",
+        "visual_focus": "",
+        "accent_color": "#5DE8FF",
+        "secondary_color": "#AA8DFF",
+        "camera": "macro",
+        "durationInFrames": 75,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "code_lines": [
+          "Set<Id> ids = accountIds;",
+          "List<Account> rows = [",
+          "  SELECT Id FROM Account",
+          "  WHERE Id IN :ids ];"
+        ]
+      },
+      {
+        "id": "exploded_architecture",
+        "phase": "DEMO",
+        "scene_template": "exploded_architecture",
+        "headline_top": "Think in layers.",
+        "headline_accent": "Separate concerns.",
+        "visual_focus": "Each layer has a responsibility.",
+        "accent_color": "#62E1FF",
+        "secondary_color": "#AC8DFF",
+        "camera": "reveal",
+        "durationInFrames": 75,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "Database",
+            "sublabel": "",
+            "icon": "",
+            "color": "#62E1FF"
+          },
+          {
+            "id": "1",
+            "label": "Service",
+            "sublabel": "",
+            "icon": "",
+            "color": "#FFAE68"
+          },
+          {
+            "id": "2",
+            "label": "Client",
+            "sublabel": "",
+            "icon": "",
+            "color": "#AC91FF"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "0",
+            "to_id": "1",
+            "label": ""
+          },
+          {
+            "from_id": "1",
+            "to_id": "2",
+            "label": ""
+          }
+        ]
+      },
+      {
+        "id": "data_flow_journey",
+        "phase": "DEMO",
+        "scene_template": "data_flow_journey",
+        "headline_top": "Follow the request.",
+        "headline_accent": "Client \u2192 MCP \u2192 API",
+        "visual_focus": "Authorized data flows back.",
+        "accent_color": "#57E2FF",
+        "secondary_color": "#FFAF64",
+        "camera": "track",
+        "durationInFrames": 75,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "AI client",
+            "sublabel": "",
+            "icon": "",
+            "color": "#62E1FF"
+          },
+          {
+            "id": "1",
+            "label": "MCP server",
+            "sublabel": "",
+            "icon": "",
+            "color": "#FFAE68"
+          },
+          {
+            "id": "2",
+            "label": "API",
+            "sublabel": "",
+            "icon": "",
+            "color": "#AC91FF"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "0",
+            "to_id": "1",
+            "label": ""
+          },
+          {
+            "from_id": "1",
+            "to_id": "2",
+            "label": ""
+          },
+          {
+            "from_id": "2",
+            "to_id": "1",
+            "label": ""
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "plan": {
+    "engine": "cinematic-3d",
+    "storyboard_version": "2.1",
+    "render_backend": "software",
+    "demo": true,
+    "brand_cloud_text": "CloudAndCode60",
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "video_speed": 1,
+    "enable_bgm": true,
+    "enable_sfx": true,
+    "sound_assets": true,
+    "scenes": [
+      {
+        "id": "chaos_to_clarity",
+        "phase": "DEMO",
+        "scene_template": "chaos_to_clarity",
+        "headline_top": "From chaos to clarity.",
+        "headline_accent": "Organize the workflow.",
+        "visual_focus": "",
+        "accent_color": "#59F0B3",
+        "secondary_color": "#FF657C",
+        "camera": "dolly",
+        "durationInFrames": 75,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "compare_bad_title": "Scattered",
+        "compare_bad_stat": "Repeated steps",
+        "compare_good_title": "Structured",
+        "compare_good_stat": "Reusable flow"
+      },
+      {
+        "id": "live_execution",
+        "phase": "DEMO",
+        "scene_template": "live_execution",
+        "headline_top": "Run the tests.",
+        "headline_accent": "Inspect the output.",
+        "visual_focus": "",
+        "accent_color": "#66F0BB",
+        "secondary_color": "#87AAFF",
+        "camera": "track",
+        "durationInFrames": 75,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "terminal_output": [
+          "Example: 3 checks passed"
+        ],
+        "is_simulated_output": true,
+        "code_lines": [
+          "npm test",
+          "// Review the results"
+        ]
+      },
+      {
+        "id": "ai_agent_universe",
+        "phase": "DEMO",
+        "scene_template": "ai_agent_universe",
+        "headline_top": "AI + tools.",
+        "headline_accent": "Connect with permission.",
+        "visual_focus": "Tools are not automatic access.",
+        "accent_color": "#FFAA6B",
+        "secondary_color": "#5DE6FF",
+        "camera": "orbit",
+        "durationInFrames": 75,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "Repository",
+            "sublabel": "",
+            "icon": "",
+            "color": "#62E1FF"
+          },
+          {
+            "id": "1",
+            "label": "Database",
+            "sublabel": "",
+            "icon": "",
+            "color": "#FFAE68"
+          },
+          {
+            "id": "2",
+            "label": "API",
+            "sublabel": "",
+            "icon": "",
+            "color": "#AC91FF"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "0",
+            "to_id": "1",
+            "label": ""
+          },
+          {
+            "from_id": "1",
+            "to_id": "2",
+            "label": ""
+          }
+        ]
+      },
+      {
+        "id": "technical_showdown",
+        "phase": "DEMO",
+        "scene_template": "technical_showdown",
+        "headline_top": "Compare the patterns.",
+        "headline_accent": "Choose bulk processing.",
+        "visual_focus": "",
+        "accent_color": "#56E9BA",
+        "secondary_color": "#FC627D",
+        "camera": "reveal",
+        "durationInFrames": 75,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "compare_bad_title": "Inside loop",
+        "compare_bad_stat": "N queries",
+        "compare_good_title": "Outside loop",
+        "compare_good_stat": "1 query"
+      }
+    ]
+  }
+}

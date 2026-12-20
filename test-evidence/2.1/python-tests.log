@@ -1,0 +1,25 @@
+test_disabled (test_dispatch_research.DispatchResearchTests.test_disabled) ... ok
+test_grounding_sources (test_dispatch_research.DispatchResearchTests.test_grounding_sources) ... ok
+test_private_full_prompt (test_dispatch_research.DispatchResearchTests.test_private_full_prompt) ... ok
+test_wrong_project_rejected (test_dispatch_research.DispatchResearchTests.test_wrong_project_rejected) ... ok
+test_worker_manifest_and_sidecars (test_pipeline_integration.PipelineIntegration.test_worker_manifest_and_sidecars) ... ok
+test_durations (test_production.ProductionTests.test_durations) ... ok
+test_graph_switch_and_simulations (test_production.ProductionTests.test_graph_switch_and_simulations) ... ok
+test_long_prompt (test_production.ProductionTests.test_long_prompt) ... ok
+test_native (test_production.ProductionTests.test_native) ... ok
+test_real_word_offsets_and_speed (test_production.ProductionTests.test_real_word_offsets_and_speed) ... ok
+test_sidecars_and_sound (test_production.ProductionTests.test_sidecars_and_sound) ... ok
+test_auto_mapping_and_legacy (test_storyboards.StoryboardTests.test_auto_mapping_and_legacy) ... ok
+test_catalog_complete_and_wired (test_storyboards.StoryboardTests.test_catalog_complete_and_wired) ... ok
+test_every_storyboard_fixture (test_storyboards.StoryboardTests.test_every_storyboard_fixture) ... ok
+test_explicit_selection (test_storyboards.StoryboardTests.test_explicit_selection) ... ok
+test_graph_requires_source_nodes (test_storyboards.StoryboardTests.test_graph_requires_source_nodes) ... ok
+test_incompatible_chart_not_fabricated (test_storyboards.StoryboardTests.test_incompatible_chart_not_fabricated) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 1.733s
+
+OK
+[Webhook skipped] GENERATING_SCRIPT (15%) 
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Webhook skipped] RENDERING_VIDEO (70%) 

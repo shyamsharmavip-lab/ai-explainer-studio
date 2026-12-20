@@ -1,1 +1,52 @@
-# ai-explainer-studio
+# AI Explainer Studio 2.1 · CloudAndCode60
+
+A prompt-driven technical video studio. Existing Next.js portal, GitHub Actions render workflow, Gemini plan generation, Edge TTS narration, Supabase projects and legacy Remotion templates are retained.
+
+## 2.1 changes
+- Twelve new cinematic storyboard presets integrated into the scene planner, web style selector and renderer. See [Storyboard Guide](STORYBOARD_GUIDE.md) for the catalog and showcase render commands.
+- Scene-specific motion, projected 3D labels, code reveals, simulated execution and chart visuals.
+
+## 2.0 changes (retained)
+- Native portrait/square/landscape layouts, 720p, 1080p/30 and 1080p/60 output.
+- Three.js geometry, lights, frame-driven cameras, 3D graph links/data packets, code displays, chart bars, comparisons, AI core/orbit scenes. Two backends: GPU-backed React Three Fiber or deterministic Three.js SVG rendering (CPU). CPU is the cloud default for runner compatibility. Select **Legacy 2D** to use original visual templates.
+- WordBoundary TTS audio offsets, speed-aware frame and playback rate, original generated music and scene cue sounds.
+- AI plan with hook, camera, visual focus, payoff and SEO metadata; one bounded replan if measured duration substantially misses target. User-provided code is illustrative; no code is executed or benchmark verified by the generator.
+- All web-submitted prompts use private Supabase object storage, keeping them out of workflow inputs. No silent API truncation. Model chunk summarization is lossy; exact original is retained in private storage.
+- SRT, narration, storyboard, SEO, research source evidence, and export-validation JSON are stored privately in the Supabase video-metadata bucket by project ID. Optional GitHub artifact publication requires repository variable PUBLISH_METADATA_ARTIFACTS=true; do not enable it in a public repository for sensitive content.
+- Export quality gate checks full decode, dimensions, FPS, codec, duration, non-detected black/frozen sections and audio activity. It is not a semantic/visual correctness guarantee.
+
+## Before deployment
+1. Create a new branch from current main. Copy/merge this source; remove previously tracked dependency directories using Git, never commit `node_modules`. Do not overwrite your remote blindly. The supplied ZIP intentionally omits installed dependencies.
+2. Run `supabase/migrations/20261220_private_video_prompts.sql` in the Supabase SQL editor. Both the video-prompts and video-metadata object buckets must remain private. Existing `video_projects` and `videos` bucket remain in use.
+3. Configure your existing Vercel variables: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY (check existing page), SUPABASE_SERVICE_ROLE_KEY, GITHUB_OWNER, GITHUB_REPO, GITHUB_PAT, STUDIO_USER, STUDIO_PASS, WEBHOOK_SECRET. Optional GITHUB_RENDER_REF sets workflow ref; default main.
+4. GitHub Actions secrets: GEMINI_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, WEBHOOK_URL, WEBHOOK_SECRET. The server and worker must have matching webhook secrets. Never commit credentials.
+5. Deploy the workflow and web settings together. For branch testing, configure GITHUB_RENDER_REF to the branch after the updated workflow exists on the default branch.
+6. Run the regression workflow and manually trigger a short private test render; confirm voice quality, timing, video URL, metadata and final export. Then merge after review. The live credentials are not included and full cloud deployment has not been performed.
+
+## Local tests
+From source root:
+```sh
+python -m unittest discover -s worker/tests -v
+python -m py_compile worker/*.py
+cd worker/video-engine
+npm ci
+npm test
+npx tsc --noEmit --jsx react-jsx --target ES2022 --module ESNext --moduleResolution bundler --resolveJsonModule --allowSyntheticDefaultImports --skipLibCheck src/index.ts
+```
+In apps/web: npm ci; npx tsc --noEmit. To build Next, provide the existing public environment variables and access to Google font downloads.
+
+## Offline 3D visual demo
+From the root, run `python worker/sound_design.py`; then from worker/video-engine:
+```sh
+npx remotion render src/index.ts ExplainerVideo out/mcp-demo.mp4 --props=examples/mcp-demo.json --codec=h264 --audio-codec=aac --pixel-format=yuv420p
+npx remotion render src/index.ts ExplainerVideo out/code-demo.mp4 --props=examples/code-demo.json --codec=h264 --audio-codec=aac --pixel-format=yuv420p
+```
+These fixture clips have original generated background audio/SFX but no live voice narration; they test the visual engine without remote services. For the GPU backend, set `render_backend` to `webgl` in the plan and use `--gl=angle` on an environment with WebGL2 support.
+The renderer also retains `legacy-2d`. All new scenes are deterministic with frame-based time, not wall-clock time.
+
+## Limitations
+- Gemini has not been called with your API key. Model-specific schema support and factual accuracy need live verification. The planner uses an optional Gemini Google Search grounding request (default on) with a topic excerpt; only returned grounding sources are recorded. It prefers official documentation but does not guarantee sources are official or facts are accurate. Set RESEARCH_ENABLED=false to disable the extra request.
+- Speech boundary generation was implemented with the Edge TTS WordBoundary API. Real Indian male audio depends on service access. Please review technical pronunciations.
+- Large prompts supported up to 100,000 words and 4 MB, with model summarization for context. Storage retention is under your control; clean private prompt objects after you no longer need retries. The web host must allow request bodies of this size.
+- The duration gate is tolerant (± max(5 seconds, 25% target)). Exact timing requires a more aggressive script fitter. No promise of viral performance.
+- Quality gate blocks faulty output instead of claiming success. It does not automatically reconstruct scenes based on image-model feedback; inspect the sample and regenerate/revise prompts as needed.

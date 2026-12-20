@@ -47,8 +47,21 @@ const VISUAL_STYLES = [
   { id: "cloud-walkthrough", label: "Cloud Walkthrough" },
   { id: "motion-graphics", label: "Motion Graphics" },
   { id: "code-walkthrough", label: "Code Walkthrough" },
-  { id: "chaos-clarity", label: "Chaos to Clarity" },
+  { id: "chaos-clarity", label: "Chaos to Clarity (legacy preference)" },
   { id: "dark-dev", label: "Dark Developer" },
+  { id: "bug_explosion", label: "Bug Explosion" },
+  { id: "floating_code_studio", label: "Floating Code Studio" },
+  { id: "exploded_architecture", label: "Exploded Architecture" },
+  { id: "data_flow_journey", label: "Data Flow Journey" },
+  { id: "chaos_to_clarity", label: "Chaos to Clarity" },
+  { id: "live_execution", label: "Live Execution" },
+  { id: "ai_agent_universe", label: "AI Agent Universe" },
+  { id: "technical_showdown", label: "Technical Showdown" },
+  { id: "macro_discovery", label: "Macro Discovery" },
+  { id: "database_universe", label: "Database Universe" },
+  { id: "performance_analytics", label: "Performance Analytics" },
+  { id: "developer_walkthrough", label: "Developer Walkthrough" },
+  { id: "legacy-2d", label: "Legacy 2D (compatibility)" },
 ];
 
 const PACING_MODES = [
@@ -156,6 +169,8 @@ export default function StudioPage() {
   const [humorMode, setHumorMode] = useState(true);
   const [includeGraphs, setIncludeGraphs] = useState(true);
   const [quality, setQuality] = useState("1080p");
+  const [enableSfx, setEnableSfx] = useState(true);
+  const [enableBgm, setEnableBgm] = useState(true);
 
   // Trending Topics
   const [selectedCategory, setSelectedCategory] = useState("Salesforce & Agentforce");
@@ -339,6 +354,8 @@ export default function StudioPage() {
           pacingMode,
           voiceSpeed,
           quality,
+          enableSfx,
+          enableBgm,
         }),
       });
 
@@ -380,7 +397,7 @@ export default function StudioPage() {
                 CloudAndCode60 Studio
               </h1>
               <p className="text-[11px] text-slate-400 hidden sm:block">
-                Prompt-driven 30fps AI Explainer Engine • Remotion + Edge-TTS
+                Autonomous cinematic AI Explainer Engine • Remotion + Edge-TTS
               </p>
             </div>
           </div>
@@ -569,7 +586,7 @@ export default function StudioPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1.5">Visual style</label>
+                  <label className="block text-xs text-slate-400 mb-1.5">Storyboard / visual style</label>
                   <select
                     value={template}
                     onChange={(e) => setTemplate(e.target.value)}
@@ -690,12 +707,15 @@ export default function StudioPage() {
                           className="w-full rounded-xl bg-[#0D1322] border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-violet-400"
                         >
                           <option value="1080p">1080p • 30fps MP4</option>
+                          <option value="1080p60">1080p • 60fps MP4</option>
                           <option value="720p">720p • Fast Render</option>
                         </select>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={() => setEnableSfx(v => !v)} className="px-3 py-2 rounded-xl border border-white/20 text-xs text-slate-200">SFX: {enableSfx ? "On" : "Off"}</button>
+                      <button type="button" onClick={() => setEnableBgm(v => !v)} className="px-3 py-2 rounded-xl border border-white/20 text-xs text-slate-200">Music: {enableBgm ? "On" : "Off"}</button>
                       <button
                         type="button"
                         onClick={() => setHumorMode((v) => !v)}

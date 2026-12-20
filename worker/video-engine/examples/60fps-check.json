@@ -1,0 +1,35 @@
+{
+  "plan": {
+    "engine": "cinematic-3d",
+    "demo": true,
+    "brand_cloud_text": "CloudAndCode60",
+    "aspect_ratio": "9:16",
+    "width": 720,
+    "height": 1280,
+    "fps": 60,
+    "video_speed": 1,
+    "enable_bgm": true,
+    "enable_sfx": true,
+    "sound_assets": true,
+    "scenes": [
+      {
+        "id": "result",
+        "phase": "PAYOFF",
+        "scene_template": "dynamic_compare",
+        "headline_top": "Bulkify your Apex",
+        "headline_accent": "Reduce query count",
+        "accent_color": "#36D9FF",
+        "secondary_color": "#FF9861",
+        "camera": "reveal",
+        "compare_bad_title": "Inside loop",
+        "compare_bad_stat": "N queries",
+        "compare_good_title": "Outside loop",
+        "compare_good_stat": "1 query",
+        "audioFile": "",
+        "durationInFrames": 120,
+        "sfx_cue": "reveal"
+      }
+    ],
+    "render_backend": "software"
+  }
+}

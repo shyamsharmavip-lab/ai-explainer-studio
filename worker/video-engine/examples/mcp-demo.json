@@ -1,0 +1,85 @@
+{
+  "plan": {
+    "engine": "cinematic-3d",
+    "demo": true,
+    "brand_cloud_text": "CloudAndCode60",
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "video_speed": 1,
+    "enable_bgm": true,
+    "enable_sfx": true,
+    "sound_assets": true,
+    "scenes": [
+      {
+        "id": "hook",
+        "phase": "HOOK",
+        "scene_template": "kinetic_type",
+        "headline_top": "Claude needs tools.",
+        "headline_accent": "MCP connects them.",
+        "accent_color": "#FF9A64",
+        "secondary_color": "#36D9FF",
+        "visual_focus": "One protocol \u2022 multiple tools",
+        "camera": "dolly",
+        "audioFile": "",
+        "durationInFrames": 60,
+        "sfx_cue": "reveal"
+      },
+      {
+        "id": "architecture",
+        "phase": "DEMO",
+        "scene_template": "connected_arch",
+        "headline_top": "How MCP works",
+        "headline_accent": "Request \u2192 Tool \u2192 Result",
+        "accent_color": "#35D9FF",
+        "secondary_color": "#FF9861",
+        "camera": "track",
+        "nodes": [
+          {
+            "id": "claude",
+            "label": "Claude",
+            "sublabel": "AI client",
+            "icon": "AI",
+            "color": "#FF9A64"
+          },
+          {
+            "id": "mcp",
+            "label": "MCP server",
+            "sublabel": "Tool interface",
+            "icon": "MCP",
+            "color": "#35D9FF"
+          },
+          {
+            "id": "data",
+            "label": "Data source",
+            "sublabel": "Authorized API",
+            "icon": "API",
+            "color": "#60DBA6"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "claude",
+            "to_id": "mcp",
+            "label": "Request"
+          },
+          {
+            "from_id": "mcp",
+            "to_id": "data",
+            "label": "Tool call"
+          },
+          {
+            "from_id": "data",
+            "to_id": "mcp",
+            "label": "Result"
+          }
+        ],
+        "audioFile": "",
+        "durationInFrames": 90,
+        "sfx_cue": "reveal"
+      }
+    ],
+    "render_backend": "software"
+  }
+}

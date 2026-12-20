@@ -8,7 +8,7 @@ export async function POST(req: Request) {
       (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     const expectedSecret = process.env.WEBHOOK_SECRET;
 
-    if (expectedSecret && headerSecret !== expectedSecret) {
+    if (!expectedSecret || headerSecret !== expectedSecret) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

@@ -1,0 +1,14 @@
+[
+ {"id":"bug_explosion","name":"Bug Explosion","purpose":"Error, failed build or debugging hook; show a broken terminal/chip and animated fragments.","camera":"impact","accent":"#FF637A","secondary":"#FFAD67"},
+ {"id":"floating_code_studio","name":"Floating Code Studio","purpose":"Use valid short code_lines or code_after_lines, with animated typing and focus.","camera":"macro","accent":"#5DE8FF","secondary":"#AA8DFF"},
+ {"id":"exploded_architecture","name":"Exploded Architecture","purpose":"Explain actual layers; provide 2–4 nodes with labels in bottom-to-top order and relevant edges.","camera":"reveal","accent":"#62E1FF","secondary":"#AC8DFF"},
+ {"id":"data_flow_journey","name":"Data Flow Journey","purpose":"Explain directional requests; provide 2–4 named nodes and edges using their IDs.","camera":"track","accent":"#57E2FF","secondary":"#FFAF64"},
+ {"id":"chaos_to_clarity","name":"Chaos to Clarity","purpose":"Explain a problem being reorganized or optimized; use before/after descriptions or visual_focus.","camera":"dolly","accent":"#59F0B3","secondary":"#FF657C"},
+ {"id":"live_execution","name":"Live Execution","purpose":"Show illustrative command/test execution; provide terminal_output and optionally code_lines. Never claim it actually ran.","camera":"track","accent":"#66F0BB","secondary":"#87AAFF"},
+ {"id":"ai_agent_universe","name":"AI Agent Universe","purpose":"Explain agents, tools or connectors; use named nodes and edges, no implied unsupported access.","camera":"orbit","accent":"#FFAA6B","secondary":"#5DE6FF"},
+ {"id":"technical_showdown","name":"Technical Showdown","purpose":"Compare two choices; provide compare_bad_title/stat and compare_good_title/stat; avoid invented measurements.","camera":"reveal","accent":"#56E9BA","secondary":"#FC627D"},
+ {"id":"macro_discovery","name":"Macro Discovery","purpose":"Highlight an important code line or feature; provide visual_focus and optional code_lines.","camera":"macro","accent":"#FFCB73","secondary":"#64E4FF"},
+ {"id":"database_universe","name":"Database Universe","purpose":"Show database entities and actual relationships; provide 2–4 nodes and edges.","camera":"orbit","accent":"#53E2FF","secondary":"#80F1BA"},
+ {"id":"performance_analytics","name":"Performance Analytics","purpose":"Visualize actual comparisons or explicitly illustrative data; provide 2–4 nonnegative chart_bars with units.","camera":"reveal","accent":"#60E4AA","secondary":"#7B9DFF"},
+ {"id":"developer_walkthrough","name":"Developer Walkthrough","purpose":"Narrate a concise practical workflow; use nodes as steps, optional code_lines or visual_focus.","camera":"track","accent":"#83B9FF","secondary":"#FFB36B"}
+]

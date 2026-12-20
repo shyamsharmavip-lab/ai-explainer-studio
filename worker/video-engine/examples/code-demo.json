@@ -1,0 +1,63 @@
+{
+  "plan": {
+    "engine": "cinematic-3d",
+    "demo": true,
+    "brand_cloud_text": "CloudAndCode60",
+    "aspect_ratio": "9:16",
+    "width": 720,
+    "height": 1280,
+    "fps": 30,
+    "video_speed": 1,
+    "enable_bgm": true,
+    "enable_sfx": true,
+    "sound_assets": true,
+    "scenes": [
+      {
+        "id": "diff",
+        "phase": "DEMO",
+        "scene_template": "code_diff",
+        "headline_top": "Fix the loop.",
+        "headline_accent": "Query once, not repeatedly.",
+        "accent_color": "#36D9FF",
+        "secondary_color": "#FF9861",
+        "camera": "macro",
+        "code_language": "Apex",
+        "code_after_lines": [
+          "Set<Id> ids = accountIds;",
+          "List<Account> rows = [",
+          "  SELECT Id FROM Account",
+          "  WHERE Id IN :ids",
+          " ];"
+        ],
+        "terminal_output": [
+          "Illustrative bulk query"
+        ],
+        "is_simulated_output": true,
+        "audioFile": "",
+        "durationInFrames": 90,
+        "sfx_cue": "reveal",
+        "code_before_lines": [
+          "for (...) { [SELECT ...]; }"
+        ]
+      },
+      {
+        "id": "result",
+        "phase": "PAYOFF",
+        "scene_template": "dynamic_compare",
+        "headline_top": "Bulkify your Apex",
+        "headline_accent": "Reduce query count",
+        "accent_color": "#36D9FF",
+        "secondary_color": "#FF9861",
+        "camera": "reveal",
+        "compare_bad_title": "Inside loop",
+        "compare_bad_stat": "N queries",
+        "compare_good_title": "Outside loop",
+        "compare_good_stat": "1 query",
+        "audioFile": "",
+        "durationInFrames": 60,
+        "sfx_cue": "reveal"
+      }
+    ],
+    "render_backend": "software"
+  }
+}

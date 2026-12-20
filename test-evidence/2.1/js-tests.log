@@ -1,0 +1,31 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> video-engine@2.1.0 test
+> node --test tests/*.test.cjs
+
+✔ mcp-demo.json has valid native scenes and graph edges (1.380389ms)
+✔ code-demo.json has valid native scenes and graph edges (0.19147ms)
+(node:30) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ Bug Explosion builds actual animated 3D meshes and finite camera (32.008082ms)
+✔ Floating Code Studio builds actual animated 3D meshes and finite camera (12.822649ms)
+✔ Exploded Architecture builds actual animated 3D meshes and finite camera (4.957952ms)
+✔ Data Flow Journey builds actual animated 3D meshes and finite camera (7.873399ms)
+✔ Chaos to Clarity builds actual animated 3D meshes and finite camera (5.623439ms)
+✔ Live Execution builds actual animated 3D meshes and finite camera (4.647544ms)
+✔ AI Agent Universe builds actual animated 3D meshes and finite camera (17.091019ms)
+✔ Technical Showdown builds actual animated 3D meshes and finite camera (7.271499ms)
+✔ Macro Discovery builds actual animated 3D meshes and finite camera (13.824893ms)
+✔ Database Universe builds actual animated 3D meshes and finite camera (3.102149ms)
+✔ Performance Analytics builds actual animated 3D meshes and finite camera (1.74687ms)
+✔ Developer Walkthrough builds actual animated 3D meshes and finite camera (5.724271ms)
+✔ all twelve have unique geometry signatures (19.860746ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 369.854693

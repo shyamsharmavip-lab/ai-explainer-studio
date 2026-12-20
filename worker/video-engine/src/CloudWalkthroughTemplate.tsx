@@ -10,6 +10,8 @@ import {
   interpolate,
 } from "remotion";
 import manifest from "./manifest.json";
+import {CinematicScene} from "./CinematicScene";
+import {StoryboardScene,STORYBOARD_IDS} from "./StoryboardScene";
 
 export interface WordTiming {
   word: string;
@@ -42,6 +44,8 @@ export interface ChartBar {
 export interface Scene {
   id: string;
   phase?: string;
+  camera?: string;
+  visual_focus?: string;
   scene_template: string;
   accent_color?: string;
   secondary_color?: string;
@@ -80,6 +84,10 @@ export interface VideoPlan {
   fps?: number;
   theme?: string;
   video_speed?: number;
+  engine?: string;
+  render_backend?: string;
+  demo?: boolean;
+  sound_assets?: boolean;
   enable_sfx?: boolean;
   enable_bgm?: boolean;
   scenes?: Scene[];
@@ -165,8 +173,9 @@ const HinglishCaptions: React.FC<{
   accent: string;
 }> = ({ words, frame, accent }) => {
   if (!words || words.length === 0) return null;
-  const activeIdx = words.findIndex((w) => frame >= w.startFrame && frame <= w.endFrame + 6);
-  const currentIdx = activeIdx >= 0 ? activeIdx : 0;
+  const activeIdx = words.findIndex((w) => frame >= w.startFrame && frame < w.endFrame);
+  if (activeIdx < 0) return null;
+  const currentIdx = activeIdx;
   const chunkStart = Math.floor(currentIdx / 4) * 4;
   const visible = words.slice(chunkStart, chunkStart + 4);
 
@@ -476,7 +485,7 @@ const FullScreenScene: React.FC<{ scene: Scene; brandText: string }> = ({ scene,
 
   return (
     <AbsoluteFill style={{ fontFamily: "'Noto Sans Devanagari', 'Inter', sans-serif", overflow: "hidden" }}>
-      {scene.audioFile && <Audio src={staticFile(scene.audioFile)} />}
+
       <AmbientBackdrop frame={frame} accent={accent} secondary={secondary} />
 
       <AbsoluteFill
@@ -522,19 +531,22 @@ const FullScreenScene: React.FC<{ scene: Scene; brandText: string }> = ({ scene,
 
 export const CloudWalkthroughComposition: React.FC<{ plan?: VideoPlan }> = ({ plan }) => {
   const activePlan = plan || (manifest as unknown as VideoPlan);
-  const scenes: Scene[] = activePlan.scenes || activePlan.beats || [];
+  const scenes: Scene[] = (activePlan.scenes || activePlan.beats || []).map((s:any)=>({...s,scene_template:s.scene_template||"kinetic_type",headline_top:s.headline_top||s.headline||"",headline_accent:s.headline_accent||""}));
   const brandText = activePlan.brand_cloud_text || "CloudAndCode60";
 
   let start = 0;
   return (
     <AbsoluteFill style={{ backgroundColor: PALETTE.bg }}>
+      {activePlan.enable_bgm && activePlan.sound_assets && <Audio src={staticFile("sound/ambient.wav")} volume={0.13} loop />}
       {scenes.map((scene, idx) => {
         const dur = scene.durationInFrames || 90;
         const from = start;
         start += dur;
         return (
           <Sequence key={scene.id || idx} from={from} durationInFrames={dur}>
-            <FullScreenScene scene={scene} brandText={brandText} />
+            {scene.audioFile && <Audio src={staticFile(scene.audioFile)} playbackRate={activePlan.video_speed || 1} />}
+            {activePlan.enable_sfx && activePlan.sound_assets && scene.sfx_cue && <Audio src={staticFile("sound/cue.wav")} volume={0.18} />}
+            {activePlan.engine==="legacy-2d" || !activePlan.engine ? <FullScreenScene scene={scene} brandText={brandText}/> : STORYBOARD_IDS.has(scene.scene_template) ? <StoryboardScene scene={scene} brand={brandText} demo={activePlan.demo} backend={activePlan.render_backend}/> : <CinematicScene scene={scene} brand={brandText} demo={activePlan.demo} backend={activePlan.render_backend}/>}
           </Sequence>
         );
       })}

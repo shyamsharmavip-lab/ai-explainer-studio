@@ -1,0 +1,137 @@
+{
+  "engine": "cinematic-3d",
+  "storyboard_version": "2.1",
+  "render_backend": "software",
+  "demo": true,
+  "brand_cloud_text": "CloudAndCode60",
+  "aspect_ratio": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "video_speed": 1,
+  "enable_bgm": true,
+  "enable_sfx": true,
+  "sound_assets": true,
+  "scenes": [
+    {
+      "id": "macro_discovery",
+      "phase": "DEMO",
+      "scene_template": "macro_discovery",
+      "headline_top": "One line matters.",
+      "headline_accent": "Focus on the condition.",
+      "visual_focus": "The WHERE clause controls the result.",
+      "accent_color": "#FFCB73",
+      "secondary_color": "#64E4FF",
+      "camera": "macro",
+      "durationInFrames": 75,
+      "audioFile": "",
+      "sfx_cue": "reveal",
+      "code_lines": [
+        "WHERE Id IN :ids"
+      ]
+    },
+    {
+      "id": "database_universe",
+      "phase": "DEMO",
+      "scene_template": "database_universe",
+      "headline_top": "Connect related data.",
+      "headline_accent": "Account \u2192 Contact",
+      "visual_focus": "Relationship drives the query.",
+      "accent_color": "#53E2FF",
+      "secondary_color": "#80F1BA",
+      "camera": "orbit",
+      "durationInFrames": 75,
+      "audioFile": "",
+      "sfx_cue": "reveal",
+      "nodes": [
+        {
+          "id": "0",
+          "label": "Account",
+          "sublabel": "",
+          "icon": "",
+          "color": "#62E1FF"
+        },
+        {
+          "id": "1",
+          "label": "Contact",
+          "sublabel": "",
+          "icon": "",
+          "color": "#FFAE68"
+        }
+      ],
+      "edges": [
+        {
+          "from_id": "0",
+          "to_id": "1",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "performance_analytics",
+      "phase": "DEMO",
+      "scene_template": "performance_analytics",
+      "headline_top": "100 records.",
+      "headline_accent": "Compare query counts.",
+      "visual_focus": "Illustrative example.",
+      "accent_color": "#60E4AA",
+      "secondary_color": "#7B9DFF",
+      "camera": "reveal",
+      "durationInFrames": 75,
+      "audioFile": "",
+      "sfx_cue": "reveal",
+      "chart_bars": [
+        {
+          "label": "Loop",
+          "value": 100,
+          "unit": "queries",
+          "color": "#FC657C"
+        },
+        {
+          "label": "Bulk",
+          "value": 1,
+          "unit": "query",
+          "color": "#60E4AA"
+        }
+      ],
+      "is_illustrative_data": true
+    },
+    {
+      "id": "developer_walkthrough",
+      "phase": "DEMO",
+      "scene_template": "developer_walkthrough",
+      "headline_top": "Build, test, review.",
+      "headline_accent": "A safe coding workflow.",
+      "visual_focus": "Verify before approving changes.",
+      "accent_color": "#83B9FF",
+      "secondary_color": "#FFB36B",
+      "camera": "track",
+      "durationInFrames": 75,
+      "audioFile": "",
+      "sfx_cue": "reveal",
+      "nodes": [
+        {
+          "id": "0",
+          "label": "Inspect",
+          "sublabel": "",
+          "icon": "",
+          "color": "#62E1FF"
+        },
+        {
+          "id": "1",
+          "label": "Test",
+          "sublabel": "",
+          "icon": "",
+          "color": "#FFAE68"
+        },
+        {
+          "id": "2",
+          "label": "Review",
+          "sublabel": "",
+          "icon": "",
+          "color": "#AC91FF"
+        }
+      ]
+    }
+  ]
+}

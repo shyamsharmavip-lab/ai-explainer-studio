@@ -30,6 +30,7 @@ export const RemotionRoot: React.FC = () => {
       width={width}
       height={height}
       defaultProps={{ plan }}
+      calculateMetadata={({props})=>{const p=(props.plan||plan) as VideoPlan;const sizes:Record<string,[number,number]>={"9:16":[1080,1920],"16:9":[1920,1080],"1:1":[1080,1080],"4:5":[1080,1350]};const [w,h]=sizes[p.aspect_ratio||"9:16"]||sizes["9:16"];const f=p.fps===60?60:30; return {width:p.width||w,height:p.height||h,fps:f,durationInFrames:Math.max(1,(p.scenes||p.beats||[]).reduce((a,s)=>a+(s.durationInFrames||f*3),0))};}}
     />
   );
 };
