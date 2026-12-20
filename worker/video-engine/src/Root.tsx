@@ -13,10 +13,12 @@ export const RemotionRoot: React.FC = () => {
 
   const width = isPortrait ? 1080 : isSquare ? 1080 : isFourFive ? 1080 : 1920;
   const height = isPortrait ? 1920 : isSquare ? 1080 : isFourFive ? 1350 : 1080;
+  const fps = plan.fps === 30 ? 30 : 60;
 
+  const list = plan.scenes || plan.beats || [];
   const totalFrames = Math.max(
     180,
-    (plan.beats || []).reduce((acc, b) => acc + (b.durationInFrames || 180), 0)
+    list.reduce((acc, s) => acc + (s.durationInFrames || 180), 0)
   );
 
   return (
@@ -24,7 +26,7 @@ export const RemotionRoot: React.FC = () => {
       id="ExplainerVideo"
       component={CloudWalkthroughComposition}
       durationInFrames={totalFrames}
-      fps={60}
+      fps={fps}
       width={width}
       height={height}
       defaultProps={{ plan }}

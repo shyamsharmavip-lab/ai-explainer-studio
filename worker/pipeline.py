@@ -6,22 +6,24 @@ from gtts import gTTS
 from faster_whisper import WhisperModel
 
 PROJECT_ID = sys.argv[1]
-TOPIC = sys.argv[2]
+USER_PROMPT = sys.argv[2]
 VOICE_ID = sys.argv[3] if len(sys.argv) > 3 else "en-US-AndrewNeural"
 ASPECT_RATIO = sys.argv[4] if len(sys.argv) > 4 else "9:16"
-FPS = 60
+FPS = int(os.getenv("RENDER_FPS", "60"))
 
 DURATION = os.getenv("DURATION", "60s").strip()
-TEMPLATE = os.getenv("TEMPLATE", "cloud-walkthrough").strip()
+TEMPLATE = os.getenv("TEMPLATE", "ai-automatic").strip()
 HUMOR_MODE = os.getenv("HUMOR_MODE", "true").strip().lower() == "true"
 INCLUDE_GRAPHS = os.getenv("INCLUDE_GRAPHS", "true").strip().lower() == "true"
+ANIMATION_SPEED = float(os.getenv("ANIMATION_SPEED", "1.0"))
+VOICE_RATE = os.getenv("VOICE_RATE", "+10%").strip()
 
 
 def notify_webhook(status: str, progress: int, video_url: str = None, error_msg: str = None):
     webhook_url = os.environ.get("WEBHOOK_URL", "").strip()
     webhook_secret = os.environ.get("WEBHOOK_SECRET", "").strip()
     if not webhook_url:
-        print(f"[Webhook skipped - WEBHOOK_URL not set] {status} ({progress}%)")
+        print(f"[Webhook skipped] {status} ({progress}%)")
         return
     try:
         res = requests.post(
@@ -41,40 +43,44 @@ def notify_webhook(status: str, progress: int, video_url: str = None, error_msg:
         print(f"[Webhook warning] {wh_err}")
 
 
-class UIField(BaseModel):
-    label: str          # Left label e.g. "Trigger Name", "No. of SOQL", "SELECT Id, Name"
-    value: str          # Right input value e.g. "AccountTrigger", "101 Queries", "SUCCESS"
-    is_success: bool    # True to render green pill badge (e.g. "SUCCESS"), False for standard box
-    is_code: bool       # True to style as monospace code line
+class SceneNode(BaseModel):
+    label: str
+    sublabel: str
+    icon: str
+    color: str
 
 
-class Beat(BaseModel):
+class Scene(BaseModel):
     id: str
-    narrative_phase: str      # "HOOK", "VALUE", "PROOF", or "CTA"
-    hero_emoji: str           # Large left hero badge emoji e.g. "⚡", "💻", "🗄️", "📊", "🔔"
-    title_dark: str           # Top bold line (2 words) e.g. "Master Salesforce"
-    title_blue: str           # Second bold line (2-3 words) e.g. "Crush Governor Limits"
-    topic_tags: list[str]     # 2 or 3 short pill tags e.g. ["Apex", "Best Practices"]
-    breadcrumb_path: str      # e.g. "Developer Console  >  Execution Log"
-    card_heading: str         # e.g. "The Dreaded Error", "Collect IDs in a Set"
-    card_badge_type: str      # "alert" (red LIMIT EXCEEDED) or "button" (blue Save / Execute / Follow +)
-    card_badge_text: str      # e.g. "LIMIT EXCEEDED", "Save", "Execute", "Follow +"
-    section_title: str        # e.g. "Trigger Parameters", "SOQL Query", "Debug Summary"
-    fields: list[UIField]     # 3 to 4 rows inside the console card
-    takeaway_emoji: str       # Left badge emoji in bottom dark pill e.g. "🎯", "✅", "🚀", "📈", "⭐"
-    takeaway: str             # Crisp 1-sentence takeaway (max 7 words) e.g. "Never query inside loops."
-    narration: str            # Spoken narration matching target pacing
+    # One of the 8 cardless templates (never repeat consecutively)
+    scene_template: str
+    # "floating_3d" | "kinetic_type" | "floating_code" | "connected_arch" |
+    # "exploded_3d" | "dynamic_compare" | "orbital" | "cinematic_flow"
+    accent_color: str         # Primary hex glow e.g. "#38BDF8"
+    secondary_color: str      # Secondary hex glow e.g. "#A855F7"
+    eyebrow: str              # Short uppercase tag e.g. "APEX ENGINE"
+    headline_top: str         # 1-3 bold words
+    headline_accent: str      # 1-3 bold words in glowing gradient
+    hero_icon: str            # Single expressive emoji
+    # Content slots used by the chosen template
+    nodes: list[SceneNode]    # 3-5 items for connected_arch, exploded_3d, orbital
+    code_lines: list[str]     # 4-8 lines for floating_code
+    code_language: str        # e.g. "apex", "python", "json"
+    compare_bad_title: str    # For dynamic_compare e.g. "SOQL in Loop"
+    compare_bad_stat: str     # e.g. "101 Queries • 420ms"
+    compare_good_title: str   # e.g. "Bulkified Set<Id>"
+    compare_good_stat: str    # e.g. "1 Query • 18ms"
+    kinetic_words: list[str]  # 3-5 punchy high-impact words for kinetic_type / cinematic_flow
+    narration: str            # Spoken voiceover text
 
 
 class VideoPlan(BaseModel):
-    platform_slug: str
     brand_cloud_text: str
     lesson_duration_tag: str
-    footer_cta: str
     aspect_ratio: str
-    template_id: str
-    include_graphs: bool
-    beats: list[Beat]
+    fps: int
+    animation_speed: float
+    scenes: list[Scene]
 
 
 def generate_script_with_retry(client: genai.Client, prompt: str) -> dict:
@@ -117,120 +123,90 @@ def generate_script_with_retry(client: genai.Client, prompt: str) -> dict:
                 print(f"[Gemini warning] {model_name} failed: {err_str}")
                 if "404" in err_str or "NOT_FOUND" in err_str:
                     break
-                wait_sec = min(30, (8 * (attempt + 1)) + random.uniform(1, 4))
-                time.sleep(wait_sec)
-
+                time.sleep(min(30, (8 * (attempt + 1)) + random.uniform(1, 4)))
     raise RuntimeError(f"All Gemini models unavailable after retries: {last_err}")
 
 
 async def synthesize_audio(text: str, voice_id: str, out_path: str):
-    clean_text = (text or "Let us examine this step.").strip()
+    clean_text = (text or "Let us dive in.").strip()
     for attempt in range(3):
         try:
-            comm = edge_tts.Communicate(clean_text, voice_id, rate="+10%")
+            comm = edge_tts.Communicate(clean_text, voice_id, rate=VOICE_RATE)
             await comm.save(out_path)
             if os.path.exists(out_path) and os.path.getsize(out_path) > 0:
                 return
         except Exception as e:
             print(f"[edge-tts attempt {attempt + 1} failed]: {e}")
             await asyncio.sleep(2)
-    print("[Falling back to gTTS for reliable audio synthesis]")
     gTTS(text=clean_text, lang="en").save(out_path)
 
 
-def build_duration_instructions(duration: str) -> tuple[str, str]:
-    if duration == "30s":
-        return (
-            "30-SECOND LESSON",
-            """Design a crisp 4-beat 30-second video script:
-- Beat 1 (HOOK): narrative_phase="HOOK". Punchy 8-11 word hook.
-- Beat 2 (VALUE): narrative_phase="VALUE". Core mechanism/UI step (12-16 words).
-- Beat 3 (PROOF): narrative_phase="PROOF". Live result / outcome screen (10-14 words).
-- Beat 4 (CTA): narrative_phase="CTA". Quick wrap-up & follow CTA (8-11 words)."""
-        )
-    if duration == "3m":
-        return (
-            "3-MINUTE DEEP DIVE",
-            """Design a comprehensive 8-beat 3-minute architectural walkthrough script:
-- Beat 1 (HOOK): narrative_phase="HOOK". Real-world engineering problem hook (25-32 words).
-- Beats 2-6 (VALUE): narrative_phase="VALUE". Deep step-by-step architecture, configuration, edge cases, and flow (35-45 words per beat).
-- Beat 7 (PROOF): narrative_phase="PROOF". Production metrics, logs, and live verification (28-35 words).
-- Beat 8 (CTA): narrative_phase="CTA". Summary takeaway & subscribe CTA (20-25 words)."""
-        )
-    return (
-        "60-SECOND LESSON",
-        """Design a 5-beat 60-second educational video script following the 10-60-20-10 Storyboard Formula:
-- Beat 1 (HOOK): narrative_phase="HOOK". Identify common error/problem (10-14 spoken words). Use card_badge_type="alert" (e.g. "LIMIT EXCEEDED" or "BOTTLENECK").
-- Beat 2 (VALUE): narrative_phase="VALUE". Step 1 solution / setup (16-22 spoken words). Use card_badge_type="button" (e.g. "Save").
-- Beat 3 (VALUE): narrative_phase="VALUE". Step 2 optimized query / execution (16-22 spoken words). Use card_badge_type="button" (e.g. "Execute").
-- Beat 4 (PROOF): narrative_phase="PROOF". Execution success & metrics (14-18 spoken words). Set is_success=True on the final status row (e.g. value="SUCCESS").
-- Beat 5 (CTA): narrative_phase="CTA". Channel recap & follow tip (10-14 spoken words). Use breadcrumb_path="CloudAndCode60  >  Next Steps" and card_badge_text="Follow +"."""
-    )
+def build_scene_count(duration: str) -> str:
+    if duration in ("15s", "30s"):
+        return "Create 4 fast-paced scenes (8-14 spoken words each)."
+    if duration in ("3m", "5m"):
+        return "Create 8 detailed scenes (25-40 spoken words each)."
+    return "Create 6 dynamic scenes (12-18 spoken words each)."
 
 
 async def run():
     try:
         notify_webhook("GENERATING_SCRIPT", 20)
         client = genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip())
+        pacing_rule = build_scene_count(DURATION)
+        humor_rule = "Add sharp, relatable developer wit." if HUMOR_MODE else "Keep it sleek and technical."
 
-        duration_tag, beat_structure = build_duration_instructions(DURATION)
-        humor_rule = (
-            "Include relatable, clever developer humor and punchy conversational wit in the narration—avoid dry textbook phrasing."
-            if HUMOR_MODE
-            else "Keep the narration crisp, direct, and strictly professional."
-        )
-        graphs_rule = (
-            "Include concrete benchmark numbers, latency deltas, and query counts in the card fields (e.g. '101 Queries' -> '1 (Optimized)', '240 ms' -> '8 ms')."
-            if INCLUDE_GRAPHS
-            else "Keep card fields clean and focused on configuration steps."
-        )
+        prompt = f"""You are a senior After Effects motion graphics director designing a CARDLESS, full-screen {ASPECT_RATIO} YouTube Short from this prompt:
 
-        prompt = f"""You are an expert technical video director creating a {ASPECT_RATIO} storyboard video about: {TOPIC}.
-Set `lesson_duration_tag` to "{duration_tag}".
+\"\"\"{USER_PROMPT}\"\"\"
 
-{beat_structure}
+{pacing_rule}
+Tone: {humor_rule}
 
-Tone & Style Rules:
-- {humor_rule}
-- {graphs_rule}
-- If voice_id is an Indian English voice ({VOICE_ID}), keep phrasing natural and globally clear.
-
-Storyboard Visual Rules for EVERY beat:
-- Detect platform_slug from topic (salesforce, aws, azure, python, powerbi, excel, sap, servicenow, or techcloud).
-- hero_emoji: choose a distinct, relevant emoji per beat (e.g. Beat 1 "⚡", Beat 2 "💻", Beat 3 "🗄️", Beat 4 "📊", Beat 5 "🔔").
-- title_dark: 2 punchy words (e.g. "Master Salesforce", "Refactor Code", "Query Once", "Verify Results", "Keep Coding").
-- title_blue: 2-3 action words (e.g. "Crush Governor Limits", "Collect IDs First", "Bulkify SOQL Queries").
-- topic_tags: 2 or 3 crisp pill labels (e.g. ["Apex", "Best Practices"] or ["SOQL", "Bulkify", "Scalable"]).
-- breadcrumb_path: clean console path with ' > ' (e.g. "Developer Console  >  Execution Log").
-- fields: 3 or 4 realistic rows matching the beat. For code/query lines set is_code=True. For final pass/success status set is_success=True.
-- takeaway_emoji: distinct emoji matching the takeaway (e.g. "🎯", "✅", "🚀", "📈", "⭐").
-- takeaway: 1 crisp sentence (max 7 words) with high clarity."""
+CRITICAL TEMPLATE RULES:
+- Use ONLY these 8 `scene_template` values:
+  1. "floating_3d" (glowing 3D hero emblem with depth rings & floating particles)
+  2. "kinetic_type" (huge bouncy, staggered kinetic words flying in)
+  3. "floating_code" (syntax-highlighted code typing directly on the dark space)
+  4. "connected_arch" (free-floating tech nodes linked by animated glowing SVG lines)
+  5. "exploded_3d" (layered components separating in 3D space with depth parallax)
+  6. "dynamic_compare" (giant floating ❌ vs ✅ animated before/after comparison)
+  7. "orbital" (central glowing core surrounded by orbiting tech icons)
+  8. "cinematic_flow" (flowing neon light ribbons & dramatic kinetic headline)
+- NEVER repeat the same `scene_template` in consecutive scenes!
+- Always populate `nodes` (3-4 items), `code_lines` (4-6 crisp lines), `kinetic_words` (3-4 punchy words), and comparison fields so every template has rich content.
+- Set `brand_cloud_text` to "CloudAndCode60"."""
 
         plan = generate_script_with_retry(client, prompt)
         plan["aspect_ratio"] = ASPECT_RATIO
-        plan["template_id"] = TEMPLATE
-        plan["include_graphs"] = INCLUDE_GRAPHS
+        plan["fps"] = FPS
+        plan["animation_speed"] = max(0.5, min(2.0, ANIMATION_SPEED))
         plan["brand_cloud_text"] = "CloudAndCode60"
-        plan["footer_cta"] = "Follow @CloudAndCode60 for daily 60s tech lessons"
+        plan["lesson_duration_tag"] = f"{DURATION.upper()} • MOTION"
 
         notify_webhook("SYNTHESIZING_AUDIO", 45)
         whisper = WhisperModel("tiny.en", device="cpu", compute_type="int8")
         audio_dir = "worker/video-engine/public/audio"
         os.makedirs(audio_dir, exist_ok=True)
 
-        for idx, beat in enumerate(plan["beats"]):
+        for idx, scene in enumerate(plan["scenes"]):
             mp3_path = f"{audio_dir}/beat_{idx}.mp3"
-            await synthesize_audio(beat["narration"], VOICE_ID, mp3_path)
+            await synthesize_audio(scene["narration"], VOICE_ID, mp3_path)
 
             segments, _ = whisper.transcribe(mp3_path, word_timestamps=True)
             words = [
-                {"word": w.word.strip(), "startFrame": int(round(w.start * FPS)), "endFrame": int(round(w.end * FPS))}
-                for seg in segments for w in seg.words
+                {
+                    "word": w.word.strip(),
+                    "startFrame": int(round(w.start * FPS)),
+                    "endFrame": int(round(w.end * FPS)),
+                }
+                for seg in segments
+                for w in seg.words
             ]
-            last_frame = words[-1]["endFrame"] if words else 180
-            beat["audioFile"] = f"audio/beat_{idx}.mp3"
-            beat["durationInFrames"] = max(150, last_frame + 30)
-            beat["words"] = words
+            last_frame = words[-1]["endFrame"] if words else FPS * 3
+            scene["audioFile"] = f"audio/beat_{idx}.mp3"
+            scene["durationInFrames"] = max(FPS * 2, last_frame + int(FPS * 0.45))
+            scene["words"] = words
 
         with open("worker/video-engine/src/manifest.json", "w") as f:
             json.dump(plan, f, indent=2)
