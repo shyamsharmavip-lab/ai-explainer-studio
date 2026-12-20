@@ -104,6 +104,7 @@ jobs:
         working-directory: worker/video-engine
         run: |
           mkdir -p out
+          chmod +x node_modules/.bin/*
           npx remotion render ExplainerVideo out/final.mp4 \
             --codec=h264 \
             --audio-codec=aac \
