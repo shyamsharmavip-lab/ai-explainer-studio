@@ -136,10 +136,11 @@ jobs:
           project_id = os.environ["PROJECT_ID"]
           file_path = "worker/video-engine/out/final.mp4"
           dest_path = f"renders/{project_id}.mp4"
+          bucket = "videos"
 
           with open(file_path, "rb") as f:
               upload = requests.post(
-                  f"{url}/storage/v1/object/videos/{dest_path}",
+                  f"{url}/storage/v1/object/{bucket}/{dest_path}",
                   headers={
                       "Authorization": f"Bearer {key}",
                       "apikey": key,
@@ -149,8 +150,12 @@ jobs:
                   data=f,
                   timeout=120,
               )
-          upload.raise_for_status()
-          public_url = f"{url}/storage/v1/object/public/videos/{dest_path}"
+
+          if not upload.ok:
+              print("Supabase upload failed:", upload.status_code, upload.text)
+              upload.raise_for_status()
+
+          public_url = f"{url}/storage/v1/object/public/{bucket}/{dest_path}"
           print("Uploaded:", public_url)
 
           wh_url = os.environ.get("WEBHOOK_URL", "").strip()
