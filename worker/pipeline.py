@@ -361,10 +361,27 @@ NARRATION RULES:
             plan["voice_id"] = used_voice
             plan["actual_duration_seconds"]=sum(s["durationInFrames"] for s in plan["scenes"])/FPS
             plan["target_duration_seconds"]=target
-            if not target or abs(plan["actual_duration_seconds"]-target)<=max(5,target*.25):
+            actual = plan["actual_duration_seconds"]
+            print(f"[Duration] Attempt {attempt + 1}/2: target={str(target) + 's' if target else 'Auto'}, actual={actual:.1f}s", flush=True)
+            if not target or abs(actual - target) <= max(5, target * .25):
                 break
-            feedback=f"\nRETRY: previous narration rendered {plan['actual_duration_seconds']:.1f}s; target is {target}s. Rewrite narration length and scene count to meet target without losing the core teaching."
-            if attempt==1: raise RuntimeError("Narration duration remains outside tolerance after retry")
+            if attempt == 1:
+                warning = (
+                    f"Requested duration: {target}s; measured duration: {actual:.1f}s. "
+                    "Continuing with synchronized narration after one retry."
+                )
+                print(f"[Duration Warning] {warning}", flush=True)
+                plan["duration_warning"] = warning
+                plan["lesson_duration_tag"] = f"{round(actual)}s • SHORTS"
+                break
+            measured_words = sum(len(s["narration"].split()) for s in plan["scenes"])
+            revised_budget = max(1, round(measured_words * target / actual))
+            feedback = (
+                f"\nRETRY: previous narration rendered {actual:.1f}s; target is {target}s. "
+                f"Override the earlier narration word budget: use about {revised_budget} words total "
+                f"across all scenes (previous total: {measured_words}). "
+                "Adjust scene count and narration length without losing the core teaching."
+            )
         from sound_design import generate_assets
         generate_assets(Path("worker/video-engine/public/sound"))
         plan["sound_assets"]=True
