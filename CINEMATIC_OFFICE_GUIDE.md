@@ -31,3 +31,6 @@ blender -b -t 8 -P tools/render_office_assets.py
 cp worker/video-engine/public/universe/office3d/*.png apps/web/public/universe/office3d/
 ```
 The renderer composites pre-rendered, physically lit 3D office plates and articulated 3D bug sprites with the existing textured full-body presenter rig, using deterministic projected joint coordinates for palm attachment. This gives software rendering compatibility without requiring WebGL. It is not a live volumetric office, physics-based IK, or a newly built fully volumetric presenter. The office rooms are stylized, not photographic interiors. The original face rig, narration and wardrobe features are retained.
+
+## Office expansion (same version 3.11.0)
+Eight additional selectable office variants use the original rendered room plates with themed color grading and display compositions. They are not eight newly modeled rooms. Automatic and Hybrid modes include their topic keywords; the default Colorful Hybrid remains unchanged. Regenerate variants after regenerating the original plates with `python tools/expand_office_assets.py` (Pillow required). Existing presenter blocking and chase behavior are unchanged.

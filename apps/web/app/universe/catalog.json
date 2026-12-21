@@ -634,5 +634,117 @@
       "security operations office"
     ],
     "collection": "office"
+  },
+  {
+    "id": "modern-it-office",
+    "name": "Modern IT Office",
+    "description": "Modern IT Office: themed cinematic office plate with code display and open presenter floor.",
+    "accent": "#53C8F0",
+    "secondary": "#F7C96A",
+    "base": "#24445A",
+    "keywords": [
+      "software engineering office",
+      "it office",
+      "developer desk"
+    ],
+    "collection": "office"
+  },
+  {
+    "id": "technical-meeting-room",
+    "name": "Technical Meeting Room",
+    "description": "Technical Meeting Room: themed cinematic office plate with diagram display and open presenter floor.",
+    "accent": "#8DDDD5",
+    "secondary": "#F0B36B",
+    "base": "#355A60",
+    "keywords": [
+      "technical meeting",
+      "architecture review",
+      "whiteboard session"
+    ],
+    "collection": "office"
+  },
+  {
+    "id": "bug-investigation-office",
+    "name": "Bug Investigation Office",
+    "description": "Bug Investigation Office: themed cinematic office plate with evidence display and open presenter floor.",
+    "accent": "#F7A05D",
+    "secondary": "#D8A2FF",
+    "base": "#432A52",
+    "keywords": [
+      "bug investigation",
+      "debugging office",
+      "root cause analysis"
+    ],
+    "collection": "office"
+  },
+  {
+    "id": "developer-command-center",
+    "name": "Developer Command Center",
+    "description": "Developer Command Center: themed cinematic office plate with metrics display and open presenter floor.",
+    "accent": "#65F2C1",
+    "secondary": "#77B9FF",
+    "base": "#173F49",
+    "keywords": [
+      "developer command center",
+      "deployment monitoring",
+      "devops dashboard"
+    ],
+    "collection": "office"
+  },
+  {
+    "id": "corporate-executive-office",
+    "name": "Corporate Executive Office",
+    "description": "Corporate Executive Office: themed cinematic office plate with metrics display and open presenter floor.",
+    "accent": "#E8C58C",
+    "secondary": "#B3D3F5",
+    "base": "#51463C",
+    "keywords": [
+      "executive office",
+      "business strategy",
+      "sales leadership"
+    ],
+    "collection": "office"
+  },
+  {
+    "id": "startup-workspace",
+    "name": "Startup Workspace",
+    "description": "Startup Workspace: themed cinematic office plate with notes display and open presenter floor.",
+    "accent": "#FFAD86",
+    "secondary": "#8DE9B7",
+    "base": "#5C4643",
+    "keywords": [
+      "startup workspace",
+      "coworking space",
+      "product brainstorming"
+    ],
+    "collection": "office"
+  },
+  {
+    "id": "cloud-infrastructure-lab",
+    "name": "Cloud Infrastructure Lab",
+    "description": "Cloud Infrastructure Lab: themed cinematic office plate with servers display and open presenter floor.",
+    "accent": "#72C8FF",
+    "secondary": "#AFA0FF",
+    "base": "#25365B",
+    "keywords": [
+      "cloud infrastructure lab",
+      "server racks",
+      "cloud architecture"
+    ],
+    "collection": "office"
+  },
+  {
+    "id": "developer-training-room",
+    "name": "Developer Training Room",
+    "description": "Developer Training Room: themed cinematic office plate with diagram display and open presenter floor.",
+    "accent": "#A4E3A0",
+    "secondary": "#FFCC77",
+    "base": "#345449",
+    "keywords": [
+      "developer training room",
+      "coding classroom",
+      "technical workshop"
+    ],
+    "collection": "office"
   }
 ]

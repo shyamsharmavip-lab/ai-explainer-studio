@@ -3,8 +3,8 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from universe import CATALOG,IDS,COLORFUL_IDS,ADVENTURE_IDS,OFFICE_IDS,DEFAULT,normalize,choose,plan_universes,adventure_director_rules
 class UniverseTests(unittest.TestCase):
-    def test_all_37_styles(self):
-        self.assertEqual(len(CATALOG),37);self.assertEqual(len(IDS),37)
+    def test_all_45_styles(self):
+        self.assertEqual(len(CATALOG),45);self.assertEqual(len(IDS),45)
         self.assertEqual(len(ADVENTURE_IDS),4); self.assertEqual(len(IDS-COLORFUL_IDS-ADVENTURE_IDS-OFFICE_IDS),18)
         for s in IDS:self.assertEqual(normalize({"style":s})["style"],s)
     def test_selected_defaults(self):
@@ -77,7 +77,7 @@ class UniverseTests(unittest.TestCase):
 
     def test_office_assets_and_fixed_planner(self):
         root=Path(__file__).resolve().parents[2]
-        self.assertEqual(len(OFFICE_IDS),3)
+        self.assertEqual(len(OFFICE_IDS),11)
         for a in (root/"worker/video-engine/public/universe/office3d").glob("*.png"):
             self.assertEqual(a.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
             self.assertEqual(a.read_bytes(), (root/"apps/web/public/universe/office3d"/a.name).read_bytes())

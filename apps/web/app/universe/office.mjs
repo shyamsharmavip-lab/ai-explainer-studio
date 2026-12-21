@@ -1,5 +1,5 @@
 // Baked from original physically lit Blender geometry; only owned local assets.
-export const OFFICE_IDS=["neon-detective-office","sunlit-startup-office","cyber-command-office"];
+export const OFFICE_IDS=["neon-detective-office","sunlit-startup-office","cyber-command-office","modern-it-office","technical-meeting-room","bug-investigation-office","developer-command-center","corporate-executive-office","startup-workspace","cloud-infrastructure-lab","developer-training-room"];
 export const CINEMATIC_ADVENTURE_ID="detective-bug-hunter";
 const ROOM_NAMES={"neon-detective-office":"detective-office","sunlit-startup-office":"startup-studio","cyber-command-office":"command-office","detective-bug-hunter":"detective-office"};
 export function isOffice(spec){return !!spec&&spec.collection==="office"&&OFFICE_IDS.includes(spec.id)}
@@ -7,7 +7,7 @@ export function isCinematicAdventure(id){return id===CINEMATIC_ADVENTURE_ID}
 export function isOfficeBacked(spec){return isOffice(spec)||!!spec&&isCinematicAdventure(spec.id)}
 export function officeFrame(spec,options={}){
  if(!isOfficeBacked(spec))return undefined;
- const room=ROOM_NAMES[spec.id],wide=(Number(options.width)||1080)/(Number(options.height)||1920)>1.15;
+ const room=ROOM_NAMES[spec.id]||spec.id,wide=(Number(options.width)||1080)/(Number(options.height)||1920)>1.15;
  const cfg=options.config||{},motion=({"static":0,"subtle":.25,"dynamic":.65,"immersive":1})[cfg.motion]??.65;
  const t=(Number.isFinite(options.time)?options.time:0)*motion;
  const moving=cfg.camera!==false&&motion!==0;

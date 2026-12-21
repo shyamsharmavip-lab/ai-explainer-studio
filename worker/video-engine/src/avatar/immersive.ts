@@ -5,6 +5,15 @@ export type Outfit="adaptive"|"signature"|"casual"|"professional";
 export type Wardrobe={jacket:string; trousers:"dark"|"denim"|"tan"};
 const signature:Wardrobe={jacket:"#24496F",trousers:"dark"};
 export const WARDROBES:Record<string,Wardrobe>={
+ "modern-it-office":{jacket:"#24445A",trousers:"dark"},
+ "technical-meeting-room":{jacket:"#355A60",trousers:"dark"},
+ "bug-investigation-office":{jacket:"#432A52",trousers:"dark"},
+ "developer-command-center":{jacket:"#173F49",trousers:"dark"},
+ "corporate-executive-office":{jacket:"#51463C",trousers:"dark"},
+ "startup-workspace":{jacket:"#5C4643",trousers:"dark"},
+ "cloud-infrastructure-lab":{jacket:"#25365B",trousers:"dark"},
+ "developer-training-room":{jacket:"#345449",trousers:"dark"},
+
  "tech-detective":{jacket:"#6B4B9D",trousers:"dark"},
  "bug-hunter":{jacket:"#337B63",trousers:"tan"},
  "detective-bug-hunter-classic":{jacket:"#3E547F",trousers:"dark"},

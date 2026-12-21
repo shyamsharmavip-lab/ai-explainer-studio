@@ -4,9 +4,10 @@ A prompt-driven technical video studio. Existing Next.js portal, GitHub Actions 
 
 ## 3.11.0 Cinematic Office & Bug Chase
 
+- Eight additional composited office variants are included alongside the three original rooms.
 - Three original rendered 3D office presets: Neon Detective Office, Sunlit Startup Studio, and Cyber Command Office.
 - The combined **Tech Detective × Bug Hunter · Cinematic 3D** coordinates the existing immersive presenter's pursuit, reaching arm and a rendered metallic bug's path; the catch locks the bug to the projected palm and holds it inside a containment ring.
-- Original 3.10 combined procedural room remains selectable as Classic 2.5D; all previous presets and the Colorful Hybrid default are retained (37 worlds total).
+- Original 3.10 combined procedural room remains selectable as Classic 2.5D; all previous presets and the Colorful Hybrid default are retained (45 worlds total after the office expansion).
 - Native portrait/landscape assets and software-compatible rendering; the presenter remains the existing textured 2.5D rig rather than a newly modeled volumetric avatar.
 - [Cinematic Office guide](CINEMATIC_OFFICE_GUIDE.md), [implementation report](IMPLEMENTATION_REPORT_3.11.0.md), and sample `worker/video-engine/examples/detective-bug-hunter-3d-demo.json`.
 
