@@ -30,7 +30,7 @@ class PipelineIntegration(unittest.TestCase):
                     self.assertFalse(manifest["enable_bgm"])
                     self.assertEqual(manifest["avatar"]["presence"],60)
                     self.assertEqual(manifest["avatar"]["style"],"rigged")
-                    self.assertEqual(manifest["storyboard_version"],"3.4")
+                    self.assertEqual(manifest["storyboard_version"],"3.5")
                     self.assertEqual(manifest["voice_profile"],"Indian Tech Mentor")
                     self.assertEqual(manifest["voice_pitch"],"-3Hz")
                     self.assertEqual(manifest["scenes"][0]["speech_envelope"],[0,.8,0])

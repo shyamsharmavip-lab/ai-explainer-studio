@@ -1,6 +1,14 @@
-# AI Explainer Studio 3.4 Natural Presenter Edition · CloudAndCode60
+# AI Explainer Studio 3.5 Face Anchor Hotfix · CloudAndCode60
 
 A prompt-driven technical video studio. Existing Next.js portal, GitHub Actions render workflow, Gemini plan generation, Edge TTS narration, Supabase projects and legacy Remotion templates are retained.
+
+## 3.5 Face Anchor Hotfix
+- Mouth shapes are applied in the original face texture coordinates **before** mesh skinning; there is no floating mouth overlay.
+- Explicit nose/upper-face mask and guarded facial morphs prevent speech-driven changes above the mouth region.
+- Greater head and torso movement; smoothed outward hand gestures reduce inward deformation into the jacket.
+- Cloud render installs Noto Devanagari fonts for Hindi captions.
+- All 12 storyboard templates, voice presets and 60% presenter scheduling are retained.
+- See [3.5 hotfix report](IMPLEMENTATION_REPORT_3.5.md).
 
 ## 3.4 Natural Presenter Edition
 - Keeps the original approved cartoon mentor and 60% hook/left/right/ending presenter timing.

@@ -1,0 +1,1 @@
+PASS: 8 mouth texture masks leave the nose and upper face unchanged (within one 8-bit rounding level).

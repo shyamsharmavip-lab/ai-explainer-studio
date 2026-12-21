@@ -1,60 +1,62 @@
 npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 
-> video-engine@3.3.0 test
+> video-engine@3.5.0 test
 > node --test tests/*.test.cjs
 
-(node:153) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+(node:26) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
 Replace `const THREE = require("three")` with `import * as THREE from "three"`.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ default avatar allocates exactly 60 percent and opening/left/right/ending (3.314195ms)
-✔ legacy/no avatar/zero presence remains untouched (0.222677ms)
-✔ 100 percent presence selects all shots (0.241966ms)
-✔ auto placement covers every storyboard (0.403491ms)
-✔ manual positioning overrides automatic (0.11213ms)
-✔ safe layout across portrait, wide, square and 4:5 (0.511814ms)
-✔ audio magnitude, silence, playback speed and controls (0.90504ms)
-✔ word timing fallback animates only during spoken words (0.226653ms)
-✔ avatar is actual animated Three.js meshes with finite camera (43.162756ms)
-✔ cartoon has timed lip closure and vowel shapes (0.567169ms)
-✔ cartoon renderer uses no portrait or image-based asset (0.348267ms)
-✔ GIF presenter frame selection is deterministic and respects silent/speaking modes (0.493516ms)
-✔ presence is frame exact across unequal scenes and short plans (1.311405ms)
-✔ manual placement and eligibility do not overpromise unsupported scenes (0.245021ms)
-✔ futuristic silence and consonant closure prevent open-mouth frames even with gestures (0.209707ms)
-✔ audio aperture distinguishes low and strong voiced samples (0.150548ms)
-✔ mcp-demo.json has valid native scenes and graph edges (2.03509ms)
-✔ code-demo.json has valid native scenes and graph edges (0.236839ms)
-(node:156) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+✔ default avatar allocates exactly 60 percent and opening/left/right/ending (3.868202ms)
+✔ legacy/no avatar/zero presence remains untouched (0.229577ms)
+✔ 100 percent presence selects all shots (0.257509ms)
+✔ auto placement covers every storyboard (0.586588ms)
+✔ manual positioning overrides automatic (0.169566ms)
+✔ safe layout across portrait, wide, square and 4:5 (0.60828ms)
+✔ audio magnitude, silence, playback speed and controls (0.91882ms)
+✔ word timing fallback animates only during spoken words (0.179171ms)
+✔ avatar is actual animated Three.js meshes with finite camera (50.232921ms)
+✔ cartoon has timed lip closure and vowel shapes (0.424793ms)
+✔ cartoon renderer uses no portrait or image-based asset (0.31753ms)
+✔ GIF presenter frame selection is deterministic and respects silent/speaking modes (0.52234ms)
+✔ presence is frame exact across unequal scenes and short plans (1.113154ms)
+✔ manual placement and eligibility do not overpromise unsupported scenes (0.234745ms)
+✔ futuristic silence and consonant closure prevent open-mouth frames even with gestures (0.244319ms)
+✔ audio aperture distinguishes low and strong voiced samples (0.14519ms)
+✔ mcp-demo.json has valid native scenes and graph edges (1.693662ms)
+✔ code-demo.json has valid native scenes and graph edges (0.370651ms)
+(node:28) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
 Replace `const THREE = require("three")` with `import * as THREE from "three"`.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ timed visemes distinguish pause, closure, open, round, wide, bite (2.697923ms)
-✔ skeletal matrices animate upper arms, forearms, wrists, and independent facial morphs (16.572868ms)
-✔ face and texture triangle draw commands are finite (20.815269ms)
-✔ GLB embeds real joints, morph targets, front and sealed back indexed mesh (2.931747ms)
-✔ actual sample manifest includes timed speech segments and 60% placement (1.347439ms)
-✔ mouth atlas uses localized textured phoneme shapes and neutral silence (4.067445ms)
-✔ phrase gestures alternate rather than mirror, and can be disabled (0.840432ms)
-(node:161) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+✔ timed visemes distinguish pause, closure, open, round, wide, bite (3.062143ms)
+✔ skeletal matrices animate upper arms, forearms, wrists, and independent facial morphs (15.681171ms)
+✔ face and texture triangle draw commands are finite (20.075064ms)
+✔ GLB embeds real joints, morph targets, front and sealed back indexed mesh (1.866163ms)
+✔ actual sample manifest includes timed speech segments and 60% placement (1.364644ms)
+✔ mouth atlas uses localized textured phoneme shapes and neutral silence (5.372348ms)
+✔ phrase gestures alternate rather than mirror, and can be disabled (1.199851ms)
+✔ lip changes cannot move nose landmarks; mouth is bound to source UV (15.159683ms)
+✔ speaking gestures visibly move wrist landmarks and head without huge distortion (10.414835ms)
+(node:29) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
 Replace `const THREE = require("three")` with `import * as THREE from "three"`.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ Bug Explosion builds actual animated 3D meshes and finite camera (33.653396ms)
-✔ Floating Code Studio builds actual animated 3D meshes and finite camera (22.607205ms)
-✔ Exploded Architecture builds actual animated 3D meshes and finite camera (8.552331ms)
-✔ Data Flow Journey builds actual animated 3D meshes and finite camera (13.139719ms)
-✔ Chaos to Clarity builds actual animated 3D meshes and finite camera (8.045544ms)
-✔ Live Execution builds actual animated 3D meshes and finite camera (5.60061ms)
-✔ AI Agent Universe builds actual animated 3D meshes and finite camera (25.655232ms)
-✔ Technical Showdown builds actual animated 3D meshes and finite camera (8.872066ms)
-✔ Macro Discovery builds actual animated 3D meshes and finite camera (19.203899ms)
-✔ Database Universe builds actual animated 3D meshes and finite camera (4.609796ms)
-✔ Performance Analytics builds actual animated 3D meshes and finite camera (2.00895ms)
-✔ Developer Walkthrough builds actual animated 3D meshes and finite camera (6.749022ms)
-✔ all twelve have unique geometry signatures (22.988052ms)
-ℹ tests 38
+✔ Bug Explosion builds actual animated 3D meshes and finite camera (43.93926ms)
+✔ Floating Code Studio builds actual animated 3D meshes and finite camera (19.516785ms)
+✔ Exploded Architecture builds actual animated 3D meshes and finite camera (8.159133ms)
+✔ Data Flow Journey builds actual animated 3D meshes and finite camera (10.916364ms)
+✔ Chaos to Clarity builds actual animated 3D meshes and finite camera (8.049136ms)
+✔ Live Execution builds actual animated 3D meshes and finite camera (6.821499ms)
+✔ AI Agent Universe builds actual animated 3D meshes and finite camera (25.907257ms)
+✔ Technical Showdown builds actual animated 3D meshes and finite camera (10.453674ms)
+✔ Macro Discovery builds actual animated 3D meshes and finite camera (19.99323ms)
+✔ Database Universe builds actual animated 3D meshes and finite camera (4.545296ms)
+✔ Performance Analytics builds actual animated 3D meshes and finite camera (1.972213ms)
+✔ Developer Walkthrough builds actual animated 3D meshes and finite camera (4.954165ms)
+✔ all twelve have unique geometry signatures (23.920752ms)
+ℹ tests 40
 ℹ suites 0
-ℹ pass 38
+ℹ pass 40
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 567.494737
+ℹ duration_ms 634.820857

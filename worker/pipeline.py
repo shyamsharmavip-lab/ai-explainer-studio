@@ -330,7 +330,7 @@ NARRATION RULES:
         for attempt in range(2):
             plan = generate_script_with_retry(client, prompt + feedback)
             normalize_scenes(plan["scenes"], INCLUDE_GRAPHS, storyboard_mode=TEMPLATE!="legacy-2d", preference=TEMPLATE)
-            plan["storyboard_version"]="3.4"
+            plan["storyboard_version"]="3.5"
             plan["avatar"] = dict(AVATAR)
             if TEMPLATE in STORYBOARDS and not any(s["scene_template"]==TEMPLATE for s in plan["scenes"]): plan["storyboard_warning"]="Selected template lacked compatible scene data; used a compatible alternative."
             if LANGUAGE=="hinglish" and any(has_urdu_script(s["narration"]) for s in plan["scenes"]): raise RuntimeError("Unexpected narration script")

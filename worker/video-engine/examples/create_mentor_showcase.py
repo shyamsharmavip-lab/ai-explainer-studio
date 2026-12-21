@@ -28,7 +28,7 @@ def synth(text,wav):
   return result
  finally:f(lib,"delete_utterance",None,[P])(utt)
 plan=json.loads((base/"examples/futuristic-sync-presenter.json").read_text())["plan"]
-plan["avatar"]["style"]="rigged";plan["storyboard_version"]="3.4";plan["demo_voice"]="Flite RMS English, actual synthesized segment timings; caption words estimated"
+plan["avatar"]["style"]="rigged";plan["storyboard_version"]="3.5";plan["demo_voice"]="Flite RMS English, actual synthesized segment timings; caption words estimated"
 # A coherent short demo, with four scenes and all four placement roles.
 lines=["A query in a loop can fail.","Collect all record IDs first.","Run one query, outside the loop.","Bulkify your Apex code."]
 audio=base/"public/audio";audio.mkdir(parents=True,exist_ok=True)

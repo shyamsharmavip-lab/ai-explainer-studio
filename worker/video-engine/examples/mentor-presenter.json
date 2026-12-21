@@ -1,7 +1,7 @@
 {
   "plan": {
     "engine": "cinematic-3d",
-    "storyboard_version": "3.4",
+    "storyboard_version": "3.5",
     "render_backend": "software",
     "demo": true,
     "brand_cloud_text": "CloudAndCode60",

@@ -53,7 +53,11 @@ def morph(x,y):
  m=g(x,y,256,168,28,12);lower=clamp((y-165)/10);cheek=g(x,y,256,187,48,23)
  # Actual vertex deformation for the lips, lower jaw, lids and brows.
  left=g(x,y,226,117,17,7);right=g(x,y,285,117,17,7)
- return [[0,lower*(12*m+6*cheek),-2*lower*cheek],[(x-256)*.18*m,0,0],[-(x-256)*.24*m,2*lower*m,2*m],[0,(167-y)*.28*m,0],[0,(117-y)*.92*left,0],[0,(117-y)*.92*right,0],[(x-256)*.07*m,-3.6*abs(x-256)/27*m,0],[0,-4*(g(x,y,226,98,18,9)+g(x,y,285,98,18,9)),0],[0,-4*lower*m,0]]
+ result=[[0,lower*(12*m+6*cheek),-2*lower*cheek],[(x-256)*.18*m,0,0],[-(x-256)*.24*m,2*lower*m,2*m],[0,(167-y)*.28*m,0],[0,(117-y)*.92*left,0],[0,(117-y)*.92*right,0],[(x-256)*.07*m,-3.6*abs(x-256)/27*m,0],[0,-4*(g(x,y,226,98,18,9)+g(x,y,285,98,18,9)),0],[0,-4*lower*m,0]]
+ # Speech morphs cannot affect any landmark at or above the nose base.
+ u=clamp((y-153)/9);mask=u*u*(3-2*u)
+ for i in [0,1,2,3,6,8]:result[i]=[v*mask for v in result[i]]
+ return result
 verts=[]
 for x,y in pts:verts.append([round(float(x),3),round(float(y),3),round(depth(x,y),3),weights(x,y),[[round(float(v),4) for v in m] for m in morph(x,y)]])
 data={'width':w,'height':h,'vertices':verts,'triangles':tri.tolist(),'outline':len(outline),'bones':[{'name':n,'parent':p,'pivot':v} for n,p,v in bones],'targets':names,'mouth':[256,168],'eyes':[[226,117],[285,117]]}
@@ -109,7 +113,7 @@ ix=add(np.array(front,dtype='<u2'),34963,5123);bx=add(np.array(back,dtype='<u2')
 img=(root/'public/avatar/rigged/texture.png').read_bytes();off=len(blob);blob.extend(img)
 while len(blob)%4:blob.append(0)
 views.append({'buffer':0,'byteOffset':off,'byteLength':len(img)})
-gltf={'asset':{'version':'2.0','generator':'CloudAndCode60 Mentor rig 3.3'},'scene':0,'scenes':[{'nodes':[0,1]}],'nodes':nodes,
+gltf={'asset':{'version':'2.0','generator':'CloudAndCode60 Mentor rig 3.5'},'scene':0,'scenes':[{'nodes':[0,1]}],'nodes':nodes,
 'meshes':[{'primitives':[{'attributes':attrs,'indices':ix,'material':0,'targets':targets},{'attributes':attrs,'indices':bx,'material':1,'targets':targets}],'weights':[0]*len(names),'extras':{'targetNames':names}}],'skins':[{'joints':list(range(1,len(bones)+1)),'inverseBindMatrices':ib,'skeleton':1}],
 'materials':[{'name':'Approved original front texture','doubleSided':True,'alphaMode':'MASK','alphaCutoff':.12,'pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicFactor':0,'roughnessFactor':.85}},{'name':'Stylized navy back','pbrMetallicRoughness':{'baseColorFactor':[.055,.09,.17,1],'metallicFactor':0,'roughnessFactor':.9}}],
 'textures':[{'source':0}],'images':[{'bufferView':len(views)-1,'mimeType':'image/png'}],'buffers':[{'byteLength':len(blob)}],'bufferViews':views,'accessors':acc}

@@ -67,10 +67,12 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install FFmpeg
+      - name: Install FFmpeg and Hindi caption fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-noto-core fontconfig
+          fc-cache -f
+          fc-match -f "%{family}\n" "Noto Sans Devanagari" | grep -x "Noto Sans Devanagari"
           ffmpeg -version
           ffprobe -version
 

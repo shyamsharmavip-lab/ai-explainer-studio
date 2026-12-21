@@ -35,7 +35,7 @@ test_all_profiles_have_distinct_delivery_settings (test_voice_profile.VoiceProfi
 test_default_and_fallback (test_voice_profile.VoiceProfiles.test_default_and_fallback) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 1.248s
+Ran 25 tests in 1.378s
 
 OK
 [Webhook skipped] RENDERING_VIDEO (70%) 
