@@ -1,3 +1,4 @@
+import {sanitizeUniverse} from "../../universe/config";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
@@ -25,7 +26,10 @@ export async function POST(req: Request) {
     const aspectRatio = choices(body.aspectRatio, ["9:16","16:9","1:1","4:5"], "9:16");
     const duration = choices(body.duration, ["15s","30s","45s","60s","90s","3m","5m","Auto"], "60s");
     const template = choices(body.template, ["ai-automatic","cloud-walkthrough","motion-graphics","code-walkthrough","chaos-clarity","dark-dev","bug_explosion","floating_code_studio","exploded_architecture","data_flow_journey","chaos_to_clarity","live_execution","ai_agent_universe","technical_showdown","macro_discovery","database_universe","performance_analytics","developer_walkthrough","legacy-2d"], "ai-automatic");
+    const universe=sanitizeUniverse(body.universe);
+    if(template==="legacy-2d") universe.style="off";
     const config = {
+      universe,
       theme: typeof body.theme === "string" ? body.theme.slice(0,80) : "cinematic-tech",
       language: choices(body.language, ["hinglish","english"], "hinglish"),
       audienceLevel: choices(body.audienceLevel, ["beginner","intermediate","advanced"], "intermediate"),
@@ -33,10 +37,12 @@ export async function POST(req: Request) {
       voiceSpeed: number(body.voiceSpeed,.75,1.5,1.0), videoSpeed:number(body.videoSpeed,.5,2,1),
       pacingMode: choices(body.pacingMode, ["slow","normal","fast","ultra-fast","cinematic","adaptive"], "adaptive"),
       quality: choices(body.quality, ["1080p","1080p60","720p"], "1080p"),
-      avatarStyle:choices(body.avatarStyle === "realistic" ? "3d" : body.avatarStyle, ["rigged","futuristic","3d","none"], "rigged"),
+      avatarStyle:choices(body.avatarStyle === "realistic" ? "3d" : body.avatarStyle, ["immersive","rigged","futuristic","3d","none"], "immersive"),
       avatarPosition:choices(body.avatarPosition, ["auto","left","right","corner","hook"], "auto"),
       avatarPresence:number(body.avatarPresence,0,100,60),
       avatarLipSync:flag(body.avatarLipSync), avatarGestures:flag(body.avatarGestures),
+      avatarOutfit:choices(body.avatarOutfit, ["adaptive","signature","casual","professional"], "adaptive"),
+      avatarWalking:flag(body.avatarWalking), avatarCinematicCamera:flag(body.avatarCinematicCamera),
       enableSfx:flag(body.enableSfx), enableBgm:flag(body.enableBgm),
     };
     const {data:project,error} = await db.from("video_projects").insert({topic:topic.slice(0,200),voice_id:voiceId,aspect_ratio:aspectRatio}).select().single();

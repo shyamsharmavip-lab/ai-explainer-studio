@@ -1,0 +1,485 @@
+{
+  "plan": {
+    "engine": "cinematic-3d",
+    "storyboard_version": "3.8",
+    "render_backend": "software",
+    "demo": true,
+    "brand_cloud_text": "CloudAndCode60",
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "video_speed": 1,
+    "enable_bgm": true,
+    "enable_sfx": true,
+    "sound_assets": true,
+    "universe": {
+      "style": "colorful-hybrid",
+      "lighting": "cinematic",
+      "motion": "dynamic",
+      "intensity": 45,
+      "transition": "portal",
+      "camera": true,
+      "grounding": true,
+      "lighting_effects": true,
+      "particles": true,
+      "scene_switching": true
+    },
+    "avatar": {
+      "style": "rigged",
+      "position": "auto",
+      "presence": 100,
+      "lip_sync": true,
+      "gestures": true
+    },
+    "scenes": [
+      {
+        "id": "cloud-candy-city",
+        "phase": "DEMO",
+        "scene_template": "exploded_architecture",
+        "headline_top": "Cloud Candy City",
+        "headline_accent": "Cloud architecture",
+        "visual_focus": "Layered infrastructure",
+        "accent_color": "#94FAFF",
+        "secondary_color": "#FFC2EA",
+        "camera": "reveal",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "Database",
+            "sublabel": "",
+            "icon": "",
+            "color": "#62E1FF"
+          },
+          {
+            "id": "1",
+            "label": "Service",
+            "sublabel": "",
+            "icon": "",
+            "color": "#FFAE68"
+          },
+          {
+            "id": "2",
+            "label": "Client",
+            "sublabel": "",
+            "icon": "",
+            "color": "#AC91FF"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "0",
+            "to_id": "1",
+            "label": ""
+          },
+          {
+            "from_id": "1",
+            "to_id": "2",
+            "label": ""
+          }
+        ],
+        "universe_style": "cloud-candy-city",
+        "narration": "",
+        "words": []
+      },
+      {
+        "id": "tropical-tech-island",
+        "phase": "DEMO",
+        "scene_template": "data_flow_journey",
+        "headline_top": "Tropical Tech Island",
+        "headline_accent": "Networking & integration",
+        "visual_focus": "",
+        "accent_color": "#73F8D8",
+        "secondary_color": "#FFE786",
+        "camera": "track",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "AI client",
+            "sublabel": "",
+            "icon": "",
+            "color": "#62E1FF"
+          },
+          {
+            "id": "1",
+            "label": "MCP server",
+            "sublabel": "",
+            "icon": "",
+            "color": "#FFAE68"
+          },
+          {
+            "id": "2",
+            "label": "API",
+            "sublabel": "",
+            "icon": "",
+            "color": "#AC91FF"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "0",
+            "to_id": "1",
+            "label": ""
+          },
+          {
+            "from_id": "1",
+            "to_id": "2",
+            "label": ""
+          },
+          {
+            "from_id": "2",
+            "to_id": "1",
+            "label": ""
+          }
+        ],
+        "universe_style": "tropical-tech-island",
+        "narration": "",
+        "words": []
+      },
+      {
+        "id": "rainbow-data-factory",
+        "phase": "DEMO",
+        "scene_template": "chaos_to_clarity",
+        "headline_top": "Rainbow Data Factory",
+        "headline_accent": "Automation & bulkification",
+        "visual_focus": "",
+        "accent_color": "#7AF1FF",
+        "secondary_color": "#FFCA78",
+        "camera": "dolly",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "compare_bad_title": "Scattered",
+        "compare_bad_stat": "Repeated steps",
+        "compare_good_title": "Structured",
+        "compare_good_stat": "Reusable flow",
+        "universe_style": "rainbow-data-factory",
+        "narration": "",
+        "words": []
+      },
+      {
+        "id": "solar-circuit-desert",
+        "phase": "DEMO",
+        "scene_template": "macro_discovery",
+        "headline_top": "Solar Circuit Desert",
+        "headline_accent": "Programming logic",
+        "visual_focus": "",
+        "accent_color": "#FFE080",
+        "secondary_color": "#BFD8FF",
+        "camera": "macro",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "code_lines": [
+          "if (isValid && isActive)",
+          "  process(record);"
+        ],
+        "universe_style": "solar-circuit-desert",
+        "narration": "",
+        "words": []
+      },
+      {
+        "id": "crystal-code-cavern",
+        "phase": "DEMO",
+        "scene_template": "floating_code_studio",
+        "headline_top": "Crystal Code Cavern",
+        "headline_accent": "Coding & debugging",
+        "visual_focus": "",
+        "accent_color": "#A6FFF0",
+        "secondary_color": "#E6BEFF",
+        "camera": "macro",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "code_lines": [
+          "Set<Id> ids = accountIds;",
+          "List<Account> rows = [",
+          "  SELECT Id FROM Account",
+          "  WHERE Id IN :ids ];"
+        ],
+        "universe_style": "crystal-code-cavern",
+        "narration": "",
+        "words": []
+      },
+      {
+        "id": "holographic-aquarium",
+        "phase": "DEMO",
+        "scene_template": "performance_analytics",
+        "headline_top": "Holographic Aquarium",
+        "headline_accent": "Data visualization",
+        "visual_focus": "",
+        "accent_color": "#91EDFF",
+        "secondary_color": "#F3B9FF",
+        "camera": "reveal",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "chart_bars": [
+          {
+            "label": "Loop",
+            "value": 100,
+            "unit": "queries",
+            "color": "#FC657C"
+          },
+          {
+            "label": "Bulk",
+            "value": 1,
+            "unit": "query",
+            "color": "#60E4AA"
+          }
+        ],
+        "is_illustrative_data": true,
+        "universe_style": "holographic-aquarium",
+        "narration": "",
+        "words": []
+      },
+      {
+        "id": "neon-arcade-lab",
+        "phase": "DEMO",
+        "scene_template": "technical_showdown",
+        "headline_top": "Neon Arcade Lab",
+        "headline_accent": "Interview challenges",
+        "visual_focus": "",
+        "accent_color": "#D9FF8B",
+        "secondary_color": "#FFB0EF",
+        "camera": "reveal",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "compare_bad_title": "Inside loop",
+        "compare_bad_stat": "N queries",
+        "compare_good_title": "Outside loop",
+        "compare_good_stat": "1 query",
+        "universe_style": "neon-arcade-lab",
+        "narration": "",
+        "words": []
+      },
+      {
+        "id": "pixel-adventure-world",
+        "phase": "DEMO",
+        "scene_template": "developer_walkthrough",
+        "headline_top": "Pixel Adventure World",
+        "headline_accent": "Beginner coding",
+        "visual_focus": "",
+        "accent_color": "#C9FF94",
+        "secondary_color": "#FFE49C",
+        "camera": "track",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "Start",
+            "sublabel": "",
+            "icon": "",
+            "color": "#C9FF94"
+          },
+          {
+            "id": "1",
+            "label": "Loop",
+            "sublabel": "",
+            "icon": "",
+            "color": "#FFE49C"
+          },
+          {
+            "id": "2",
+            "label": "Finish",
+            "sublabel": "",
+            "icon": "",
+            "color": "#79E9FF"
+          }
+        ],
+        "universe_style": "pixel-adventure-world",
+        "narration": "",
+        "words": [],
+        "edges": [
+          {
+            "from_id": "0",
+            "to_id": "1",
+            "label": ""
+          },
+          {
+            "from_id": "1",
+            "to_id": "2",
+            "label": ""
+          }
+        ]
+      },
+      {
+        "id": "startup-sky-garden",
+        "phase": "DEMO",
+        "scene_template": "ai_agent_universe",
+        "headline_top": "Startup Sky Garden",
+        "headline_accent": "Intelligent agents",
+        "visual_focus": "",
+        "accent_color": "#ADFFDE",
+        "secondary_color": "#FFE6B3",
+        "camera": "orbit",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "Repository",
+            "sublabel": "",
+            "icon": "",
+            "color": "#62E1FF"
+          },
+          {
+            "id": "1",
+            "label": "Database",
+            "sublabel": "",
+            "icon": "",
+            "color": "#FFAE68"
+          },
+          {
+            "id": "2",
+            "label": "API",
+            "sublabel": "",
+            "icon": "",
+            "color": "#AC91FF"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "0",
+            "to_id": "1",
+            "label": ""
+          },
+          {
+            "from_id": "1",
+            "to_id": "2",
+            "label": ""
+          }
+        ],
+        "universe_style": "startup-sky-garden",
+        "narration": "",
+        "words": []
+      },
+      {
+        "id": "retro-computer-museum",
+        "phase": "DEMO",
+        "scene_template": "live_execution",
+        "headline_top": "Retro Computer Museum",
+        "headline_accent": "Computing fundamentals",
+        "visual_focus": "",
+        "accent_color": "#E6F6AE",
+        "secondary_color": "#FFD0A0",
+        "camera": "track",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "terminal_output": [
+          "> Program executed"
+        ],
+        "is_simulated_output": true,
+        "code_lines": [
+          "print('Hello, World!')"
+        ],
+        "universe_style": "retro-computer-museum",
+        "narration": "",
+        "words": []
+      },
+      {
+        "id": "origami-data-planet",
+        "phase": "DEMO",
+        "scene_template": "database_universe",
+        "headline_top": "Origami Data Planet",
+        "headline_accent": "Data models & relationships",
+        "visual_focus": "",
+        "accent_color": "#FFE8A3",
+        "secondary_color": "#A0E9FF",
+        "camera": "orbit",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "Account",
+            "sublabel": "",
+            "icon": "",
+            "color": "#62E1FF"
+          },
+          {
+            "id": "1",
+            "label": "Contact",
+            "sublabel": "",
+            "icon": "",
+            "color": "#FFAE68"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "0",
+            "to_id": "1",
+            "label": ""
+          }
+        ],
+        "universe_style": "origami-data-planet",
+        "narration": "",
+        "words": []
+      },
+      {
+        "id": "space-carnival",
+        "phase": "DEMO",
+        "scene_template": "ai_agent_universe",
+        "headline_top": "Space Carnival",
+        "headline_accent": "MCP & tool orchestration",
+        "visual_focus": "",
+        "accent_color": "#A7E9FF",
+        "secondary_color": "#FFB1DE",
+        "camera": "orbit",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "sfx_cue": "reveal",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "Repository",
+            "sublabel": "",
+            "icon": "",
+            "color": "#62E1FF"
+          },
+          {
+            "id": "1",
+            "label": "Database",
+            "sublabel": "",
+            "icon": "",
+            "color": "#FFAE68"
+          },
+          {
+            "id": "2",
+            "label": "API",
+            "sublabel": "",
+            "icon": "",
+            "color": "#AC91FF"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "0",
+            "to_id": "1",
+            "label": ""
+          },
+          {
+            "from_id": "1",
+            "to_id": "2",
+            "label": ""
+          }
+        ],
+        "universe_style": "space-carnival",
+        "narration": "",
+        "words": []
+      }
+    ]
+  }
+}

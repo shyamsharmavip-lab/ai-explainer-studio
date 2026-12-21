@@ -17,9 +17,9 @@ export function buildStoryboardWorld(scene:Scene, t:number,p:number,width:number
  const fov=43,camera=new THREE.PerspectiveCamera(fov,aspect,.1,80);
  const distance=Math.max(7.1,6.5/Math.max(.76,aspect))+(m==="exploded_architecture"?1:0)+(m==="data_flow_journey"?1:0);
  const motion=scene.camera||"orbit";
- const yaw=motion==="macro"?mix(.39,.05,ease(p)):motion==="impact"?Math.sin(p*10)*.065*(1-p):motion==="track"?mix(-.28,.28,ease(p)):motion==="reveal"?mix(.40,.13,ease(p)):.28*Math.sin(t*.8-.7);
+ const yaw=motion==="static"?0:motion==="macro"?mix(.39,.05,ease(p)):motion==="impact"?Math.sin(p*10)*.065*(1-p):motion==="track"?mix(-.28,.28,ease(p)):motion==="reveal"?mix(.40,.13,ease(p)):.28*Math.sin(t*.8-.7);
  const radius=distance+(motion==="dolly"?1.0*(1-ease(p)):motion==="macro"?-.75*ease(p):motion==="impact"?-.3*Math.sin(p*Math.PI):0);
- camera.position.set(Math.sin(yaw)*radius, motion==="reveal"?mix(4.0,2.1,ease(p)):2.05+Math.sin(t*.4)*.16,Math.cos(yaw)*radius);
+ camera.position.set(Math.sin(yaw)*radius, motion==="static"?2.05:motion==="reveal"?mix(4.0,2.1,ease(p)):2.05+Math.sin(t*.4)*.16,Math.cos(yaw)*radius);
  camera.lookAt(0,0,0);camera.updateMatrixWorld();
  world.add(new THREE.AmbientLight(0x92a7c5,.72));
  const l=new THREE.DirectionalLight(0xe3f5ff,1.03);l.position.set(4,7,6);world.add(l);

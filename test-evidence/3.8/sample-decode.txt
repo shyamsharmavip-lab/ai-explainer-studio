@@ -1,0 +1,1 @@
+PASS: full MP4 decoded with H.264 picture and AAC audio, no decode errors.

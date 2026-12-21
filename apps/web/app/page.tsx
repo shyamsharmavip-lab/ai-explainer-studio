@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {UniverseSettings} from "./universe/UniverseSettings";
+import {defaultUniverse} from "./universe/config";
 import { createClient } from "@supabase/supabase-js";
 import {
   Zap,
@@ -157,6 +159,7 @@ export default function StudioPage() {
   const [aspectRatio, setAspectRatio] = useState<"9:16" | "16:9" | "1:1" | "4:5">("9:16");
   const [duration, setDuration] = useState<string>("60s");
   const [template, setTemplate] = useState("ai-automatic");
+  const [universe,setUniverse]=useState(defaultUniverse);
 
   // Speed & Adaptive Pacing
   const [videoSpeed, setVideoSpeed] = useState<number>(1.0);
@@ -172,11 +175,14 @@ export default function StudioPage() {
   const [quality, setQuality] = useState("1080p");
   const [enableSfx, setEnableSfx] = useState(true);
   const [enableBgm, setEnableBgm] = useState(true);
-  const [avatarStyle,setAvatarStyle] = useState("rigged");
+  const [avatarStyle,setAvatarStyle] = useState("immersive");
   const [avatarPosition,setAvatarPosition] = useState("auto");
   const [avatarPresence,setAvatarPresence] = useState(60);
   const [avatarLipSync,setAvatarLipSync] = useState(true);
   const [avatarGestures,setAvatarGestures] = useState(true);
+  const [avatarOutfit,setAvatarOutfit] = useState("adaptive");
+  const [avatarWalking,setAvatarWalking] = useState(true);
+  const [avatarCinematicCamera,setAvatarCinematicCamera] = useState(true);
 
   // Trending Topics
   const [selectedCategory, setSelectedCategory] = useState("Salesforce & Agentforce");
@@ -362,7 +368,8 @@ export default function StudioPage() {
           quality,
           enableSfx,
           enableBgm,
-          avatarStyle, avatarPosition, avatarPresence, avatarLipSync, avatarGestures,
+          avatarStyle, avatarPosition, avatarPresence, avatarLipSync, avatarGestures, avatarOutfit, avatarWalking, avatarCinematicCamera,
+          universe:template==="legacy-2d"?{...universe,style:"off"}:universe,
         }),
       });
 
@@ -608,6 +615,8 @@ export default function StudioPage() {
                 </div>
               </div>
 
+              <UniverseSettings value={universe} onChange={setUniverse} disabled={template==="legacy-2d"}/>
+
               {/* Speed & Adaptive Pacing */}
               <div className="rounded-2xl bg-[#070B14] border border-white/10 p-4 space-y-4">
                 <div className="flex items-center justify-between">
@@ -727,7 +736,7 @@ export default function StudioPage() {
                       <legend className="px-2 text-sm font-semibold text-cyan-200">3D Avatar Presenter</legend>
                       <label className="block text-xs text-slate-300">Presenter
                         <select value={avatarStyle} onChange={e=>setAvatarStyle(e.target.value)} className="mt-1 block w-full rounded-lg bg-[#0D1322] border border-white/15 p-2">
-                          <option value="rigged">Original rigged 3D tech mentor</option><option value="futuristic">Legacy GIF presenter</option><option value="3d">Original 3D cartoon instructor</option><option value="none">No avatar (original storyboards)</option>
+                          <option value="immersive">Immersive full-body tech mentor</option><option value="rigged">Original rigged 3D tech mentor</option><option value="futuristic">Legacy GIF presenter</option><option value="3d">Original 3D cartoon instructor</option><option value="none">No avatar (original storyboards)</option>
                         </select>
                       </label>
                       {avatarStyle!=="none" && <><label className="block text-xs text-slate-300">Position
@@ -740,6 +749,15 @@ export default function StudioPage() {
                       </label>
                       <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={avatarLipSync} onChange={e=>setAvatarLipSync(e.target.checked)}/> Speech-driven facial animation</label>
                       <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={avatarGestures} onChange={e=>setAvatarGestures(e.target.checked)}/> Presenter movements</label>
+                      {avatarStyle==="immersive"&&<>
+                        <label className="block text-xs text-slate-300">Presenter wardrobe
+                          <select value={avatarOutfit} onChange={e=>setAvatarOutfit(e.target.value)} className="mt-1 block w-full rounded-lg bg-[#0D1322] border border-white/15 p-2">
+                            <option value="adaptive">Adaptive — match the universe</option><option value="signature">Signature navy</option><option value="casual">Casual denim</option><option value="professional">Smart charcoal</option>
+                          </select>
+                        </label>
+                        <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={avatarWalking} onChange={e=>setAvatarWalking(e.target.checked)}/> Walk into position</label>
+                        <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={avatarCinematicCamera} onChange={e=>setAvatarCinematicCamera(e.target.checked)}/> Cinematic presenter camera</label>
+                      </>}
                       <p className="text-[11px] text-slate-400">Presence is scheduled by frame. Auto shows the opening, alternating sides, and closing when enough storyboard scenes are available. Legacy 2D is unchanged.</p></>}
                     </fieldset>
                     <div className="flex flex-wrap gap-2">

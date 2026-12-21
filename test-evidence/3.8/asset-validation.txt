@@ -1,0 +1,1 @@
+PASS: 18 original presets retained exactly; 12 asset files mirrored byte-for-byte.

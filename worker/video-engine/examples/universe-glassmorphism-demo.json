@@ -1,0 +1,269 @@
+{
+  "plan": {
+    "engine": "cinematic-3d",
+    "storyboard_version": "3.7",
+    "render_backend": "software",
+    "demo": true,
+    "brand_cloud_text": "CloudAndCode60",
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "video_speed": 1,
+    "enable_bgm": false,
+    "enable_sfx": false,
+    "sound_assets": false,
+    "scenes": [
+      {
+        "id": "authorization",
+        "phase": "HOOK",
+        "scene_template": "data_flow_journey",
+        "headline_top": "OAuth: who can access?",
+        "headline_accent": "Authorization code flow",
+        "visual_focus": "User grants access.",
+        "accent_color": "#65DBFF",
+        "secondary_color": "#FFAD6B",
+        "camera": "track",
+        "nodes": [
+          {
+            "id": "browser",
+            "label": "Browser",
+            "sublabel": "User consent",
+            "icon": "browser",
+            "color": "#70caff"
+          },
+          {
+            "id": "server",
+            "label": "Auth server",
+            "sublabel": "Code",
+            "icon": "cloud",
+            "color": "#73e1b5"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "browser",
+            "to_id": "server",
+            "label": "Authorize"
+          }
+        ],
+        "narration": "OAuth में user access authorize करता है।",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "universe_style": "glassmorphism",
+        "words": [
+          {
+            "word": "OAuth",
+            "startFrame": 0,
+            "endFrame": 9
+          },
+          {
+            "word": "में",
+            "startFrame": 9,
+            "endFrame": 17
+          },
+          {
+            "word": "user",
+            "startFrame": 17,
+            "endFrame": 26
+          },
+          {
+            "word": "access",
+            "startFrame": 26,
+            "endFrame": 34
+          },
+          {
+            "word": "authorize",
+            "startFrame": 34,
+            "endFrame": 43
+          },
+          {
+            "word": "करता",
+            "startFrame": 43,
+            "endFrame": 51
+          },
+          {
+            "word": "है।",
+            "startFrame": 51,
+            "endFrame": 60
+          }
+        ]
+      },
+      {
+        "id": "exchange",
+        "phase": "EXPLAIN",
+        "scene_template": "data_flow_journey",
+        "headline_top": "Exchange the code",
+        "headline_accent": "Server-side token request",
+        "visual_focus": "Client exchanges code securely.",
+        "accent_color": "#6DD8FF",
+        "secondary_color": "#FFB96C",
+        "camera": "track",
+        "nodes": [
+          {
+            "id": "client",
+            "label": "Client app",
+            "sublabel": "Server",
+            "icon": "app",
+            "color": "#8ce7f7"
+          },
+          {
+            "id": "auth",
+            "label": "Auth server",
+            "sublabel": "Token",
+            "icon": "cloud",
+            "color": "#FFB96C"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "client",
+            "to_id": "auth",
+            "label": "Code exchange"
+          }
+        ],
+        "narration": "Server code exchange करके access token लेता है।",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "universe_style": "glassmorphism",
+        "words": [
+          {
+            "word": "Server",
+            "startFrame": 0,
+            "endFrame": 8
+          },
+          {
+            "word": "code",
+            "startFrame": 8,
+            "endFrame": 15
+          },
+          {
+            "word": "exchange",
+            "startFrame": 15,
+            "endFrame": 22
+          },
+          {
+            "word": "करके",
+            "startFrame": 22,
+            "endFrame": 30
+          },
+          {
+            "word": "access",
+            "startFrame": 30,
+            "endFrame": 38
+          },
+          {
+            "word": "token",
+            "startFrame": 38,
+            "endFrame": 45
+          },
+          {
+            "word": "लेता",
+            "startFrame": 45,
+            "endFrame": 52
+          },
+          {
+            "word": "है।",
+            "startFrame": 52,
+            "endFrame": 60
+          }
+        ]
+      },
+      {
+        "id": "resource",
+        "phase": "TAKEAWAY",
+        "scene_template": "exploded_architecture",
+        "headline_top": "Call the API",
+        "headline_accent": "Use the access token",
+        "visual_focus": "Token stays server-side.",
+        "accent_color": "#8BE7F7",
+        "secondary_color": "#A9B9FF",
+        "camera": "reveal",
+        "nodes": [
+          {
+            "id": "app",
+            "label": "App server",
+            "sublabel": "Access token",
+            "icon": "app",
+            "color": "#8BE7F7"
+          },
+          {
+            "id": "api",
+            "label": "Protected API",
+            "sublabel": "Resource",
+            "icon": "cloud",
+            "color": "#A9B9FF"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "app",
+            "to_id": "api",
+            "label": "API request"
+          }
+        ],
+        "narration": "Access token से protected API call करो।",
+        "durationInFrames": 60,
+        "audioFile": "",
+        "universe_style": "glassmorphism",
+        "words": [
+          {
+            "word": "Access",
+            "startFrame": 0,
+            "endFrame": 9
+          },
+          {
+            "word": "token",
+            "startFrame": 9,
+            "endFrame": 17
+          },
+          {
+            "word": "से",
+            "startFrame": 17,
+            "endFrame": 26
+          },
+          {
+            "word": "protected",
+            "startFrame": 26,
+            "endFrame": 34
+          },
+          {
+            "word": "API",
+            "startFrame": 34,
+            "endFrame": 43
+          },
+          {
+            "word": "call",
+            "startFrame": 43,
+            "endFrame": 51
+          },
+          {
+            "word": "करो।",
+            "startFrame": 51,
+            "endFrame": 60
+          }
+        ]
+      }
+    ],
+    "avatar": {
+      "style": "rigged",
+      "position": "auto",
+      "presence": 70,
+      "lip_sync": true,
+      "gestures": true
+    },
+    "demo_voice": "Flite RMS English, actual synthesized segment timings; caption words estimated",
+    "universe": {
+      "style": "glassmorphism",
+      "lighting": "cinematic",
+      "motion": "dynamic",
+      "intensity": 45,
+      "transition": "portal",
+      "camera": true,
+      "grounding": true,
+      "lighting_effects": true,
+      "particles": true,
+      "scene_switching": true
+    }
+  }
+}

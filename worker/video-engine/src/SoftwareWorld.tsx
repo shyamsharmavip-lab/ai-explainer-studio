@@ -7,7 +7,7 @@ const color=(v:string|undefined,d:string)=>v&&/^#[a-f\d]{6}$/i.test(v)?v:d;
 export const SoftwareWorld:React.FC<{scene:Scene;time:number;progress:number;width:number;height:number;accent:string;secondary:string}> = ({scene,time:t,progress:p,width,height,accent,secondary})=>{
  const markup=useMemo(()=>{
    const world=new THREE.Scene(),camera=new THREE.PerspectiveCamera(43,width/height,.1,100);
-   const r=8.0+(scene.camera==="dolly"?1.4*(1-p):0),a=scene.camera==="track"?.32*Math.sin(p*Math.PI):.24*Math.sin(t*.9);
+   const r=8.0+(scene.camera==="dolly"?1.4*(1-p):0),a=scene.camera==="static"?0:scene.camera==="track"?.32*Math.sin(p*Math.PI):.24*Math.sin(t*.9);
    camera.position.set(Math.sin(a)*r,2.7,Math.cos(a)*r);camera.lookAt(0,0,0);
    const fill=new THREE.AmbientLight(0xffffff,.65);world.add(fill);
    const key=new THREE.DirectionalLight(0xcceaff,1.1);key.position.set(3,5,5);world.add(key);

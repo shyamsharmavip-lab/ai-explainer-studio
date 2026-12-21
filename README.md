@@ -1,6 +1,34 @@
-# AI Explainer Studio 3.5 Face Anchor Hotfix · CloudAndCode60
+# AI Explainer Studio 3.9 · Immersive Presenter Edition · CloudAndCode60
 
 A prompt-driven technical video studio. Existing Next.js portal, GitHub Actions render workflow, Gemini plan generation, Edge TTS narration, Supabase projects and legacy Remotion templates are retained.
+
+## 3.9 Immersive Presenter Edition
+
+- Full-body, illustrated tech mentor with the existing recognizable face, glasses and speech-driven facial rig.
+- Adaptive jacket colors and coordinated dark trousers, denim or chinos and shoes for all twelve colorful worlds.
+- Frame-deterministic two-step arrival, settling stance, foot shadows, stage-oriented gestures and a synchronized technical focal highlight.
+- Eased push-in and pan shared by the universe, foreground and presenter; title and captions remain fixed.
+- Independent wardrobe, walking and camera controls in Video configuration → 3D Avatar Presenter. Prior presenter styles and legacy 2D remain selectable.
+- See [Immersive Presenter Guide](IMMERSIVE_PRESENTER_GUIDE.md) and [3.9 implementation report](IMPLEMENTATION_REPORT_3.9_IMMERSIVE.md).
+
+## 3.8 Colorful Cinematic Universe Edition (retained)
+
+- New collection of 12 vivid, original stylized 3D-art environments: Cloud Candy City, Tropical Tech Island, Rainbow Data Factory, Solar Circuit Desert, Crystal Code Cavern, Holographic Aquarium, Neon Arcade Lab, Pixel Adventure World, Startup Sky Garden, Retro Computer Museum, Origami Data Planet, and Space Carnival.
+- 30 total worlds: the 18 classic procedural presets are still available, along with the 12 new environments.
+- New default **Colorful Hybrid** chooses from only the colorful collection; manual selection, Colorful Automatic, global Automatic/Hybrid and Original background remain independent of the storyboard animation template.
+- Local production assets, timeline-based camera drift, themed particles, grade controls, transition effects and localized legibility treatment keep the visuals bright behind the technical foreground.
+- Open the colorful gallery from Video configuration → Universe Style Engine. Every thumbnail uses the same asset as the real renderer.
+- Full installation and demo reproduction: [Colorful Universe Guide](COLORFUL_UNIVERSE_GUIDE.md).
+- [3.8 implementation report](IMPLEMENTATION_REPORT_3.8_COLORFUL.md) documents verification and boundaries.
+
+## 3.7 Cinematic Universe Edition (historical)
+
+- The **Universe Style Engine** appears directly below Storyboard / visual style. Universe backgrounds and storyboard subjects are independent.
+- 18 distinct animated environments plus Original Background, AI Automatic (topic-level), and Hybrid Multi-Universe (scene-level).
+- Defaults: Glassmorphism, Cinematic lighting, Dynamic motion, 45% intensity, Seamless portal, all environment controls enabled.
+- Full production path: Studio → jobs API → GitHub workflow config JSON → dispatch validation → worker scene plan → Remotion composition.
+- Existing 3.6 presenter rig, lip sync, presence scheduling, technical geometry, audio/voice pipeline, caption timing, and export configuration are retained.
+- See [Universe Guide](UNIVERSE_GUIDE.md) and [3.7 implementation report](IMPLEMENTATION_REPORT_3.7_UNIVERSE.md) for installation, presets, and evidence.
 
 ## 3.5 Face Anchor Hotfix
 - Mouth shapes are applied in the original face texture coordinates **before** mesh skinning; there is no floating mouth overlay.

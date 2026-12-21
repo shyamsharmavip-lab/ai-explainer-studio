@@ -1,0 +1,1 @@
+PASS: independent SVG frame helper rendered a colorful asset with the mesh stage.

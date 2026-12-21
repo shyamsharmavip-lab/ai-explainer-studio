@@ -5,7 +5,8 @@ import {futuristicAsset,futuristicFrame} from "./logic";
 import {mentorPose,mentorDraw,paintMentor,MENTOR_CANVAS,mouthNames,type MouthTextures,createTextureWorkspace,type TextureWorkspace} from "./mentor";
 import {buildAvatarWorld} from "./world";
 import {disposeShot} from "../StoryboardWorld";
-import type {AvatarConfig,AvatarPlacement,Rect,SpeechScene} from "./logic";
+import type {AvatarConfig,AvatarPlacement,Rect,SpeechScene,PresenceWindow} from "./logic";
+import {ImmersivePresenter} from "./ImmersivePresenter";
 const CartoonPresenter:React.FC<{scene:SpeechScene;config:AvatarConfig;position:AvatarPlacement;rect:Rect;speed:number}>=({scene,config,position,rect,speed})=>{
  const frame=useCurrentFrame(),{fps}=useVideoConfig();
  const w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));
@@ -37,4 +38,4 @@ const RiggedPresenter:React.FC<{scene:SpeechScene;config:AvatarConfig;position:A
  const scale=Math.min(rect.width/MENTOR_CANVAS.width,rect.height/MENTOR_CANVAS.height),w=MENTOR_CANVAS.width*scale,h=MENTOR_CANVAS.height*scale;
  return <canvas ref={canvas} width={MENTOR_CANVAS.width} height={MENTOR_CANVAS.height} style={{position:"absolute",left:rect.left+(rect.width-w)/2,top:rect.top+(rect.height-h)/2,width:w,height:h,zIndex:5,pointerEvents:"none"}}/>;
 };
-export const Presenter:React.FC<{scene:SpeechScene;config:AvatarConfig;position:AvatarPlacement;rect:Rect;speed:number}>=(props)=>props.config.style==="rigged"?<RiggedPresenter {...props}/>:props.config.style==="futuristic"?<FuturisticPresenter {...props}/>:<CartoonPresenter {...props}/>;
+export const Presenter:React.FC<{scene:SpeechScene;config:AvatarConfig;position:AvatarPlacement;rect:Rect;speed:number;window?:PresenceWindow;universeStyle?:string;grounding?:boolean}>=(props)=>props.config.style==="immersive"?<ImmersivePresenter {...props}/>:props.config.style==="rigged"?<RiggedPresenter {...props}/>:props.config.style==="futuristic"?<FuturisticPresenter {...props}/>:<CartoonPresenter {...props}/>;

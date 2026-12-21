@@ -4,6 +4,7 @@ import {AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, Easing} from
 import * as THREE from "three";
 import {useThree} from "@react-three/fiber";
 import type {Scene} from "./CloudWalkthroughTemplate";
+import {UniverseBackdrop,type UniverseShot} from "./universe/UniverseBackdrop";
 import {SoftwareWorld} from "./SoftwareWorld";
 
 const clamp=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n));
@@ -16,7 +17,7 @@ const tokens=(line:string)=>line.split(keyword).map((v,i)=><span key={i} style={
 const Camera:React.FC<{t:number;kind:string;progress:number;wide:boolean}> = ({t,kind,progress,wide})=>{
   const {camera}=useThree();
   const radius=(wide?7.5:8.5)+(kind==="dolly"?1.4*(1-progress):kind==="reveal"?-1.0*(1-progress):0);
-  const angle=kind==="track"?.35*Math.sin(progress*Math.PI):kind==="macro"?.14: .24*Math.sin(t*.55);
+  const angle=kind==="static"?0:kind==="track"?.35*Math.sin(progress*Math.PI):kind==="macro"?.14: .24*Math.sin(t*.55);
   camera.position.set(Math.sin(angle)*radius, 2.5+(kind==="reveal"?1.3*(1-progress):0), Math.cos(angle)*radius);
   camera.lookAt(0,0,0);
   camera.updateMatrixWorld();
@@ -79,7 +80,7 @@ const World:React.FC<{scene:Scene;t:number;progress:number;wide:boolean;accent:s
   </>;
 };
 
-export const CinematicScene:React.FC<{scene:Scene;brand:string;demo?:boolean;backend?:string}> = ({scene,brand,demo,backend})=>{
+export const CinematicScene:React.FC<{scene:Scene;brand:string;demo?:boolean;backend?:string;universe?:UniverseShot}> = ({scene,brand,demo,backend,universe})=>{
   const frame=useCurrentFrame(),{width,height,fps}=useVideoConfig();
   const t=frame/fps, progress=clamp(frame/Math.max(1,scene.durationInFrames),0,1);
   const wide=width/height>1.2, unit=Math.min(width/1080,height/1600);
@@ -95,6 +96,7 @@ export const CinematicScene:React.FC<{scene:Scene;brand:string;demo?:boolean;bac
   const headlineSize=unit*clamp(86-title.length*.76,43,78);
   const graph=["connected_arch","er_diagram","test_pipeline","cinematic_flow","orbital"].includes(scene.scene_template);
   return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 43%,#162e43 0%,#08131f 47%,#04080e 100%)",color:"#f4f8fb",fontFamily:"Noto Sans Devanagari, Arial, sans-serif",overflow:"hidden"}}>
+    <UniverseBackdrop shot={universe}/>
     <div style={{position:"absolute",top:height*.045,left:width*.065,right:width*.085,display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:unit*24,fontWeight:700,color:"#AFC3CF",letterSpacing:1.6}}><span><span style={{color:accent}}>◆</span> {brand}</span><span style={{color:accent}}>{scene.phase||"EXPLAIN"}</span></div>
     <div style={{position:"absolute",top:height*top,left:width*.065,right:width*.10,opacity:interpolate(frame,[0,Math.max(1,fps*.25)],[.82,1],{extrapolateRight:"clamp"}),transform:`translateY(${(1-ease(progress*8))*unit*16}px)`,zIndex:3}}>
       <div style={{fontSize:headlineSize,fontWeight:900,letterSpacing:-unit*2,lineHeight:1.05,overflowWrap:"anywhere"}}>{title}</div>

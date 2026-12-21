@@ -1,0 +1,533 @@
+[
+  {
+    "id": "ai-neural",
+    "name": "AI Neural Universe",
+    "description": "Neural constellations, branching synapses and luminous nodes.",
+    "accent": "#71E8FF",
+    "secondary": "#9D7BFF",
+    "base": "#071225",
+    "keywords": [
+      "neural",
+      "machine learning",
+      "artificial intelligence",
+      "llm",
+      "embedding",
+      "deep learning"
+    ]
+  },
+  {
+    "id": "cloud-computing",
+    "name": "Cloud Computing Universe",
+    "description": "Floating infrastructure islands and layered cloud platforms.",
+    "accent": "#65CFFF",
+    "secondary": "#B3A5FF",
+    "base": "#0B1B36",
+    "keywords": [
+      "cloud",
+      "salesforce architecture",
+      "distributed",
+      "microservice",
+      "infrastructure",
+      "deployment"
+    ]
+  },
+  {
+    "id": "code-matrix",
+    "name": "Code Matrix Universe",
+    "description": "Deep code corridors, quiet terminal traces and green light.",
+    "accent": "#6EF1B4",
+    "secondary": "#2DB6B0",
+    "base": "#051B1A",
+    "keywords": [
+      "code",
+      "apex",
+      "lwc",
+      "javascript",
+      "debug",
+      "programming",
+      "class",
+      "function"
+    ]
+  },
+  {
+    "id": "database",
+    "name": "Database Universe",
+    "description": "Massive storage columns, records and data shelves.",
+    "accent": "#6EE7EE",
+    "secondary": "#72A6FF",
+    "base": "#09202D",
+    "keywords": [
+      "database",
+      "soql",
+      "sosl",
+      "sql",
+      "query",
+      "record",
+      "relationship",
+      "master detail",
+      "lookup"
+    ]
+  },
+  {
+    "id": "cybersecurity",
+    "name": "Cybersecurity Universe",
+    "description": "Secure vaults, access gates and restrained warning light.",
+    "accent": "#75CFFF",
+    "secondary": "#FF806B",
+    "base": "#10192B",
+    "keywords": [
+      "oauth",
+      "security",
+      "authentication",
+      "authorization",
+      "token",
+      "permission",
+      "jwt",
+      "access"
+    ]
+  },
+  {
+    "id": "api-integration",
+    "name": "API Integration Universe",
+    "description": "Connected gateways and streams between distant systems.",
+    "accent": "#73DDFF",
+    "secondary": "#FFB96C",
+    "base": "#0A1831",
+    "keywords": [
+      "api",
+      "rest",
+      "webhook",
+      "integration",
+      "http",
+      "endpoint",
+      "request",
+      "response"
+    ]
+  },
+  {
+    "id": "cyberpunk-city",
+    "name": "Cyberpunk City Universe",
+    "description": "A neon skyline with layered buildings and low-lit streets.",
+    "accent": "#70C8FF",
+    "secondary": "#F479D1",
+    "base": "#17132B",
+    "keywords": [
+      "city",
+      "cyberpunk",
+      "neon",
+      "network city"
+    ]
+  },
+  {
+    "id": "cosmic-tech",
+    "name": "Cosmic Tech Universe",
+    "description": "Planets, orbital trajectories and distant star systems.",
+    "accent": "#9EC9FF",
+    "secondary": "#B693FF",
+    "base": "#0D112D",
+    "keywords": [
+      "cosmic",
+      "space",
+      "planet",
+      "orbit",
+      "galaxy"
+    ]
+  },
+  {
+    "id": "quantum",
+    "name": "Quantum Universe",
+    "description": "Intersecting probability waves and floating energy forms.",
+    "accent": "#8EF4FA",
+    "secondary": "#CC8CFF",
+    "base": "#10172D",
+    "keywords": [
+      "quantum",
+      "particle",
+      "probability",
+      "algorithm",
+      "memory"
+    ]
+  },
+  {
+    "id": "data-tunnel",
+    "name": "Data Tunnel Universe",
+    "description": "Perspective tunnel with packets travelling along illuminated rails.",
+    "accent": "#56DDFB",
+    "secondary": "#8EA4FF",
+    "base": "#071C2F",
+    "keywords": [
+      "data flow",
+      "pipeline",
+      "packet",
+      "routing",
+      "network",
+      "stream",
+      "latency"
+    ]
+  },
+  {
+    "id": "automation-factory",
+    "name": "Automation Factory Universe",
+    "description": "Conveyor lanes and industrial robotic machinery.",
+    "accent": "#78E3C3",
+    "secondary": "#FFBE73",
+    "base": "#12252D",
+    "keywords": [
+      "automation",
+      "flow",
+      "trigger",
+      "bulkification",
+      "workflow",
+      "batch",
+      "process"
+    ]
+  },
+  {
+    "id": "technical-battle",
+    "name": "Technical Battle Universe",
+    "description": "Two balanced light zones in a comparison arena.",
+    "accent": "#58DAFF",
+    "secondary": "#FFA184",
+    "base": "#1A1A2C",
+    "keywords": [
+      "versus",
+      "vs",
+      "compare",
+      "comparison",
+      "difference",
+      "tradeoff"
+    ]
+  },
+  {
+    "id": "tech-laboratory",
+    "name": "Tech Laboratory Universe",
+    "description": "A premium laboratory with glass windows and curved instrumentation.",
+    "accent": "#77DBF9",
+    "secondary": "#A9BBFF",
+    "base": "#0C2335",
+    "keywords": [
+      "interview",
+      "tutorial",
+      "example",
+      "experiment",
+      "demo",
+      "explain"
+    ]
+  },
+  {
+    "id": "miniature-tech",
+    "name": "Miniature Tech Universe",
+    "description": "Layered miniature isometric architecture and tiny illuminated buildings.",
+    "accent": "#83E2DB",
+    "secondary": "#F5BE8B",
+    "base": "#10272F",
+    "keywords": [
+      "isometric",
+      "miniature",
+      "object model",
+      "entity",
+      "relationship",
+      "schema"
+    ]
+  },
+  {
+    "id": "glassmorphism",
+    "name": "Glassmorphism Universe",
+    "description": "Translucent architectural glass, frosted edges and elegant blue depth.",
+    "accent": "#8BE7F7",
+    "secondary": "#A9B9FF",
+    "base": "#10283F",
+    "keywords": [
+      "glassmorphism",
+      "glass",
+      "minimal",
+      "premium"
+    ]
+  },
+  {
+    "id": "blueprint",
+    "name": "Blueprint Universe",
+    "description": "Engineering construction lines, wireframes and architectural grids.",
+    "accent": "#7CADFF",
+    "secondary": "#8BE7E8",
+    "base": "#0B2143",
+    "keywords": [
+      "blueprint",
+      "system design",
+      "architecture",
+      "design",
+      "layers",
+      "diagram"
+    ]
+  },
+  {
+    "id": "microchip",
+    "name": "Microchip Universe",
+    "description": "Circuit paths, silicon blocks and pulsing processor traces.",
+    "accent": "#67E2C7",
+    "secondary": "#FFE08B",
+    "base": "#092823",
+    "keywords": [
+      "governor limit",
+      "governor limits",
+      "processor",
+      "cpu",
+      "heap",
+      "performance",
+      "limit",
+      "chip"
+    ]
+  },
+  {
+    "id": "ai-agent",
+    "name": "AI Agent Universe",
+    "description": "A control room of coordinated intelligent service hubs.",
+    "accent": "#74E4FF",
+    "secondary": "#FFBC79",
+    "base": "#101E35",
+    "keywords": [
+      "agentforce",
+      "agent",
+      "agents",
+      "mcp",
+      "orchestration",
+      "tool calling",
+      "model context protocol",
+      "claude"
+    ]
+  },
+  {
+    "id": "cloud-candy-city",
+    "name": "Cloud Candy City",
+    "description": "Pastel cloud islands, floating city towers and colorful cloud infrastructure.",
+    "accent": "#94FAFF",
+    "secondary": "#FFC2EA",
+    "base": "#235E91",
+    "keywords": [
+      "cloud candy city",
+      "salesforce",
+      "cloud infrastructure",
+      "cloud computing",
+      "multi tenant"
+    ],
+    "collection": "colorful",
+    "asset": "universe/colorful/cloud-candy-city.webp",
+    "particle": "sparkle"
+  },
+  {
+    "id": "tropical-tech-island",
+    "name": "Tropical Tech Island",
+    "description": "Sunlit ocean lagoons, eco domes and smart island networks.",
+    "accent": "#73F8D8",
+    "secondary": "#FFE786",
+    "base": "#135A73",
+    "keywords": [
+      "tropical tech island",
+      "networking",
+      "network topology",
+      "internet",
+      "connectivity",
+      "integration"
+    ],
+    "collection": "colorful",
+    "asset": "universe/colorful/tropical-tech-island.webp",
+    "particle": "bubble"
+  },
+  {
+    "id": "rainbow-data-factory",
+    "name": "Rainbow Data Factory",
+    "description": "Rainbow data blocks, conveyor tracks and vibrant automation machinery.",
+    "accent": "#7AF1FF",
+    "secondary": "#FFCA78",
+    "base": "#62537B",
+    "keywords": [
+      "rainbow data factory",
+      "salesforce flow",
+      "apex bulkification",
+      "automation",
+      "workflow",
+      "trigger",
+      "batch"
+    ],
+    "collection": "colorful",
+    "asset": "universe/colorful/rainbow-data-factory.webp",
+    "particle": "cube"
+  },
+  {
+    "id": "solar-circuit-desert",
+    "name": "Solar Circuit Desert",
+    "description": "Golden sandstone, solar arrays and glowing circuitry under violet skies.",
+    "accent": "#FFE080",
+    "secondary": "#BFD8FF",
+    "base": "#824E65",
+    "keywords": [
+      "solar circuit desert",
+      "algorithms",
+      "algorithm",
+      "programming logic",
+      "boolean",
+      "logic gates",
+      "recursion"
+    ],
+    "collection": "colorful",
+    "asset": "universe/colorful/solar-circuit-desert.webp",
+    "particle": "sparkle"
+  },
+  {
+    "id": "crystal-code-cavern",
+    "name": "Crystal Code Cavern",
+    "description": "Luminous amethyst, emerald and cyan crystals around a coding cavern.",
+    "accent": "#A6FFF0",
+    "secondary": "#E6BEFF",
+    "base": "#423177",
+    "keywords": [
+      "crystal code cavern",
+      "debugging",
+      "debug",
+      "code review",
+      "exception handling",
+      "apex",
+      "programming"
+    ],
+    "collection": "colorful",
+    "asset": "universe/colorful/crystal-code-cavern.webp",
+    "particle": "sparkle"
+  },
+  {
+    "id": "holographic-aquarium",
+    "name": "Holographic Aquarium",
+    "description": "Turquoise aquatic glass domes, reef colors and flowing light bubbles.",
+    "accent": "#91EDFF",
+    "secondary": "#F3B9FF",
+    "base": "#126185",
+    "keywords": [
+      "holographic aquarium",
+      "analytics",
+      "data flow",
+      "data visualization",
+      "charts",
+      "analytics dashboard"
+    ],
+    "collection": "colorful",
+    "asset": "universe/colorful/holographic-aquarium.webp",
+    "particle": "bubble"
+  },
+  {
+    "id": "neon-arcade-lab",
+    "name": "Neon Arcade Lab",
+    "description": "Saturated magenta, cobalt and electric lime coding arcade.",
+    "accent": "#D9FF8B",
+    "secondary": "#FFB0EF",
+    "base": "#54388C",
+    "keywords": [
+      "neon arcade lab",
+      "interview",
+      "coding challenge",
+      "quiz",
+      "technical interview",
+      "coding problem"
+    ],
+    "collection": "colorful",
+    "asset": "universe/colorful/neon-arcade-lab.webp",
+    "particle": "pixel"
+  },
+  {
+    "id": "pixel-adventure-world",
+    "name": "Pixel Adventure World",
+    "description": "Bright voxel mountains, bridges, waterfalls and playful block architecture.",
+    "accent": "#C9FF94",
+    "secondary": "#FFE49C",
+    "base": "#306C79",
+    "keywords": [
+      "pixel adventure world",
+      "beginner",
+      "basics",
+      "learn programming",
+      "variables",
+      "loops",
+      "functions"
+    ],
+    "collection": "colorful",
+    "asset": "universe/colorful/pixel-adventure-world.webp",
+    "particle": "pixel"
+  },
+  {
+    "id": "startup-sky-garden",
+    "name": "Startup Sky Garden",
+    "description": "Sunny glass innovation campus with mint foliage and modern terraces.",
+    "accent": "#ADFFDE",
+    "secondary": "#FFE6B3",
+    "base": "#35746C",
+    "keywords": [
+      "startup sky garden",
+      "agentforce",
+      "productivity",
+      "artificial intelligence",
+      "ai assistant",
+      "innovation"
+    ],
+    "collection": "colorful",
+    "asset": "universe/colorful/startup-sky-garden.webp",
+    "particle": "sparkle"
+  },
+  {
+    "id": "retro-computer-museum",
+    "name": "Retro Computer Museum",
+    "description": "Warm peach and mustard vintage computing exhibits and original retro PCs.",
+    "accent": "#E6F6AE",
+    "secondary": "#FFD0A0",
+    "base": "#8C5F46",
+    "keywords": [
+      "retro computer museum",
+      "history of computing",
+      "vintage computing",
+      "computer history",
+      "legacy systems",
+      "operating system"
+    ],
+    "collection": "colorful",
+    "asset": "universe/colorful/retro-computer-museum.webp",
+    "particle": "pixel"
+  },
+  {
+    "id": "origami-data-planet",
+    "name": "Origami Data Planet",
+    "description": "Rich paper-folded landscapes and geometric data structures.",
+    "accent": "#FFE8A3",
+    "secondary": "#A0E9FF",
+    "base": "#624392",
+    "keywords": [
+      "origami data planet",
+      "database",
+      "database architecture",
+      "soql",
+      "sosl",
+      "data model",
+      "relationship",
+      "schema"
+    ],
+    "collection": "colorful",
+    "asset": "universe/colorful/origami-data-planet.webp",
+    "particle": "cube"
+  },
+  {
+    "id": "space-carnival",
+    "name": "Space Carnival",
+    "description": "Bright rocket hubs, colorful planets and a playful cosmic technology fair.",
+    "accent": "#A7E9FF",
+    "secondary": "#FFB1DE",
+    "base": "#744A91",
+    "keywords": [
+      "space carnival",
+      "mcp",
+      "ai agent",
+      "agents",
+      "orchestration",
+      "tool calling",
+      "space technology"
+    ],
+    "collection": "colorful",
+    "asset": "universe/colorful/space-carnival.webp",
+    "particle": "sparkle"
+  }
+]

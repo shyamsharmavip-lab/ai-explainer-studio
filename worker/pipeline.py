@@ -6,6 +6,7 @@ from research import research_topic
 from avatar import speech_envelope
 from visemes import audio_visemes
 from voice_profile import voice_profile
+from universe import normalize as normalize_universe, plan_universes
 from pathlib import Path
 from production import dimensions, duration_target, timing_frames, normalize_scenes, write_sidecars, chunk_long_prompt, CATALOG, STORYBOARDS, LEGACY_TEMPLATES
 
@@ -27,12 +28,17 @@ INCLUDE_GRAPHS = os.getenv("INCLUDE_GRAPHS", "true").strip().lower() == "true"
 ENABLE_SFX = os.getenv("ENABLE_SFX", "true").strip().lower() == "true"
 ENABLE_BGM = os.getenv("ENABLE_BGM", "true").strip().lower() == "true"
 AVATAR = {
-    "style": "rigged" if os.getenv("AVATAR_STYLE", "rigged") == "rigged" else "futuristic" if os.getenv("AVATAR_STYLE") == "futuristic" else "3d" if os.getenv("AVATAR_STYLE") in ("3d", "realistic") else "none",
+    "style": "immersive" if os.getenv("AVATAR_STYLE", "immersive") == "immersive" else "rigged" if os.getenv("AVATAR_STYLE") == "rigged" else "futuristic" if os.getenv("AVATAR_STYLE") == "futuristic" else "3d" if os.getenv("AVATAR_STYLE") in ("3d", "realistic") else "none",
     "position": os.getenv("AVATAR_POSITION", "auto") if os.getenv("AVATAR_POSITION", "auto") in ("auto","left","right","corner","hook") else "auto",
     "presence": max(0,min(100,int(os.getenv("AVATAR_PRESENCE","60")))),
     "lip_sync": os.getenv("AVATAR_LIP_SYNC","true").lower()=="true",
     "gestures": os.getenv("AVATAR_GESTURES","true").lower()=="true",
+    "outfit": os.getenv("AVATAR_OUTFIT","adaptive") if os.getenv("AVATAR_OUTFIT","adaptive") in ("adaptive","signature","casual","professional") else "adaptive",
+    "walking": os.getenv("AVATAR_WALKING","true").lower()=="true",
+    "cinematic_camera": os.getenv("AVATAR_CINEMATIC_CAMERA","true").lower()=="true",
 }
+
+UNIVERSE = normalize_universe(json.loads(os.getenv("UNIVERSE_CONFIG","{}")))
 
 VOICE_SPEED = max(0.75, min(1.5, float(os.getenv("VOICE_SPEED", "1.0"))))
 VOICE_PROFILE_ID=os.getenv("VOICE_PROFILE","indian-tech-mentor")
@@ -330,7 +336,9 @@ NARRATION RULES:
         for attempt in range(2):
             plan = generate_script_with_retry(client, prompt + feedback)
             normalize_scenes(plan["scenes"], INCLUDE_GRAPHS, storyboard_mode=TEMPLATE!="legacy-2d", preference=TEMPLATE)
-            plan["storyboard_version"]="3.5"
+            plan["storyboard_version"]="3.9"
+            plan["universe"]=dict(UNIVERSE)
+            if TEMPLATE!="legacy-2d": plan_universes(plan["scenes"],USER_PROMPT,UNIVERSE)
             plan["avatar"] = dict(AVATAR)
             if TEMPLATE in STORYBOARDS and not any(s["scene_template"]==TEMPLATE for s in plan["scenes"]): plan["storyboard_warning"]="Selected template lacked compatible scene data; used a compatible alternative."
             if LANGUAGE=="hinglish" and any(has_urdu_script(s["narration"]) for s in plan["scenes"]): raise RuntimeError("Unexpected narration script")
@@ -378,13 +386,13 @@ NARRATION RULES:
                 scene["words"] = words
                 # Never trust model-generated timing; this comes only from synthesized audio.
                 scene.pop("visemes",None)
-                if AVATAR["style"]=="rigged" and AVATAR["lip_sync"]:
+                if AVATAR["style"] in ("immersive","rigged") and AVATAR["lip_sync"]:
                     try:
                         cues=audio_visemes(mp3_path,scene["narration"],FPS,VIDEO_SPEED,duration_sec,os.getenv("LANGUAGE","hinglish"))
                         if cues:scene["visemes"]=cues
                     except Exception as exc:
                         print(f"[Avatar] Aligner unavailable ({type(exc).__name__}); using word/audio timing fallback")
-                if AVATAR["style"] in ("3d","futuristic","rigged") and AVATAR["lip_sync"] and TEMPLATE != "legacy-2d":
+                if AVATAR["style"] in ("3d","futuristic","rigged","immersive") and AVATAR["lip_sync"] and TEMPLATE != "legacy-2d":
                     try:
                         scene["speech_envelope"] = speech_envelope(mp3_path, sample_hz=60)
                         scene["speech_sample_hz"] = 60

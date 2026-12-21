@@ -1,6 +1,9 @@
 // Browser-independent proof render of the SAME Three.js worlds and avatar layout.
 // Production still runs Remotion; this is a deliberately independent test harness.
 import fs from "node:fs";
+import {renderUniverse,transitionState} from "../src/universe/render.mjs";
+import {colorfulFrame} from "../src/universe/colorful.mjs";
+import {execFileSync} from "node:child_process";
 import path from "node:path";
 import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
@@ -22,6 +25,21 @@ class Element{
 globalThis.document={createElementNS:(_,n)=>new Element(n)};
 const args=process.argv.slice(2);const manifest=JSON.parse(fs.readFileSync(args[0],"utf8")).plan,out=args[1];fs.mkdirSync(out,{recursive:true});
 const width=manifest.width,height=manifest.height,fps=manifest.fps;
+const universeCatalog=JSON.parse(fs.readFileSync(path.join(base,"src/universe/catalog.json"),"utf8"));
+// The independent SVG proof harness mirrors the shipped asset layers.
+const pngCache=new Map();
+function renderExampleUniverse(spec,opts){
+ const layer=colorfulFrame(spec,opts);
+ if(!layer)return renderUniverse(spec,opts);
+ const ns=opts.namespace||"example",w=opts.width,h=opts.height;
+ if(!pngCache.has(layer.asset)){
+  const raw=execFileSync("ffmpeg",["-v","error","-i",path.join(base,"public",layer.asset),"-frames:v","1","-f","image2pipe","-vcodec","png","-"],{maxBuffer:5e6});
+  pngCache.set(layer.asset,"data:image/png;base64,"+raw.toString("base64"));
+ }
+ const m=layer.transform.match(/translate\(([-.\d]+)%, ([-.\d]+)%\) scale\(([-.\d]+)\)/);
+ const dx=m?Number(m[1])*w/100:0,dy=m?Number(m[2])*h/100:0,z=m?Number(m[3]):1;
+ return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><defs><clipPath id="'+ns+'clip"><rect width="'+w+'" height="'+h+'"/></clipPath><linearGradient id="'+ns+'safe" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#091022" stop-opacity=".75"/><stop offset=".12" stop-color="#091022" stop-opacity=".48"/><stop offset=".35" stop-color="#091022" stop-opacity="0"/><stop offset=".64" stop-color="#091022" stop-opacity="0"/><stop offset=".89" stop-color="#091022" stop-opacity=".76"/><stop offset="1" stop-color="#091022" stop-opacity=".88"/></linearGradient></defs><g clip-path="url(#'+ns+'clip)"><image x="'+(dx+(w-w*z)/2)+'" y="'+(dy+(h-h*z)/2)+'" width="'+w*z+'" height="'+h*z+'" preserveAspectRatio="xMidYMid slice" href="'+pngCache.get(layer.asset)+'"/>'+layer.particles.map(p=>'<circle cx="'+p.x*w/100+'" cy="'+p.y*h/100+'" r="'+Math.max(1,p.size)+'" fill="'+p.color+'" opacity="'+p.opacity+'"/>').join("")+'<rect width="'+w+'" height="'+h+'" fill="url(#'+ns+'safe)"/></g></svg>';
+}
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const text=(s,x,y,size,fill="#f4f8fc",weight=700,align="start",font="DejaVu Sans")=>'<text x="'+x+'" y="'+y+'" font-family="'+font+'" font-size="'+size+'" font-weight="'+weight+'" text-anchor="'+align+'" fill="'+fill+'">'+esc(s)+'</text>';
 const wrap=(s,n)=>{const rows=[];let row="";for(const w of String(s||"").split(/\s+/)){if(row&&row.length+w.length>n){rows.push(row);row=w}else row+=(row?" ":"")+w}if(row)rows.push(row);return rows;};
@@ -46,8 +64,13 @@ for(let i=0;i<manifest.scenes.length;i++){
   const rect=layout?.stage||{left:0,top:height*.24,width,height:height*.49};
   const t=f/fps,p=f/Math.max(1,s.durationInFrames-1);
   let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><defs><radialGradient id="bg"><stop stop-color="#14384d"/><stop offset="1" stop-color="#050a12"/></radialGradient><radialGradient id="halo"><stop stop-color="#336f94" stop-opacity=".55"/><stop offset="1" stop-color="#0b1420" stop-opacity="0"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#bg)"/>';
-  for(let j=0;j<14;j++)svg+='<circle cx="'+((j*137+31)%width)+'" cy="'+((j*271+t*12)%height)+'" r="'+(1+j%3)+'" fill="'+color+'" opacity=".16"/>';
-  svg+=text("◆  CloudAndCode60",65,100,25,"#b9cddd")+text("AVATAR SHOWCASE",width-95,100,21,"#91a9bf",700,"end");
+  const spec=universeCatalog.find(x=>x.id===s.universe_style),previous=universeCatalog.find(x=>x.id===manifest.scenes[i-1]?.universe_style);
+  if(spec&&manifest.universe&&manifest.universe.style!=="off"){
+     const state=transitionState(manifest.universe.transition,f,fps,!!previous&&previous.id!==spec.id),opts={width,height,time:global/fps,config:manifest.universe};
+     if(previous&&state.blend<1)svg+=renderExampleUniverse(previous,{...opts,namespace:"prev"});
+     svg+='<g opacity="'+state.blend+'">'+renderExampleUniverse(spec,{...opts,namespace:"curr"})+'</g>';
+  }else for(let j=0;j<14;j++)svg+='<circle cx="'+((j*137+31)%width)+'" cy="'+((j*271+t*12)%height)+'" r="'+(1+j%3)+'" fill="'+color+'" opacity=".16"/>';
+  svg+=text("◆  CloudAndCode60",65,100,25,"#b9cddd")+text(manifest.universe?"UNIVERSE SHOWCASE":"AVATAR SHOWCASE",width-95,100,21,"#91a9bf",700,"end");
   svg+='<rect x="65" y="182" width="74" height="5" fill="'+color+'"/>';
   let y=260;for(const line of wrap(s.headline_top,24)){svg+=text(line,65,y,76);y+=83;}
   for(const line of wrap(s.headline_accent,37)){svg+=text(line,65,y-15,39,color);y+=46;}

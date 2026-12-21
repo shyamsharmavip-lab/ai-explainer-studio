@@ -1,0 +1,50 @@
+test_avatar_settings_wired (test_avatar.AvatarTests.test_avatar_settings_wired) ... ok
+test_invalid_sample_rate (test_avatar.AvatarTests.test_invalid_sample_rate) ... ok
+test_real_decoded_audio_envelope (test_avatar.AvatarTests.test_real_decoded_audio_envelope) ... ok
+test_disabled (test_dispatch_research.DispatchResearchTests.test_disabled) ... ok
+test_grounding_sources (test_dispatch_research.DispatchResearchTests.test_grounding_sources) ... ok
+test_private_full_prompt (test_dispatch_research.DispatchResearchTests.test_private_full_prompt) ... ok
+test_wrong_project_rejected (test_dispatch_research.DispatchResearchTests.test_wrong_project_rejected) ... ok
+test_duration_mismatch_continues_after_retry (test_pipeline_integration.PipelineIntegration.test_duration_mismatch_continues_after_retry) ... [Webhook skipped] GENERATING_SCRIPT (15%) 
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 1/2: target=60s, actual=20.2s
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 2/2: target=60s, actual=25.2s
+[Duration Warning] Requested duration: 60s; measured duration: 25.2s. Continuing with synchronized narration after one retry.
+ok
+test_worker_manifest_and_sidecars (test_pipeline_integration.PipelineIntegration.test_worker_manifest_and_sidecars) ... [Webhook skipped] RENDERING_VIDEO (70%) 
+[Webhook skipped] GENERATING_SCRIPT (15%) 
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 1/2: target=Auto, actual=1.5s
+ok
+test_durations (test_production.ProductionTests.test_durations) ... ok
+test_graph_switch_and_simulations (test_production.ProductionTests.test_graph_switch_and_simulations) ... ok
+test_long_prompt (test_production.ProductionTests.test_long_prompt) ... ok
+test_native (test_production.ProductionTests.test_native) ... ok
+test_real_word_offsets_and_speed (test_production.ProductionTests.test_real_word_offsets_and_speed) ... ok
+test_sidecars_and_sound (test_production.ProductionTests.test_sidecars_and_sound) ... ok
+test_auto_mapping_and_legacy (test_storyboards.StoryboardTests.test_auto_mapping_and_legacy) ... ok
+test_catalog_complete_and_wired (test_storyboards.StoryboardTests.test_catalog_complete_and_wired) ... ok
+test_every_storyboard_fixture (test_storyboards.StoryboardTests.test_every_storyboard_fixture) ... ok
+test_explicit_selection (test_storyboards.StoryboardTests.test_explicit_selection) ... ok
+test_graph_requires_source_nodes (test_storyboards.StoryboardTests.test_graph_requires_source_nodes) ... ok
+test_incompatible_chart_not_fabricated (test_storyboards.StoryboardTests.test_incompatible_chart_not_fabricated) ... ok
+test_all_30_styles (test_universe.UniverseTests.test_all_30_styles) ... ok
+test_auto_and_hybrid (test_universe.UniverseTests.test_auto_and_hybrid) ... ok
+test_colorful_assets_mirrored_and_valid_webp (test_universe.UniverseTests.test_colorful_assets_mirrored_and_valid_webp) ... ok
+test_colorful_only_modes_and_fixed_preset (test_universe.UniverseTests.test_colorful_only_modes_and_fixed_preset) ... ok
+test_fixed_mode_and_off (test_universe.UniverseTests.test_fixed_mode_and_off) ... ok
+test_keyword_matching (test_universe.UniverseTests.test_keyword_matching) ... ok
+test_selected_defaults (test_universe.UniverseTests.test_selected_defaults) ... ok
+test_ui_catalog_and_renderer_parity (test_universe.UniverseTests.test_ui_catalog_and_renderer_parity) ... ok
+test_validation (test_universe.UniverseTests.test_validation) ... ok
+test_closure_round_pause_and_playback_scaling (test_visemes.VisemeTests.test_closure_round_pause_and_playback_scaling) ... ok
+test_no_aligner_returns_empty_for_word_audio_fallback (test_visemes.VisemeTests.test_no_aligner_returns_empty_for_word_audio_fallback) ... ok
+test_all_profiles_have_distinct_delivery_settings (test_voice_profile.VoiceProfiles.test_all_profiles_have_distinct_delivery_settings) ... ok
+test_default_and_fallback (test_voice_profile.VoiceProfiles.test_default_and_fallback) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 2.224s
+
+OK
+[Webhook skipped] RENDERING_VIDEO (70%) 

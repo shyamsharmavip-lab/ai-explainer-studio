@@ -17,6 +17,6 @@ class AvatarTests(unittest.TestCase):
         with self.assertRaises(ValueError): speech_envelope("invalid",0)
     def test_avatar_settings_wired(self):
         root=Path(__file__).resolve().parents[2]
-        for name in ["avatarStyle","avatarPosition","avatarPresence","avatarLipSync","avatarGestures"]:
+        for name in ["avatarStyle","avatarPosition","avatarPresence","avatarLipSync","avatarGestures","avatarOutfit","avatarWalking","avatarCinematicCamera"]:
             for rel in ["apps/web/app/page.tsx","apps/web/app/api/jobs/route.ts","worker/dispatch.py"]:
                 self.assertIn(name,(root/rel).read_text())
