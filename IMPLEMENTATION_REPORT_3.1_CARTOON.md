@@ -1,0 +1,6 @@
+# 3.1 Cartoon Edition
+This revision removes the user-supplied photograph from the renderer and from the bundled source/assets. Neither the JPEG portrait, the embedded-photo GLB nor the photo-relief rig is shipped. All presenters are original procedural Three.js geometry. Old realistic-style configurations select the cartoon as a compatibility fallback. The previous saved 3.1 portrait package is not modified or deleted.
+
+Default cartoon, auto placement, 50% scene-duration target, speech and gestures enabled. Retains all 12 animated storyboard templates, video layouts, audio controls, previous duration hotfix and no-avatar mode. Smooth blink curve, expanded eyes, new cartoon palette, letter-timed mouth closure and rounded/wide mouth approximation. Lip-sync is not phoneme-accurate. Includes upper-body articulation with pointing gesture.
+
+Verification: 21 Python tests passed with offline provider-import substitutes and mocks; 26 JavaScript tests passed; web and video TypeScript checks passed. No production cloud deployment or real TTS tested. Sample MP4 is standalone offline SVG/FFmpeg render using the same shared Three.js meshes, with English Flite narration and approximate captions. Production Hinglish option is unchanged. No photo assets are required.

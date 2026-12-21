@@ -1,8 +1,37 @@
-# AI Explainer Studio 2.1 · CloudAndCode60
+# AI Explainer Studio 3.4 Natural Presenter Edition · CloudAndCode60
 
 A prompt-driven technical video studio. Existing Next.js portal, GitHub Actions render workflow, Gemini plan generation, Edge TTS narration, Supabase projects and legacy Remotion templates are retained.
 
-## 2.1 changes
+## 3.4 Natural Presenter Edition
+- Keeps the original approved cartoon mentor and 60% hook/left/right/ending presenter timing.
+- Eight localized textured mouth poses replace the artificial drawn mouth cavity and teeth. Existing timed segment/audio cue and word/audio fallback remain.
+- Phrase-driven alternating arm/wrist gestures, restrained head nods, brows, smiles and irregular blinks; no mirrored repetitive waving.
+- Indian Tech Mentor (155 WPM planning target, -3Hz pitch) now default; Energetic Tech Creator and Premium AI Explainer are optional. Existing Prabhat/Madhur voices and rate control retained.
+- Voice persona directs script generation; pitch/rate sent to Edge TTS. Word/phoneme accuracy and achieved WPM depend on provider and aligner.
+- See [Natural Presenter Guide](NATURAL_PRESENTER_GUIDE.md) and [3.4 test report](IMPLEMENTATION_REPORT_3.4.md).
+
+## 3.3 Rigged Mentor Edition
+- New original approved 3D cartoon mentor default, using a textured closed upper-body mesh, nine skeletal joints and nine face morph targets.
+- Independent jaw, mouth shape, face and upper-body animation; no GIF frame swaps in default mode.
+- Native narration track: real timed synthesizer segments or optional audio-derived mouth cues, with existing Edge TTS word/audio fallback.
+- 60% exact-by-frame scheduling retained, centered hook and finish, alternating sides. Original GIF, procedural 3D, and no-avatar modes remain optional.
+- See [Rigged Mentor Guide](RIGGED_MENTOR_GUIDE.md) for assets, renderer, optional alignment configuration, and limitations.
+
+## 3.2 Narration-Synced Presenter Edition
+- Uses the supplied original 352×352, 12-frame animated coding presenter GIF (legacy option).
+- Frame-accurate selection from the source animation; measured narration envelope and letter-timed mouth approximations choose open/closed poses.
+- 60% default presenter presence (frame-rounded); automatic centered hook, alternating left/right middle placements and centered ending. Audio envelope sampled at 60 Hz; amplitude-ranked mouth poses with short smoothing and explicit silence/consonant closure. All 12 storyboard templates and original avatar modes remain.
+- Source GIF and decoded frames are bundled in public/avatar/futuristic. No personal portrait assets are used.
+- The GIF is 2D pre-rendered 3D artwork, not a rigged 3D model. Limited source poses and low source resolution mean mouth timing is approximate and full-body animation cannot be synthesized from it.
+
+## 3.0 changes (retained)
+- Original stylized 3D speaking presenter, with automatic/manual placement, approximate runtime presence, speech-driven mouth and gesture controls.
+- Audio envelope extracted from decoded narration at 30 samples/second; word-boundary fallback when decoding fails. Production voice/caption integration remains Edge TTS.
+- Preserves all 12 cinematic storyboards, optional no-avatar and legacy 2D modes.
+- Includes measured-duration retry and warning instead of aborting a valid narration on duration mismatch.
+- See [Avatar Guide](AVATAR_GUIDE.md) for implementation, configuration, preview rendering and deployment limitations.
+
+## 2.1 changes (retained)
 - Twelve new cinematic storyboard presets integrated into the scene planner, web style selector and renderer. See [Storyboard Guide](STORYBOARD_GUIDE.md) for the catalog and showcase render commands.
 - Scene-specific motion, projected 3D labels, code reveals, simulated execution and chart visuals.
 

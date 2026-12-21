@@ -10,4 +10,8 @@ worker/video-engine/public/audio/
 worker/video-engine/public/sound/
 worker/video-engine/src/generated-manifest.json
 
+# Local generated showcases and archive downloads
 /samples/
+*.zip
+*.tsbuildinfo
+worker/video-engine/examples/.avatar-preview-runtime*.cjs

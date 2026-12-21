@@ -161,16 +161,22 @@ export default function StudioPage() {
   // Speed & Adaptive Pacing
   const [videoSpeed, setVideoSpeed] = useState<number>(1.0);
   const [pacingMode, setPacingMode] = useState<string>("adaptive");
-  const [voiceSpeed, setVoiceSpeed] = useState<number>(1.05);
+  const [voiceSpeed, setVoiceSpeed] = useState<number>(1.0);
 
   // Collapsible Advanced Settings
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [voiceProfile,setVoiceProfile]=useState("indian-tech-mentor");
   const [voiceId, setVoiceId] = useState("en-IN-PrabhatNeural");
   const [humorMode, setHumorMode] = useState(true);
   const [includeGraphs, setIncludeGraphs] = useState(true);
   const [quality, setQuality] = useState("1080p");
   const [enableSfx, setEnableSfx] = useState(true);
   const [enableBgm, setEnableBgm] = useState(true);
+  const [avatarStyle,setAvatarStyle] = useState("rigged");
+  const [avatarPosition,setAvatarPosition] = useState("auto");
+  const [avatarPresence,setAvatarPresence] = useState(60);
+  const [avatarLipSync,setAvatarLipSync] = useState(true);
+  const [avatarGestures,setAvatarGestures] = useState(true);
 
   // Trending Topics
   const [selectedCategory, setSelectedCategory] = useState("Salesforce & Agentforce");
@@ -343,7 +349,7 @@ export default function StudioPage() {
         body: JSON.stringify({
           topic: prompt.trim(),
           aspectRatio,
-          voiceId,
+          voiceId,voiceProfile,
           duration,
           template,
           theme: "cinematic-tech",
@@ -356,6 +362,7 @@ export default function StudioPage() {
           quality,
           enableSfx,
           enableBgm,
+          avatarStyle, avatarPosition, avatarPresence, avatarLipSync, avatarGestures,
         }),
       });
 
@@ -687,6 +694,9 @@ export default function StudioPage() {
                         <label className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-1.5">
                           <Mic className="h-3 w-3 text-amber-400" /> AI Narrator
                         </label>
+                        <select aria-label="Voice delivery profile" value={voiceProfile} onChange={e=>setVoiceProfile(e.target.value)} className="w-full rounded-xl bg-[#0D1322] border border-white/15 px-3 py-2 mb-2 text-xs text-white">
+                          <option value="indian-tech-mentor">Indian Tech Mentor (recommended)</option><option value="energetic-tech-creator">Energetic Tech Creator</option><option value="premium-ai-explainer">Premium AI Explainer</option>
+                        </select>
                         <select
                           value={voiceId}
                           onChange={(e) => setVoiceId(e.target.value)}
@@ -713,6 +723,25 @@ export default function StudioPage() {
                       </div>
                     </div>
 
+                    <fieldset className="rounded-xl border border-cyan-500/25 bg-[#0D1728] p-4 space-y-3">
+                      <legend className="px-2 text-sm font-semibold text-cyan-200">3D Avatar Presenter</legend>
+                      <label className="block text-xs text-slate-300">Presenter
+                        <select value={avatarStyle} onChange={e=>setAvatarStyle(e.target.value)} className="mt-1 block w-full rounded-lg bg-[#0D1322] border border-white/15 p-2">
+                          <option value="rigged">Original rigged 3D tech mentor</option><option value="futuristic">Legacy GIF presenter</option><option value="3d">Original 3D cartoon instructor</option><option value="none">No avatar (original storyboards)</option>
+                        </select>
+                      </label>
+                      {avatarStyle!=="none" && <><label className="block text-xs text-slate-300">Position
+                        <select value={avatarPosition} onChange={e=>setAvatarPosition(e.target.value)} className="mt-1 block w-full rounded-lg bg-[#0D1322] border border-white/15 p-2">
+                          <option value="auto">Auto: hook → left → right → ending</option><option value="left">Left</option><option value="right">Right</option><option value="corner">Corner</option><option value="hook">Close-up</option>
+                        </select>
+                      </label>
+                      <label className="block text-xs text-slate-300">Screen presence: {avatarPresence}%
+                        <input type="range" min={0} max={100} step={5} value={avatarPresence} onChange={e=>setAvatarPresence(Number(e.target.value))} className="block w-full accent-cyan-400"/>
+                      </label>
+                      <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={avatarLipSync} onChange={e=>setAvatarLipSync(e.target.checked)}/> Speech-driven facial animation</label>
+                      <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={avatarGestures} onChange={e=>setAvatarGestures(e.target.checked)}/> Presenter movements</label>
+                      <p className="text-[11px] text-slate-400">Presence is scheduled by frame. Auto shows the opening, alternating sides, and closing when enough storyboard scenes are available. Legacy 2D is unchanged.</p></>}
+                    </fieldset>
                     <div className="flex flex-wrap gap-2">
                       <button type="button" onClick={() => setEnableSfx(v => !v)} className="px-3 py-2 rounded-xl border border-white/20 text-xs text-slate-200">SFX: {enableSfx ? "On" : "Off"}</button>
                       <button type="button" onClick={() => setEnableBgm(v => !v)} className="px-3 py-2 rounded-xl border border-white/20 text-xs text-slate-200">Music: {enableBgm ? "On" : "Off"}</button>

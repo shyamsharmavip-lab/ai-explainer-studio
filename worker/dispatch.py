@@ -20,12 +20,23 @@ def main():
     config=json.loads(os.environ.get("CONFIG_JSON","{}") or "{}")
     quality=config.get("quality","1080p")
     if quality not in ("1080p","1080p60","720p"): raise ValueError("Invalid quality")
+    style=config.get("avatarStyle","rigged")
+    if style == "realistic": style = "3d"
+    position=config.get("avatarPosition","auto")
+    if style not in ("rigged","futuristic","3d","none") or position not in ("auto","left","right","corner","hook"): raise ValueError("Invalid avatar configuration")
+    presence=config.get("avatarPresence",60)
+    if not isinstance(presence,(float,int)) or isinstance(presence,bool) or not 0<=presence<=100: raise ValueError("Invalid avatar presence")
+    voice_profile=config.get("voiceProfile","indian-tech-mentor")
+    if voice_profile not in ("indian-tech-mentor","energetic-tech-creator","premium-ai-explainer"):raise ValueError("Invalid voice profile")
     safe={
         "RENDER_FPS":"60" if quality=="1080p60" else "30", "QUALITY":quality,
         "THEME":config.get("theme","cinematic-tech"),"LANGUAGE":config.get("language","hinglish"),
         "AUDIENCE_LEVEL":config.get("audienceLevel","intermediate"),"PACING_MODE":config.get("pacingMode","adaptive"),
-        "VOICE_SPEED":str(max(.75,min(1.5,float(config.get("voiceSpeed",1.05))))),
+        "VOICE_SPEED":str(max(.75,min(1.5,float(config.get("voiceSpeed",1.0))))),
+        "VOICE_PROFILE":voice_profile,
         "VIDEO_SPEED":str(max(.5,min(2,float(config.get("videoSpeed",1))))),
+        "AVATAR_STYLE":style,"AVATAR_POSITION":position,"AVATAR_PRESENCE":str(round(presence)),
+        "AVATAR_LIP_SYNC":str(config.get("avatarLipSync",True) is True).lower(),"AVATAR_GESTURES":str(config.get("avatarGestures",True) is True).lower(),
         "ENABLE_SFX":str(config.get("enableSfx",True) is True).lower(),"ENABLE_BGM":str(config.get("enableBgm",True) is True).lower(),
     }
     with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:

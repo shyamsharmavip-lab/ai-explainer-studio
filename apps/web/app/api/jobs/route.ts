@@ -29,9 +29,14 @@ export async function POST(req: Request) {
       theme: typeof body.theme === "string" ? body.theme.slice(0,80) : "cinematic-tech",
       language: choices(body.language, ["hinglish","english"], "hinglish"),
       audienceLevel: choices(body.audienceLevel, ["beginner","intermediate","advanced"], "intermediate"),
-      voiceSpeed: number(body.voiceSpeed,.75,1.5,1.05), videoSpeed:number(body.videoSpeed,.5,2,1),
+      voiceProfile:choices(body.voiceProfile, ["indian-tech-mentor","energetic-tech-creator","premium-ai-explainer"], "indian-tech-mentor"),
+      voiceSpeed: number(body.voiceSpeed,.75,1.5,1.0), videoSpeed:number(body.videoSpeed,.5,2,1),
       pacingMode: choices(body.pacingMode, ["slow","normal","fast","ultra-fast","cinematic","adaptive"], "adaptive"),
       quality: choices(body.quality, ["1080p","1080p60","720p"], "1080p"),
+      avatarStyle:choices(body.avatarStyle === "realistic" ? "3d" : body.avatarStyle, ["rigged","futuristic","3d","none"], "rigged"),
+      avatarPosition:choices(body.avatarPosition, ["auto","left","right","corner","hook"], "auto"),
+      avatarPresence:number(body.avatarPresence,0,100,60),
+      avatarLipSync:flag(body.avatarLipSync), avatarGestures:flag(body.avatarGestures),
       enableSfx:flag(body.enableSfx), enableBgm:flag(body.enableBgm),
     };
     const {data:project,error} = await db.from("video_projects").insert({topic:topic.slice(0,200),voice_id:voiceId,aspect_ratio:aspectRatio}).select().single();

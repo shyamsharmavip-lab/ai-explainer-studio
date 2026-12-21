@@ -1,0 +1,1289 @@
+{
+  "plan": {
+    "engine": "cinematic-3d",
+    "storyboard_version": "3.4",
+    "render_backend": "software",
+    "demo": true,
+    "brand_cloud_text": "CloudAndCode60",
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "video_speed": 1,
+    "enable_bgm": false,
+    "enable_sfx": false,
+    "sound_assets": true,
+    "scenes": [
+      {
+        "id": "bug_explosion",
+        "phase": "HOOK",
+        "scene_template": "bug_explosion",
+        "headline_top": "A critical bug?",
+        "headline_accent": "Find the root cause.",
+        "visual_focus": "Diagnose before changing code.",
+        "accent_color": "#FF637A",
+        "secondary_color": "#FFAD67",
+        "camera": "impact",
+        "durationInFrames": 71,
+        "audioFile": "audio/mentor-0.wav",
+        "sfx_cue": "reveal",
+        "narration": "A query in a loop can fail.",
+        "speech_envelope": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.245,
+          0.295,
+          0.152,
+          0.059,
+          0.008,
+          0,
+          0.001,
+          0.039,
+          0.029,
+          0.024,
+          0.031,
+          0.312,
+          0.323,
+          0.558,
+          0.856,
+          1,
+          1,
+          1,
+          1,
+          0.991,
+          0.98,
+          0.608,
+          0.838,
+          0.858,
+          0.992,
+          1,
+          0.974,
+          1,
+          0.949,
+          0.697,
+          0.807,
+          0.41,
+          0.396,
+          0.417,
+          0.444,
+          0.676,
+          0.775,
+          0.821,
+          0.926,
+          0.969,
+          0.827,
+          0.733,
+          0.662,
+          0.59,
+          0.385,
+          0.571,
+          0.585,
+          0.459,
+          0.663,
+          0.757,
+          0.711,
+          0.883,
+          0.691,
+          0.8,
+          0.693,
+          0.744,
+          1,
+          0.928,
+          0.708,
+          0.517,
+          0.289,
+          0.158,
+          0.001,
+          0,
+          0,
+          0.016,
+          0,
+          0.04,
+          0.06,
+          0.067,
+          0.523,
+          0.785,
+          0.875,
+          0.713,
+          0.833,
+          0.68,
+          0.869,
+          0.988,
+          0.659,
+          0.323,
+          0.053,
+          0.058,
+          0.077,
+          0.044,
+          0.237,
+          0.656,
+          0.74,
+          0.833,
+          0.821,
+          0.819,
+          0.877,
+          0.806,
+          1,
+          0.862,
+          0.825,
+          0.639,
+          0.429,
+          0.494,
+          0.627,
+          0.551,
+          0.652,
+          0.542,
+          0.309,
+          0.24,
+          0.191,
+          0.137,
+          0.096,
+          0.064,
+          0.003,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "speech_sample_hz": 60,
+        "words": [
+          {
+            "word": "A",
+            "startFrame": 4,
+            "endFrame": 12
+          },
+          {
+            "word": "query",
+            "startFrame": 12,
+            "endFrame": 20
+          },
+          {
+            "word": "in",
+            "startFrame": 20,
+            "endFrame": 28
+          },
+          {
+            "word": "a",
+            "startFrame": 28,
+            "endFrame": 35
+          },
+          {
+            "word": "loop",
+            "startFrame": 35,
+            "endFrame": 43
+          },
+          {
+            "word": "can",
+            "startFrame": 43,
+            "endFrame": 51
+          },
+          {
+            "word": "fail.",
+            "startFrame": 51,
+            "endFrame": 59
+          }
+        ],
+        "visemes": [
+          {
+            "phone": "pau",
+            "startFrame": 0,
+            "endFrame": 5
+          },
+          {
+            "phone": "ax",
+            "startFrame": 5,
+            "endFrame": 6
+          },
+          {
+            "phone": "k",
+            "startFrame": 6,
+            "endFrame": 10
+          },
+          {
+            "phone": "w",
+            "startFrame": 10,
+            "endFrame": 13
+          },
+          {
+            "phone": "iy",
+            "startFrame": 13,
+            "endFrame": 16
+          },
+          {
+            "phone": "r",
+            "startFrame": 16,
+            "endFrame": 18
+          },
+          {
+            "phone": "iy",
+            "startFrame": 18,
+            "endFrame": 21
+          },
+          {
+            "phone": "ih",
+            "startFrame": 21,
+            "endFrame": 24
+          },
+          {
+            "phone": "n",
+            "startFrame": 24,
+            "endFrame": 28
+          },
+          {
+            "phone": "ax",
+            "startFrame": 28,
+            "endFrame": 29
+          },
+          {
+            "phone": "l",
+            "startFrame": 29,
+            "endFrame": 33
+          },
+          {
+            "phone": "uw",
+            "startFrame": 33,
+            "endFrame": 36
+          },
+          {
+            "phone": "p",
+            "startFrame": 36,
+            "endFrame": 38
+          },
+          {
+            "phone": "k",
+            "startFrame": 38,
+            "endFrame": 40
+          },
+          {
+            "phone": "ae",
+            "startFrame": 40,
+            "endFrame": 44
+          },
+          {
+            "phone": "n",
+            "startFrame": 44,
+            "endFrame": 45
+          },
+          {
+            "phone": "f",
+            "startFrame": 45,
+            "endFrame": 47
+          },
+          {
+            "phone": "ey",
+            "startFrame": 47,
+            "endFrame": 54
+          },
+          {
+            "phone": "l",
+            "startFrame": 54,
+            "endFrame": 59
+          },
+          {
+            "phone": "pau",
+            "startFrame": 59,
+            "endFrame": 64
+          }
+        ]
+      },
+      {
+        "id": "floating_code_studio",
+        "phase": "DEMO",
+        "scene_template": "floating_code_studio",
+        "headline_top": "Fix the query.",
+        "headline_accent": "Use a single collection.",
+        "visual_focus": "",
+        "accent_color": "#5DE8FF",
+        "secondary_color": "#AA8DFF",
+        "camera": "macro",
+        "durationInFrames": 71,
+        "audioFile": "audio/mentor-1.wav",
+        "sfx_cue": "reveal",
+        "code_lines": [
+          "Set<Id> ids = accountIds;",
+          "List<Account> rows = [",
+          "  SELECT Id FROM Account",
+          "  WHERE Id IN :ids ];"
+        ],
+        "narration": "Collect all record IDs first.",
+        "speech_envelope": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.049,
+          0.055,
+          0.29,
+          0.309,
+          0.348,
+          0.813,
+          0.729,
+          0.751,
+          0.583,
+          0.794,
+          0.743,
+          0.674,
+          0.958,
+          1,
+          1,
+          1,
+          1,
+          0.98,
+          0.849,
+          0.338,
+          0.068,
+          0.008,
+          0.043,
+          0.022,
+          0.055,
+          0.116,
+          0.586,
+          0.778,
+          0.644,
+          0.72,
+          0.679,
+          0.836,
+          0.729,
+          0.633,
+          0.557,
+          0.434,
+          0.602,
+          0.751,
+          0.964,
+          0.968,
+          0.984,
+          0.862,
+          0.738,
+          0.292,
+          0.015,
+          0,
+          0.057,
+          0.039,
+          0.166,
+          0.893,
+          0.936,
+          0.866,
+          0.725,
+          0.49,
+          0.377,
+          0.537,
+          0.301,
+          0.113,
+          0.08,
+          0.177,
+          0.327,
+          0.728,
+          0.699,
+          1,
+          0.96,
+          0.827,
+          0.859,
+          0.57,
+          0.505,
+          0.346,
+          0.099,
+          0.062,
+          0.124,
+          0.111,
+          0.263,
+          0.564,
+          0.457,
+          0.259,
+          0.1,
+          0.054,
+          0.06,
+          0.055,
+          0.059,
+          0.043,
+          0.295,
+          0.895,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0.95,
+          0.954,
+          0.865,
+          0.611,
+          0.457,
+          0.268,
+          0.183,
+          0.307,
+          0.436,
+          0.488,
+          0.463,
+          0.499,
+          0.207,
+          0.058,
+          0.01,
+          0.041,
+          0.091,
+          0.024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "speech_sample_hz": 60,
+        "words": [
+          {
+            "word": "Collect",
+            "startFrame": 4,
+            "endFrame": 15
+          },
+          {
+            "word": "all",
+            "startFrame": 15,
+            "endFrame": 26
+          },
+          {
+            "word": "record",
+            "startFrame": 26,
+            "endFrame": 37
+          },
+          {
+            "word": "IDs",
+            "startFrame": 37,
+            "endFrame": 48
+          },
+          {
+            "word": "first.",
+            "startFrame": 48,
+            "endFrame": 59
+          }
+        ],
+        "visemes": [
+          {
+            "phone": "pau",
+            "startFrame": 0,
+            "endFrame": 4
+          },
+          {
+            "phone": "k",
+            "startFrame": 4,
+            "endFrame": 6
+          },
+          {
+            "phone": "ax",
+            "startFrame": 6,
+            "endFrame": 8
+          },
+          {
+            "phone": "l",
+            "startFrame": 8,
+            "endFrame": 13
+          },
+          {
+            "phone": "eh",
+            "startFrame": 13,
+            "endFrame": 15
+          },
+          {
+            "phone": "k",
+            "startFrame": 15,
+            "endFrame": 17
+          },
+          {
+            "phone": "t",
+            "startFrame": 17,
+            "endFrame": 18
+          },
+          {
+            "phone": "ao",
+            "startFrame": 18,
+            "endFrame": 19
+          },
+          {
+            "phone": "l",
+            "startFrame": 19,
+            "endFrame": 22
+          },
+          {
+            "phone": "r",
+            "startFrame": 22,
+            "endFrame": 26
+          },
+          {
+            "phone": "eh",
+            "startFrame": 26,
+            "endFrame": 27
+          },
+          {
+            "phone": "k",
+            "startFrame": 27,
+            "endFrame": 29
+          },
+          {
+            "phone": "er",
+            "startFrame": 29,
+            "endFrame": 32
+          },
+          {
+            "phone": "d",
+            "startFrame": 32,
+            "endFrame": 35
+          },
+          {
+            "phone": "ih",
+            "startFrame": 35,
+            "endFrame": 39
+          },
+          {
+            "phone": "d",
+            "startFrame": 39,
+            "endFrame": 42
+          },
+          {
+            "phone": "z",
+            "startFrame": 42,
+            "endFrame": 44
+          },
+          {
+            "phone": "f",
+            "startFrame": 44,
+            "endFrame": 47
+          },
+          {
+            "phone": "er",
+            "startFrame": 47,
+            "endFrame": 54
+          },
+          {
+            "phone": "s",
+            "startFrame": 54,
+            "endFrame": 58
+          },
+          {
+            "phone": "t",
+            "startFrame": 58,
+            "endFrame": 60
+          },
+          {
+            "phone": "pau",
+            "startFrame": 60,
+            "endFrame": 65
+          }
+        ]
+      },
+      {
+        "id": "data_flow_journey",
+        "phase": "DEMO",
+        "scene_template": "data_flow_journey",
+        "headline_top": "Query once.",
+        "headline_accent": "Outside the loop.",
+        "visual_focus": "One request retrieves all records.",
+        "accent_color": "#57E2FF",
+        "secondary_color": "#FFAF64",
+        "camera": "track",
+        "durationInFrames": 87,
+        "audioFile": "audio/mentor-2.wav",
+        "sfx_cue": "reveal",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "Records",
+            "sublabel": "",
+            "icon": "",
+            "color": "#62E1FF"
+          },
+          {
+            "id": "1",
+            "label": "Set of IDs",
+            "sublabel": "",
+            "icon": "",
+            "color": "#FFAE68"
+          },
+          {
+            "id": "2",
+            "label": "Single SOQL",
+            "sublabel": "",
+            "icon": "",
+            "color": "#AC91FF"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "0",
+            "to_id": "1",
+            "label": ""
+          },
+          {
+            "from_id": "1",
+            "to_id": "2",
+            "label": ""
+          }
+        ],
+        "narration": "Run one query, outside the loop.",
+        "speech_envelope": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.049,
+          0.511,
+          0.851,
+          1,
+          1,
+          1,
+          0.863,
+          0.66,
+          0.614,
+          0.622,
+          0.705,
+          0.786,
+          0.895,
+          1,
+          1,
+          0.979,
+          1,
+          1,
+          0.856,
+          0.737,
+          0.637,
+          0.537,
+          0.471,
+          0.464,
+          0.431,
+          0.566,
+          0.799,
+          0.851,
+          0.877,
+          0.959,
+          0.961,
+          1,
+          1,
+          0.938,
+          0.797,
+          0.803,
+          0.628,
+          0.438,
+          0.298,
+          0.068,
+          0.002,
+          0,
+          0,
+          0.041,
+          0.042,
+          0.022,
+          0.009,
+          0.001,
+          0.086,
+          0.405,
+          0.74,
+          0.917,
+          1,
+          1,
+          1,
+          0.973,
+          0.713,
+          0.746,
+          0.67,
+          0.837,
+          0.75,
+          0.77,
+          0.625,
+          0.467,
+          0.316,
+          0.232,
+          0.175,
+          0.163,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.089,
+          0.125,
+          0.306,
+          0.421,
+          0.525,
+          0.552,
+          0.573,
+          0.739,
+          0.745,
+          0.588,
+          0.323,
+          0.574,
+          0.527,
+          0.308,
+          0.079,
+          0.007,
+          0.048,
+          0.09,
+          0.253,
+          0.418,
+          0.401,
+          0.637,
+          0.543,
+          0.476,
+          0.325,
+          0.131,
+          0.257,
+          0.645,
+          0.64,
+          0.787,
+          0.737,
+          0.719,
+          0.853,
+          0.683,
+          0.855,
+          0.622,
+          0.469,
+          0.415,
+          0.065,
+          0.056,
+          0.066,
+          0.055,
+          0.135,
+          0.473,
+          0.732,
+          0.647,
+          0.675,
+          0.597,
+          0.584,
+          0.571,
+          0.781,
+          0.88,
+          0.919,
+          1,
+          0.717,
+          0.555,
+          0.525,
+          0.409,
+          0.546,
+          0.335,
+          0.297,
+          0.163,
+          0.1,
+          0.1,
+          0,
+          0,
+          0,
+          0.015,
+          0.0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "speech_sample_hz": 60,
+        "words": [
+          {
+            "word": "Run",
+            "startFrame": 4,
+            "endFrame": 16
+          },
+          {
+            "word": "one",
+            "startFrame": 16,
+            "endFrame": 28
+          },
+          {
+            "word": "query,",
+            "startFrame": 28,
+            "endFrame": 40
+          },
+          {
+            "word": "outside",
+            "startFrame": 40,
+            "endFrame": 51
+          },
+          {
+            "word": "the",
+            "startFrame": 51,
+            "endFrame": 63
+          },
+          {
+            "word": "loop.",
+            "startFrame": 63,
+            "endFrame": 75
+          }
+        ],
+        "visemes": [
+          {
+            "phone": "pau",
+            "startFrame": 0,
+            "endFrame": 4
+          },
+          {
+            "phone": "r",
+            "startFrame": 4,
+            "endFrame": 9
+          },
+          {
+            "phone": "ah",
+            "startFrame": 9,
+            "endFrame": 11
+          },
+          {
+            "phone": "n",
+            "startFrame": 11,
+            "endFrame": 14
+          },
+          {
+            "phone": "w",
+            "startFrame": 14,
+            "endFrame": 18
+          },
+          {
+            "phone": "ah",
+            "startFrame": 18,
+            "endFrame": 20
+          },
+          {
+            "phone": "n",
+            "startFrame": 20,
+            "endFrame": 23
+          },
+          {
+            "phone": "k",
+            "startFrame": 23,
+            "endFrame": 27
+          },
+          {
+            "phone": "w",
+            "startFrame": 27,
+            "endFrame": 29
+          },
+          {
+            "phone": "iy",
+            "startFrame": 29,
+            "endFrame": 32
+          },
+          {
+            "phone": "r",
+            "startFrame": 32,
+            "endFrame": 35
+          },
+          {
+            "phone": "iy",
+            "startFrame": 35,
+            "endFrame": 37
+          },
+          {
+            "phone": "pau",
+            "startFrame": 37,
+            "endFrame": 41
+          },
+          {
+            "phone": "aw",
+            "startFrame": 41,
+            "endFrame": 47
+          },
+          {
+            "phone": "t",
+            "startFrame": 47,
+            "endFrame": 49
+          },
+          {
+            "phone": "s",
+            "startFrame": 49,
+            "endFrame": 54
+          },
+          {
+            "phone": "ay",
+            "startFrame": 54,
+            "endFrame": 59
+          },
+          {
+            "phone": "d",
+            "startFrame": 59,
+            "endFrame": 61
+          },
+          {
+            "phone": "dh",
+            "startFrame": 61,
+            "endFrame": 62
+          },
+          {
+            "phone": "ax",
+            "startFrame": 62,
+            "endFrame": 64
+          },
+          {
+            "phone": "l",
+            "startFrame": 64,
+            "endFrame": 67
+          },
+          {
+            "phone": "uw",
+            "startFrame": 67,
+            "endFrame": 72
+          },
+          {
+            "phone": "p",
+            "startFrame": 72,
+            "endFrame": 76
+          },
+          {
+            "phone": "pau",
+            "startFrame": 76,
+            "endFrame": 81
+          }
+        ]
+      },
+      {
+        "id": "exploded_architecture",
+        "phase": "CTA",
+        "scene_template": "exploded_architecture",
+        "headline_top": "Bulkify your Apex.",
+        "headline_accent": "Avoid governor limit errors.",
+        "visual_focus": "Keep queries outside loops.",
+        "accent_color": "#62E1FF",
+        "secondary_color": "#AC8DFF",
+        "camera": "reveal",
+        "durationInFrames": 75,
+        "audioFile": "audio/mentor-3.wav",
+        "sfx_cue": "reveal",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "Results",
+            "sublabel": "",
+            "icon": "",
+            "color": "#62E1FF"
+          },
+          {
+            "id": "1",
+            "label": "Single SOQL",
+            "sublabel": "",
+            "icon": "",
+            "color": "#FFAE68"
+          },
+          {
+            "id": "2",
+            "label": "Record IDs",
+            "sublabel": "",
+            "icon": "",
+            "color": "#AC91FF"
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "0",
+            "to_id": "1",
+            "label": ""
+          },
+          {
+            "from_id": "1",
+            "to_id": "2",
+            "label": ""
+          }
+        ],
+        "narration": "Bulkify your Apex code.",
+        "speech_envelope": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.037,
+          0.12,
+          0.042,
+          0,
+          0.175,
+          1,
+          1,
+          0.855,
+          0.678,
+          0.834,
+          0.506,
+          0.237,
+          0.05,
+          0,
+          0.001,
+          0.054,
+          0.053,
+          0.128,
+          0.441,
+          0.309,
+          0.021,
+          0.011,
+          0.013,
+          0.044,
+          0.075,
+          0.088,
+          0.093,
+          0.088,
+          0.064,
+          0.035,
+          0.272,
+          0.762,
+          0.825,
+          1,
+          1.0,
+          0.867,
+          1,
+          0.9,
+          0.894,
+          0.936,
+          0.897,
+          0.913,
+          0.869,
+          0.77,
+          0.989,
+          0.725,
+          0.996,
+          0.755,
+          0.853,
+          0.633,
+          0.794,
+          0.804,
+          0.877,
+          0.969,
+          0.979,
+          1,
+          0.936,
+          0.793,
+          1,
+          0.98,
+          0.901,
+          0.771,
+          0.873,
+          0.999,
+          0.858,
+          0.899,
+          0.978,
+          0.904,
+          0.826,
+          0.931,
+          0.578,
+          0.347,
+          0.039,
+          0,
+          0,
+          0,
+          0.007,
+          0.029,
+          0.034,
+          0.048,
+          0.429,
+          0.706,
+          0.574,
+          0.293,
+          0,
+          0.05,
+          0.042,
+          0.117,
+          0.326,
+          0.694,
+          0.519,
+          0.359,
+          0.126,
+          0,
+          0,
+          0.027,
+          0.059,
+          0.036,
+          0.231,
+          0.482,
+          0.813,
+          0.63,
+          0.861,
+          0.758,
+          0.937,
+          0.842,
+          0.732,
+          0.93,
+          0.858,
+          0.648,
+          0.694,
+          0.518,
+          0.262,
+          0.147,
+          0.033,
+          0.006,
+          0.079,
+          0.005,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "speech_sample_hz": 60,
+        "words": [
+          {
+            "word": "Bulkify",
+            "startFrame": 4,
+            "endFrame": 19
+          },
+          {
+            "word": "your",
+            "startFrame": 19,
+            "endFrame": 34
+          },
+          {
+            "word": "Apex",
+            "startFrame": 34,
+            "endFrame": 48
+          },
+          {
+            "word": "code.",
+            "startFrame": 48,
+            "endFrame": 63
+          }
+        ],
+        "visemes": [
+          {
+            "phone": "pau",
+            "startFrame": 0,
+            "endFrame": 5
+          },
+          {
+            "phone": "b",
+            "startFrame": 5,
+            "endFrame": 7
+          },
+          {
+            "phone": "ah",
+            "startFrame": 7,
+            "endFrame": 10
+          },
+          {
+            "phone": "l",
+            "startFrame": 10,
+            "endFrame": 11
+          },
+          {
+            "phone": "k",
+            "startFrame": 11,
+            "endFrame": 14
+          },
+          {
+            "phone": "ax",
+            "startFrame": 14,
+            "endFrame": 15
+          },
+          {
+            "phone": "f",
+            "startFrame": 15,
+            "endFrame": 20
+          },
+          {
+            "phone": "ay",
+            "startFrame": 20,
+            "endFrame": 28
+          },
+          {
+            "phone": "y",
+            "startFrame": 28,
+            "endFrame": 33
+          },
+          {
+            "phone": "ao",
+            "startFrame": 33,
+            "endFrame": 34
+          },
+          {
+            "phone": "r",
+            "startFrame": 34,
+            "endFrame": 36
+          },
+          {
+            "phone": "ey",
+            "startFrame": 36,
+            "endFrame": 41
+          },
+          {
+            "phone": "p",
+            "startFrame": 41,
+            "endFrame": 45
+          },
+          {
+            "phone": "eh",
+            "startFrame": 45,
+            "endFrame": 47
+          },
+          {
+            "phone": "k",
+            "startFrame": 47,
+            "endFrame": 49
+          },
+          {
+            "phone": "s",
+            "startFrame": 49,
+            "endFrame": 51
+          },
+          {
+            "phone": "k",
+            "startFrame": 51,
+            "endFrame": 54
+          },
+          {
+            "phone": "ow",
+            "startFrame": 54,
+            "endFrame": 61
+          },
+          {
+            "phone": "d",
+            "startFrame": 61,
+            "endFrame": 64
+          },
+          {
+            "phone": "pau",
+            "startFrame": 64,
+            "endFrame": 69
+          }
+        ]
+      }
+    ],
+    "avatar": {
+      "style": "rigged",
+      "position": "auto",
+      "presence": 60,
+      "lip_sync": true,
+      "gestures": true
+    },
+    "demo_voice": "Flite RMS English, actual synthesized segment timings; caption words estimated"
+  }
+}

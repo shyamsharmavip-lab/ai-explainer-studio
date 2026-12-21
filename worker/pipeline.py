@@ -3,6 +3,9 @@ from google import genai
 from pydantic import BaseModel
 import edge_tts
 from research import research_topic
+from avatar import speech_envelope
+from visemes import audio_visemes
+from voice_profile import voice_profile
 from pathlib import Path
 from production import dimensions, duration_target, timing_frames, normalize_scenes, write_sidecars, chunk_long_prompt, CATALOG, STORYBOARDS, LEGACY_TEMPLATES
 
@@ -23,8 +26,17 @@ HUMOR_MODE = os.getenv("HUMOR_MODE", "true").strip().lower() == "true"
 INCLUDE_GRAPHS = os.getenv("INCLUDE_GRAPHS", "true").strip().lower() == "true"
 ENABLE_SFX = os.getenv("ENABLE_SFX", "true").strip().lower() == "true"
 ENABLE_BGM = os.getenv("ENABLE_BGM", "true").strip().lower() == "true"
+AVATAR = {
+    "style": "rigged" if os.getenv("AVATAR_STYLE", "rigged") == "rigged" else "futuristic" if os.getenv("AVATAR_STYLE") == "futuristic" else "3d" if os.getenv("AVATAR_STYLE") in ("3d", "realistic") else "none",
+    "position": os.getenv("AVATAR_POSITION", "auto") if os.getenv("AVATAR_POSITION", "auto") in ("auto","left","right","corner","hook") else "auto",
+    "presence": max(0,min(100,int(os.getenv("AVATAR_PRESENCE","60")))),
+    "lip_sync": os.getenv("AVATAR_LIP_SYNC","true").lower()=="true",
+    "gestures": os.getenv("AVATAR_GESTURES","true").lower()=="true",
+}
 
-VOICE_SPEED = max(0.75, min(1.5, float(os.getenv("VOICE_SPEED", "1.05"))))
+VOICE_SPEED = max(0.75, min(1.5, float(os.getenv("VOICE_SPEED", "1.0"))))
+VOICE_PROFILE_ID=os.getenv("VOICE_PROFILE","indian-tech-mentor")
+VOICE_PROFILE=voice_profile(VOICE_PROFILE_ID)
 VIDEO_SPEED = max(0.5, min(2.0, float(os.getenv("VIDEO_SPEED", "1.0"))))
 
 ALLOWED_MALE_HINGLISH_VOICES = [
@@ -205,7 +217,7 @@ async def synthesize_hinglish_male(text, preferred_voice, rate_str, out_path):
     candidates += [v for v in ALLOWED_MALE_HINGLISH_VOICES if v not in candidates]
     errors=[]
     for voice in candidates:
-        key=hashlib.sha256(f"word-v2|{voice}|{rate_str}|{clean_text}".encode()).hexdigest()
+        key=hashlib.sha256(f"word-v3|{voice}|{rate_str}|{VOICE_PROFILE['pitch']}|{clean_text}".encode()).hexdigest()
         cached=Path(CACHE_DIR)/f"{key}.mp3"
         meta=cached.with_suffix(".json")
         if cached.exists() and meta.exists():
@@ -218,7 +230,7 @@ async def synthesize_hinglish_male(text, preferred_voice, rate_str, out_path):
         for attempt in range(3):
             try:
                 boundaries=[]
-                comm=edge_tts.Communicate(clean_text,voice,rate=rate_str,boundary="WordBoundary")
+                comm=edge_tts.Communicate(clean_text,voice,rate=rate_str,pitch=VOICE_PROFILE["pitch"],boundary="WordBoundary")
                 with open(out_path,"wb") as f:
                     async for packet in comm.stream():
                         if packet["type"]=="audio": f.write(packet["data"])
@@ -268,7 +280,7 @@ async def run():
         evidence=research_topic(client,effective_prompt)
         width,height=dimensions(ASPECT_RATIO,QUALITY)
         target=duration_target(DURATION)
-        word_budget=round(target*2.25*VOICE_SPEED*VIDEO_SPEED) if target else "adaptive"
+        word_budget=round(target*VOICE_PROFILE["wpm"]/60*VOICE_SPEED*VIDEO_SPEED) if target else "adaptive"
 
         narration_rule = (
             "Write `narration` in natural Indian male Hinglish (strictly Devanagari Hindi mixed with English technical terms, "
@@ -310,6 +322,7 @@ CAPTION & PUNCHLINE RULES:
 
 NARRATION RULES:
 - {narration_rule}
+- Voice persona: {VOICE_PROFILE["direction"]} Keep age/personality consistent. Aim for {VOICE_PROFILE["wpm"]} words/minute at default speed. Natural punctuation and deliberate pauses; do not insert bracketed voice or stage directions in narration. No artificial breathing.
 - {humor_rule}
 - Set `brand_cloud_text` to "CloudAndCode60"."""
 
@@ -317,7 +330,8 @@ NARRATION RULES:
         for attempt in range(2):
             plan = generate_script_with_retry(client, prompt + feedback)
             normalize_scenes(plan["scenes"], INCLUDE_GRAPHS, storyboard_mode=TEMPLATE!="legacy-2d", preference=TEMPLATE)
-            plan["storyboard_version"]="2.1"
+            plan["storyboard_version"]="3.4"
+            plan["avatar"] = dict(AVATAR)
             if TEMPLATE in STORYBOARDS and not any(s["scene_template"]==TEMPLATE for s in plan["scenes"]): plan["storyboard_warning"]="Selected template lacked compatible scene data; used a compatible alternative."
             if LANGUAGE=="hinglish" and any(has_urdu_script(s["narration"]) for s in plan["scenes"]): raise RuntimeError("Unexpected narration script")
             plan["research"]=evidence
@@ -330,6 +344,8 @@ NARRATION RULES:
             plan["theme"] = THEME
             plan["language"] = LANGUAGE
             plan["voice_speed"] = VOICE_SPEED
+            plan["voice_profile"] = VOICE_PROFILE["label"]
+            plan["voice_pitch"] = VOICE_PROFILE["pitch"]
             plan["video_speed"] = VIDEO_SPEED
             plan["enable_sfx"] = ENABLE_SFX
             plan["enable_bgm"] = ENABLE_BGM
@@ -345,7 +361,10 @@ NARRATION RULES:
             used_voice = VOICE_ID
             for idx, scene in enumerate(plan["scenes"]):
                 mp3_path = f"{audio_dir}/beat_{idx}.mp3"
-                used_voice, boundaries = await synthesize_hinglish_male(scene["narration"], VOICE_ID, rate_str, mp3_path)
+                previous_voice=used_voice
+                used_voice, boundaries = await synthesize_hinglish_male(scene["narration"], previous_voice, rate_str, mp3_path)
+                if idx > 0 and used_voice != previous_voice:
+                    raise RuntimeError("Narrator changed mid-video; retry the job to preserve voice identity")
                 scene["voice_id"] = used_voice
 
                 duration_sec = get_audio_duration_sec(mp3_path)
@@ -357,6 +376,20 @@ NARRATION RULES:
                 scene["audioFile"] = f"audio/beat_{idx}.mp3"
                 scene["durationInFrames"] = max(FPS, audio_frames + int(FPS * 0.20))
                 scene["words"] = words
+                # Never trust model-generated timing; this comes only from synthesized audio.
+                scene.pop("visemes",None)
+                if AVATAR["style"]=="rigged" and AVATAR["lip_sync"]:
+                    try:
+                        cues=audio_visemes(mp3_path,scene["narration"],FPS,VIDEO_SPEED,duration_sec,os.getenv("LANGUAGE","hinglish"))
+                        if cues:scene["visemes"]=cues
+                    except Exception as exc:
+                        print(f"[Avatar] Aligner unavailable ({type(exc).__name__}); using word/audio timing fallback")
+                if AVATAR["style"] in ("3d","futuristic","rigged") and AVATAR["lip_sync"] and TEMPLATE != "legacy-2d":
+                    try:
+                        scene["speech_envelope"] = speech_envelope(mp3_path, sample_hz=60)
+                        scene["speech_sample_hz"] = 60
+                    except Exception as exc:
+                        print(f"[Avatar] Audio envelope unavailable ({type(exc).__name__}); using word timing fallback")
 
             plan["voice_id"] = used_voice
             plan["actual_duration_seconds"]=sum(s["durationInFrames"] for s in plan["scenes"])/FPS

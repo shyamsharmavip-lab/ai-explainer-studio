@@ -19,7 +19,7 @@ class PipelineIntegration(unittest.TestCase):
                         # Non-speech fixture only. Actual duration mocked separately; do not claim a live TTS test.
                         Path(path).write_bytes(b"test fixture")
                         return voice,[{"text":"MCP","offset":0,"duration":5000000},{"text":"connects","offset":5000000,"duration":5000000}]
-                    with patch.object(worker.genai,"Client"),patch.object(worker,"research_topic",return_value={"status":"unverified","notes":"","sources":[]}),patch.object(worker,"generate_script_with_retry",return_value={"scenes":[scene],"seo":{"title":"MCP"}}),patch.object(worker,"synthesize_hinglish_male",side_effect=synth),patch.object(worker,"get_audio_duration_sec",return_value=2.0):
+                    with patch.object(worker.genai,"Client"),patch.object(worker,"research_topic",return_value={"status":"unverified","notes":"","sources":[]}),patch.object(worker,"generate_script_with_retry",return_value={"scenes":[scene],"seo":{"title":"MCP"}}),patch.object(worker,"synthesize_hinglish_male",side_effect=synth),patch.object(worker,"get_audio_duration_sec",return_value=2.0),patch.object(worker,"speech_envelope",return_value=[0,.8,0]):
                         asyncio.run(worker.run())
                     manifest=json.loads(Path("worker/video-engine/src/manifest.json").read_text())
                     self.assertEqual((manifest["width"],manifest["height"],manifest["fps"]),(1080,1920,60))
@@ -28,6 +28,39 @@ class PipelineIntegration(unittest.TestCase):
                     self.assertEqual(manifest["scenes"][0]["durationInFrames"],92)
                     self.assertTrue(Path("worker/video-engine/out/metadata/captions.srt").exists())
                     self.assertFalse(manifest["enable_bgm"])
+                    self.assertEqual(manifest["avatar"]["presence"],60)
+                    self.assertEqual(manifest["avatar"]["style"],"rigged")
+                    self.assertEqual(manifest["storyboard_version"],"3.4")
+                    self.assertEqual(manifest["voice_profile"],"Indian Tech Mentor")
+                    self.assertEqual(manifest["voice_pitch"],"-3Hz")
+                    self.assertEqual(manifest["scenes"][0]["speech_envelope"],[0,.8,0])
+            finally:
+                os.chdir(old)
+                sys.modules.pop("pipeline",None)
+
+    def test_duration_mismatch_continues_after_retry(self):
+        old=os.getcwd()
+        with tempfile.TemporaryDirectory() as d:
+            os.chdir(d)
+            try:
+                Path("worker/video-engine/src").mkdir(parents=True)
+                env={"DURATION":"60s","GEMINI_API_KEY":"mock","AVATAR_STYLE":"none"}
+                with patch.dict(os.environ,env,clear=True),patch.object(sys,"argv",["pipeline.py","test","Explain Apex","en-IN-PrabhatNeural","9:16"]):
+                    sys.modules.pop("pipeline",None)
+                    w=importlib.import_module("pipeline")
+                    def plan(*args):
+                        return {"scenes":[{"id":"x","scene_template":"kinetic_type","narration":"Apex example","headline_top":"Apex","headline_accent":"Code"}],"seo":{"title":"Apex"}}
+                    async def synth(text,voice,rate,path):
+                        Path(path).write_bytes(b"mock")
+                        return voice,[{"text":"Apex","offset":0,"duration":5000000}]
+                    with patch.object(w.genai,"Client"),patch.object(w,"research_topic",return_value={"notes":"","sources":[]}),patch.object(w,"generate_script_with_retry",side_effect=plan) as gen,patch.object(w,"synthesize_hinglish_male",side_effect=synth),patch.object(w,"get_audio_duration_sec",side_effect=[20,25]),patch("sound_design.generate_assets"):
+                        asyncio.run(w.run())
+                        self.assertEqual(gen.call_count,2)
+                    m=json.loads(Path("worker/video-engine/src/manifest.json").read_text())
+                    self.assertIn("duration_warning",m)
+                    self.assertEqual(m["target_duration_seconds"],60)
+                    self.assertFalse(m["avatar"]["style"]=="3d")
+                    self.assertTrue(Path("worker/video-engine/out/metadata/captions.srt").exists())
             finally:
                 os.chdir(old)
                 sys.modules.pop("pipeline",None)

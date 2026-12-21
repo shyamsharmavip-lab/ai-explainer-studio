@@ -11,6 +11,7 @@ import {
 } from "remotion";
 import manifest from "./manifest.json";
 import {CinematicScene} from "./CinematicScene";
+import {avatarWindows, type AvatarConfig} from "./avatar/logic";
 import {StoryboardScene,STORYBOARD_IDS} from "./StoryboardScene";
 
 export interface WordTiming {
@@ -73,6 +74,9 @@ export interface Scene {
   audioFile: string;
   durationInFrames: number;
   words?: WordTiming[];
+  visemes?: {phone:string;startFrame:number;endFrame:number}[];
+  speech_envelope?: number[];
+  speech_sample_hz?: number;
 }
 
 export interface VideoPlan {
@@ -87,6 +91,7 @@ export interface VideoPlan {
   engine?: string;
   render_backend?: string;
   demo?: boolean;
+  avatar?: AvatarConfig;
   sound_assets?: boolean;
   enable_sfx?: boolean;
   enable_bgm?: boolean;
@@ -534,6 +539,7 @@ export const CloudWalkthroughComposition: React.FC<{ plan?: VideoPlan }> = ({ pl
   const scenes: Scene[] = (activePlan.scenes || activePlan.beats || []).map((s:any)=>({...s,scene_template:s.scene_template||"kinetic_type",headline_top:s.headline_top||s.headline||"",headline_accent:s.headline_accent||""}));
   const brandText = activePlan.brand_cloud_text || "CloudAndCode60";
 
+  const presenterWindows=avatarWindows(scenes,activePlan.avatar,s=>STORYBOARD_IDS.has(s.scene_template));
   let start = 0;
   return (
     <AbsoluteFill style={{ backgroundColor: PALETTE.bg }}>
@@ -546,7 +552,7 @@ export const CloudWalkthroughComposition: React.FC<{ plan?: VideoPlan }> = ({ pl
           <Sequence key={scene.id || idx} from={from} durationInFrames={dur}>
             {scene.audioFile && <Audio src={staticFile(scene.audioFile)} playbackRate={activePlan.video_speed || 1} />}
             {activePlan.enable_sfx && activePlan.sound_assets && scene.sfx_cue && <Audio src={staticFile("sound/cue.wav")} volume={0.18} />}
-            {activePlan.engine==="legacy-2d" || !activePlan.engine ? <FullScreenScene scene={scene} brandText={brandText}/> : STORYBOARD_IDS.has(scene.scene_template) ? <StoryboardScene scene={scene} brand={brandText} demo={activePlan.demo} backend={activePlan.render_backend}/> : <CinematicScene scene={scene} brand={brandText} demo={activePlan.demo} backend={activePlan.render_backend}/>}
+            {activePlan.engine==="legacy-2d" || !activePlan.engine ? <FullScreenScene scene={scene} brandText={brandText}/> : STORYBOARD_IDS.has(scene.scene_template) ? <StoryboardScene scene={scene} brand={brandText} demo={activePlan.demo} backend={activePlan.render_backend} avatar={activePlan.avatar} windows={presenterWindows.filter(w=>w.sceneIndex===idx)} index={idx} speed={activePlan.video_speed||1}/> : <CinematicScene scene={scene} brand={brandText} demo={activePlan.demo} backend={activePlan.render_backend}/>}
           </Sequence>
         );
       })}

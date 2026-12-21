@@ -10,14 +10,14 @@ class DispatchResearchTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             old=os.getcwd();os.chdir(d)
             try:
-                env={"TOPIC":"@storage:id-1/prompt.txt","PROJECT_ID":"id-1","SUPABASE_SERVICE_KEY":"test-only","SUPABASE_URL":"https://example.invalid","GITHUB_ENV":str(Path(d)/"env"),"CONFIG_JSON":json.dumps({"quality":"1080p60","videoSpeed":1.4,"voiceSpeed":.9,"enableBgm":False})}
+                env={"TOPIC":"@storage:id-1/prompt.txt","PROJECT_ID":"id-1","SUPABASE_SERVICE_KEY":"test-only","SUPABASE_URL":"https://example.invalid","GITHUB_ENV":str(Path(d)/"env"),"CONFIG_JSON":json.dumps({"quality":"1080p60","videoSpeed":1.4,"voiceSpeed":.9,"enableBgm":False,"voiceProfile":"premium-ai-explainer"})}
                 mock=Obj(content=text.encode(),raise_for_status=lambda:None)
                 with patch.dict(os.environ,env,clear=True),patch("dispatch.requests.get",return_value=mock) as get:
                     dispatch.main()
                     self.assertIn("/video-prompts/id-1/prompt.txt",get.call_args.args[0])
                 self.assertEqual(Path("worker/.cache/prompt.txt").read_text(),text)
                 config=Path("env").read_text()
-                for expected in ("RENDER_FPS=60","VIDEO_SPEED=1.4","VOICE_SPEED=0.9","ENABLE_BGM=false"):self.assertIn(expected,config)
+                for expected in ("RENDER_FPS=60","VIDEO_SPEED=1.4","VOICE_SPEED=0.9","ENABLE_BGM=false","VOICE_PROFILE=premium-ai-explainer"):self.assertIn(expected,config)
             finally:os.chdir(old)
     def test_wrong_project_rejected(self):
         with patch.dict(os.environ,{"TOPIC":"@storage:other/prompt.txt","PROJECT_ID":"id-1"},clear=True),patch("dispatch.requests.get") as get:

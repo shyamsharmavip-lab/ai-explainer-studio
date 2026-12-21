@@ -6,6 +6,8 @@ import * as THREE from "three";
 import {SVGRenderer} from "three/addons/renderers/SVGRenderer.js";
 import type {Scene} from "./CloudWalkthroughTemplate";
 import {buildStoryboardWorld,disposeShot,type Shot} from "./StoryboardWorld";
+import {avatarLayout,type AvatarConfig,type PresenceWindow} from "./avatar/logic";
+import {Presenter} from "./avatar/Presenter";
 import catalog from "./storyboard-catalog.json";
 export const STORYBOARD_IDS=new Set(catalog.map(x=>x.id));
 const clamp=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -37,7 +39,7 @@ const Stage:React.FC<{scene:Scene;t:number;p:number;width:number;height:number;a
    {markers.map((m,i)=><div key={i} style={{position:"absolute",left:`${m.x*100}%`,top:`${m.y*100}%`,transform:"translate(-50%,-50%)",maxWidth:width*.23,textAlign:"center",fontSize:unit*(scene.scene_template==="performance_analytics"?25:23),fontWeight:800,lineHeight:1.1,color:m.color,textShadow:"0 2px 7px #02060b, 0 0 12px #02060b",overflowWrap:"anywhere",background:"rgba(5,12,20,.78)",padding:`${unit*4}px ${unit*7}px`,borderRadius:unit*4}}>{m.label}</div>)}
  </div>
 };
-export const StoryboardScene:React.FC<{scene:Scene;brand:string;demo?:boolean;backend?:string}>=({scene,brand,demo,backend})=>{
+export const StoryboardScene:React.FC<{scene:Scene;brand:string;demo?:boolean;backend?:string;avatar?:AvatarConfig;windows?:PresenceWindow[];index?:number;speed?:number}>=({scene,brand,demo,backend,avatar,windows=[],index=0,speed=1})=>{
  const frame=useCurrentFrame(),{width,height,fps}=useVideoConfig(),t=frame/fps;
  const p=clamp(frame/Math.max(1,scene.durationInFrames-1)),wide=width/height>1.2,unit=Math.min(width/(wide?1600:1080),height/(wide?900:1600));
  const spec=catalog.find(x=>x.id===scene.scene_template)!;
@@ -50,8 +52,10 @@ export const StoryboardScene:React.FC<{scene:Scene;brand:string;demo?:boolean;ba
  let seen=0;
  const numChars=Math.floor(ease(p*1.75)*codeLines.join("").length);
  const compare=type==="technical_showdown"||type==="chaos_to_clarity";
- const stage={left:wide?0:0,top:wide?height*.09:height*.22,width:wide?Math.round(width*.57):width,height:Math.round(height*(wide?.80:codeLines.length?.50:.55))};
- const detailsTop=wide?height*.51:height*(codeLines.length?.70:.755);
+ const pos=avatar?windows.find(w=>frame>=w.start&&frame<w.end)?.position:undefined;
+ const layout=pos?avatarLayout(width,height,pos):undefined;
+ const stage=layout?{...layout.stage,width:Math.round(layout.stage.width),height:Math.round(layout.stage.height)}:{left:wide?0:0,top:wide?height*.09:height*.22,width:wide?Math.round(width*.57):width,height:Math.round(height*(wide?.80:codeLines.length?.50:.55))};
+ const detailsTop=layout?layout.detailsTop:wide?height*.51:height*(codeLines.length?.70:.755);
  const idx=scene.words?.findIndex(w=>frame>=w.startFrame&&frame<w.endFrame)??-1, words=idx>=0?scene.words!.slice(Math.floor(idx/4)*4,Math.floor(idx/4)*4+4):[];
  const startOpacity=.83+.17*ease(p*9);
  const titleSize=unit*clamp(100-title.length*.92,56,94);
@@ -63,16 +67,17 @@ export const StoryboardScene:React.FC<{scene:Scene;brand:string;demo?:boolean;ba
    <div style={{position:"absolute",top:height*.043,left:width*.062,right:width*.09,display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:unit*23,fontWeight:750,color:"#B9CCD9",letterSpacing:1.2,zIndex:4}}>
       <span><b style={{color:accent}}>◆</b> {brand}</span>{demo&&<span style={{color:"#A5B4C4",fontSize:unit*20}}>STORYBOARD DEMO</span>}
    </div>
-   <div style={{position:"absolute",left:wide?width*.59:width*.062,right:width*.09,top:wide?height*.19:height*.10,zIndex:5,transform:`translateY(${unit*18*(1-ease(p*10))}px)`,opacity:startOpacity}}>
+   <div style={{position:"absolute",left:layout?width*.062:wide?width*.59:width*.062,right:width*.09,top:layout?layout.titleTop:wide?height*.19:height*.10,zIndex:5,transform:`translateY(${unit*18*(1-ease(p*10))}px)`,opacity:startOpacity}}>
       <div style={{width:unit*70,height:unit*5,background:accent,marginBottom:unit*14}}/>
-      <div style={{fontSize:titleSize,fontWeight:900,lineHeight:1.025,letterSpacing:-unit*2.9,overflowWrap:"anywhere",textShadow:"0 5px 22px #0009"}}>{title}</div>
-      {subtitle&&subtitle!==title&&<div style={{fontSize:unit*clamp(53-subtitle.length*.30,31,49),lineHeight:1.18,fontWeight:750,color:accent,marginTop:unit*12,overflowWrap:"anywhere"}}>{subtitle}</div>}
+      <div style={{fontSize:layout?Math.min(titleSize,height*(wide?.075:.040)):titleSize,fontWeight:900,lineHeight:1.025,letterSpacing:-unit*2.9,overflowWrap:"anywhere",textShadow:"0 5px 22px #0009"}}>{title}</div>
+      {subtitle&&subtitle!==title&&<div style={{fontSize:unit*(layout?.82:1)*clamp(53-subtitle.length*.30,31,49),lineHeight:1.18,fontWeight:750,color:accent,marginTop:unit*12,overflowWrap:"anywhere"}}>{subtitle}</div>}
    </div>
    <div style={{position:"absolute",...stage,opacity:.85+.15*ease(p*10),transform:`scale(${.97+.03*ease(p*8)})`,overflow:"hidden",maskImage:"linear-gradient(transparent,black 9%,black 94%,transparent)"}}>
       <Stage scene={current} t={t} p={p} width={stage.width} height={stage.height} accent={accent} secondary={secondary} backend={backend} unit={unit}/>
    </div>
-   <div style={{position:"absolute",left:wide?width*.59:width*.062,right:width*.09,top:detailsTop,bottom:height*.16,zIndex:6,display:"flex",flexDirection:"column",justifyContent:"flex-start",gap:unit*12}}>
-    {!!codeLines.length&&<div style={{fontFamily:"monospace",fontSize:unit*clamp(codeLines.some(x=>x.length>40)?27:33,23,33),fontWeight:600,lineHeight:1.19,textShadow:"0 2px 7px #000",background:"linear-gradient(90deg,#06121be8,transparent)",borderLeft:`${unit*4}px solid ${accent}`,padding:`${unit*9}px ${unit*15}px`,overflowWrap:"anywhere",whiteSpace:"pre-wrap"}}>
+   {avatar&&pos&&layout&&<Presenter scene={scene} config={avatar} position={pos} rect={layout.avatar} speed={speed}/>}
+   <div style={{position:"absolute",left:layout?(wide?(layout.stage.left+width*.02):pos==="corner"?width*.36:width*.062):wide?width*.59:width*.062,right:layout&&wide?width-layout.stage.left-layout.stage.width+width*.02:width*.09,top:detailsTop,bottom:layout?layout.detailsBottom:height*.16,zIndex:6,display:"flex",flexDirection:"column",justifyContent:"flex-start",gap:unit*12}}>
+    {!!codeLines.length&&<div style={{fontFamily:"monospace",fontSize:unit*(layout?.86:1)*clamp(codeLines.some(x=>x.length>40)?27:33,23,33),fontWeight:600,lineHeight:1.19,textShadow:"0 2px 7px #000",background:"linear-gradient(90deg,#06121be8,transparent)",borderLeft:`${unit*4}px solid ${accent}`,padding:`${unit*9}px ${unit*15}px`,overflowWrap:"anywhere",whiteSpace:"pre-wrap"}}>
       {codeLines.map((line,i)=>{const shown=line.slice(0,Math.max(0,numChars-seen));seen+=line.length;return <div key={i}><span style={{color:"#627C90",fontWeight:400}}>{i+1} </span>{highlight(shown)}{i===codeLines.length-1&&p<.7&&Math.floor(t*3)%2===0&&<span style={{color:accent}}>▌</span>}</div>})}
     </div>}
     {type==="live_execution"&&!!scene.terminal_output?.length&&<div style={{fontSize:unit*25,fontWeight:750,color:accent,whiteSpace:"pre-wrap",lineHeight:1.22,overflowWrap:"anywhere"}}>SIMULATED · {scene.terminal_output[0]}</div>}

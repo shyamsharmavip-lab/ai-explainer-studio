@@ -92,6 +92,27 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python worker/dispatch.py
 
+      # Optional, integrity-checked mouth cue analyzer on hosted runners.
+      # Without these repository variables, the normal word/audio fallback is used.
+      - name: Install optional audio viseme analyzer
+        if: ${{ vars.RHUBARB_URL != '' && vars.RHUBARB_SHA256 != '' }}
+        continue-on-error: true
+        env:
+          RHUBARB_URL: ${{ vars.RHUBARB_URL }}
+          RHUBARB_SHA256: ${{ vars.RHUBARB_SHA256 }}
+        run: |
+          set -euo pipefail
+          [[ "$RHUBARB_SHA256" =~ ^[[:xdigit:]]{64}$ ]]
+          folder=$(mktemp -d)
+          curl --proto '=https' --tlsv1.2 -fL --max-time 120 "$RHUBARB_URL" -o "$folder/rhubarb.zip"
+          printf '%s  %s\n' "$RHUBARB_SHA256" "$folder/rhubarb.zip" | sha256sum -c -
+          unzip -q "$folder/rhubarb.zip" -d "$folder/extracted"
+          bin=$(find "$folder/extracted" -type f -name rhubarb -print -quit)
+          test -n "$bin"
+          chmod +x "$bin"
+          "$bin" --version
+          printf 'RHUBARB_PATH=%s\n' "$bin" >> "$GITHUB_ENV"
+
       - name: Generate AI Script & Hinglish Word-Synced Audio
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
