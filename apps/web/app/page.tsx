@@ -34,6 +34,7 @@ const supabase = createClient(
 
 const MAX_WORDS = 100000;
 const DRAFT_KEY = "cloudandcode60_prompt_draft_v2";
+const DRAFT_MODE_KEY = "cloudandcode60_script_mode_v1";
 
 const ASPECT_RATIOS = [
   { id: "9:16" as const, label: "9:16", sub: "Shorts", w: 18, h: 30 },
@@ -151,6 +152,7 @@ function countWords(text: string): number {
 
 export default function StudioPage() {
   const [prompt, setPrompt] = useState("");
+  const [scriptMode,setScriptMode] = useState<"ai"|"manual">("ai");
   const [isExpanded, setIsExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -204,6 +206,7 @@ export default function StudioPage() {
     try {
       const saved = localStorage.getItem(DRAFT_KEY);
       if (saved) setPrompt(saved);
+      if (localStorage.getItem(DRAFT_MODE_KEY)==="manual") setScriptMode("manual");
     } catch {
       // ignore storage errors
     }
@@ -214,12 +217,13 @@ export default function StudioPage() {
     const timer = setTimeout(() => {
       try {
         localStorage.setItem(DRAFT_KEY, prompt);
+        localStorage.setItem(DRAFT_MODE_KEY, scriptMode);
       } catch {
         // ignore quota errors on huge drafts
       }
     }, 400);
     return () => clearTimeout(timer);
-  }, [prompt]);
+  }, [prompt,scriptMode]);
 
   const fetchFreshTrends = useCallback(
     async (keepCurrentCategory = true) => {
@@ -354,6 +358,7 @@ export default function StudioPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           topic: prompt.trim(),
+          scriptMode,
           aspectRatio,
           voiceId,voiceProfile,
           duration,
@@ -457,12 +462,20 @@ export default function StudioPage() {
                 </span>
               </div>
 
+              <div className="mb-3">
+                <label htmlFor="scriptMode" className="block text-xs text-slate-300 mb-1.5">Script generation</label>
+                <select id="scriptMode" value={scriptMode} onChange={e=>setScriptMode(e.target.value as "ai"|"manual")} className="w-full rounded-lg bg-[#070B14] border border-white/15 p-2 text-sm text-slate-100">
+                  <option value="ai">AI automatic (configured fallback providers)</option>
+                  <option value="manual">Manual script — bypass all text AI</option>
+                </select>
+                {scriptMode==="manual"&&<p className="mt-1.5 text-xs text-slate-400">Paste narration only, with blank lines or --- between scenes, or a JSON object containing a scenes array. Your words are preserved; the selected duration becomes a guide. Audio still uses the configured TTS service.</p>}
+              </div>
               <div className="relative">
                 <textarea
                   rows={isExpanded ? 16 : 6}
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="Describe the video you want to create—topic, scene-by-scene flowcharts, bar charts, code blocks, narration style, pacing, and custom visual instructions..."
+                  placeholder={scriptMode==="manual"?"Paste the exact spoken script. Separate each scene with a blank line. For custom visual fields, use the manual JSON scene format.":"Describe the video you want to create—topic, scene-by-scene flowcharts, bar charts, code blocks, narration style, pacing, and custom visual instructions..."}
                   className="w-full rounded-2xl bg-[#070B14] border border-white/10 focus:border-violet-400 focus:ring-2 focus:ring-violet-500/20 p-4 text-sm text-slate-100 placeholder-slate-500 outline-none resize-y leading-relaxed transition"
                 />
               </div>
@@ -916,10 +929,10 @@ export default function StudioPage() {
                         <span className="text-slate-300 flex items-center gap-1.5">
                           {isDone ? (
                             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                          ) : (
+                          ) : status==="FAILED" ? null : (
                             <Loader2 className="h-3.5 w-3.5 text-amber-400 animate-spin" />
                           )}
-                          {proj.status_message ||
+                          {status==="FAILED" ? "Render failed" : proj.status_message ||
                             (isDone ? "Render Complete" : "Processing in Cloud...")}
                         </span>
                         <span className="font-bold text-cyan-300">{progress}%</span>
@@ -936,6 +949,7 @@ export default function StudioPage() {
                       </div>
                     </div>
 
+                    {status==="FAILED" && proj.error_message && <p role="alert" className="text-xs rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-200 p-2.5 break-words">{proj.error_message}</p>}
                     {isDone && proj.video_url && (
                       <div className="pt-2 space-y-2.5">
                         <video

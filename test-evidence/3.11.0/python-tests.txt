@@ -1,0 +1,80 @@
+.[Checkpoint] Saved privately
+[Checkpoint] Private remote hit
+.[Webhook skipped] GENERATING_SCRIPT (15%) 
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 1/2: target=30s, actual=2.2s
+[Duration Warning] Revision unavailable; preserving prior synchronized plan.
+.[Webhook skipped] RENDERING_VIDEO (70%) 
+[Webhook skipped] GENERATING_SCRIPT (15%) 
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 1/2: target=30s, actual=4.4s
+[Duration Warning] Requested duration: 30s; measured duration: 4.4s. Manual script preserved without rewriting.
+.[Webhook skipped] RENDERING_VIDEO (70%) 
+[Webhook skipped] GENERATING_SCRIPT (15%) 
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Webhook skipped] FAILED (0%) TTS unavailable
+[Webhook skipped] GENERATING_SCRIPT (15%) 
+[Checkpoint] Local hit
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 1/2: target=Auto, actual=2.2s
+....[Webhook skipped] RENDERING_VIDEO (70%) 
+[AI] gemini/model-one pass 1, timeout 3.0s
+[AI] gemini/model-one: overloaded (HTTP 503)
+[AI] gemini/model-two pass 1, timeout 3.0s
+[AI] Selected gemini/model-two
+.[AI] gemini/one pass 1, timeout 3.0s
+[AI] gemini/one: overloaded (HTTP 503)
+[AI] gemini/two pass 1, timeout 3.0s
+[AI] gemini/two: overloaded (HTTP 503)
+[AI] gemini/one pass 2, timeout 3.0s
+[AI] gemini/one: overloaded (HTTP 503)
+[AI] gemini/two pass 2, timeout 3.0s
+[AI] gemini/two: overloaded (HTTP 503)
+..[AI] gemini/a pass 1, timeout 3.0s
+[AI] gemini/a: authentication_or_permission (HTTP 401)
+[AI] openai/gone pass 1, timeout 3.0s
+[AI] openai/gone: model_not_available (HTTP 404)
+[AI] anthropic/good pass 1, timeout 3.0s
+[AI] Selected anthropic/good
+.[AI] anthropic/test-model pass 1, timeout 3.0s
+[AI] Selected anthropic/test-model
+.[AI] gemini/a pass 1, timeout 3.0s
+..[AI] gemini/a pass 1, timeout 0.1s
+[AI] gemini/a: timeout
+.[AI] gemini/a pass 1, timeout 3.0s
+[AI] gemini/a: invalid_output
+[AI] gemini/b pass 1, timeout 3.0s
+[AI] Selected gemini/b
+.[AI] openai/test-model pass 1, timeout 3.0s
+[AI] Selected openai/test-model
+.[AI] gemini/a pass 1, timeout 3.0s
+[AI] gemini/a: rate_limited (HTTP 429)
+.[AI] gemini/model-a pass 1, timeout 3.0s
+[AI] gemini/model-a: overloaded (HTTP 503)
+[AI] gemini/model-b pass 1, timeout 3.0s
+[AI] Selected gemini/model-b
+[AI] gemini/model-b pass 1, timeout 3.0s
+[AI] Selected gemini/model-b
+.[AI] gemini/a pass 1, timeout 3.0s
+[AI] Selected gemini/a
+[AI] gemini/a pass 1, timeout 3.0s
+[AI] Selected gemini/a
+.........[Webhook skipped] GENERATING_SCRIPT (15%) 
+[Checkpoint] Plan not cacheable
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 1/2: target=60s, actual=20.2s
+[Checkpoint] Plan not cacheable
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 2/2: target=60s, actual=25.2s
+[Duration Warning] Requested duration: 60s; measured duration: 25.2s. Continuing with synchronized narration after one retry.
+.[Webhook skipped] RENDERING_VIDEO (70%) 
+[Webhook skipped] GENERATING_SCRIPT (15%) 
+[Checkpoint] Plan not cacheable
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 1/2: target=Auto, actual=1.5s
+..............................
+----------------------------------------------------------------------
+Ran 60 tests in 1.569s
+
+OK
+[Webhook skipped] RENDERING_VIDEO (70%) 

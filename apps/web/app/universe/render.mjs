@@ -1,6 +1,7 @@
 // Dependency-free, deterministic, resolution-independent 2.5D world renderer.
 // All geometry is decorative: instructional labels and diagrams remain in their
 // existing storyboard stage. No runtime downloads, clock, random or GPU requirement.
+import {isAdventure,renderAdventure} from "./adventure.mjs";
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
 const fract=n=>n-Math.floor(n);
@@ -9,6 +10,7 @@ const f=n=>Number(n.toFixed(2));
 const validColor=c=>typeof c==="string"&&/^#[a-f\d]{6}$/i.test(c);
 export function renderUniverse(spec, options={}){
  if(!spec||spec.id==="off")return "";
+ if(isAdventure(spec))return renderAdventure(spec,options);
  const width=clamp(Number(options.width)||1080,240,3840),height=clamp(Number(options.height)||1920,240,3840);
  const W=1000,H=1000*height/width,cx=W*.5,horizon=H*.54;
  const A=validColor(spec.accent)?spec.accent:"#8be7f7",B=validColor(spec.secondary)?spec.secondary:"#a9b9ff",base=validColor(spec.base)?spec.base:"#10283f";

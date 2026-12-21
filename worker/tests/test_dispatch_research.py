@@ -10,14 +10,14 @@ class DispatchResearchTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             old=os.getcwd();os.chdir(d)
             try:
-                env={"TOPIC":"@storage:id-1/prompt.txt","PROJECT_ID":"id-1","SUPABASE_SERVICE_KEY":"test-only","SUPABASE_URL":"https://example.invalid","GITHUB_ENV":str(Path(d)/"env"),"CONFIG_JSON":json.dumps({"quality":"1080p60","videoSpeed":1.4,"voiceSpeed":.9,"enableBgm":False,"voiceProfile":"premium-ai-explainer","avatarStyle":"immersive","avatarOutfit":"professional","avatarWalking":False,"avatarCinematicCamera":False,"universe":{"style":"hybrid","lighting":"neon","intensity":35}})}
+                env={"TOPIC":"@storage:id-1/prompt.txt","PROJECT_ID":"id-1","SUPABASE_SERVICE_KEY":"test-only","SUPABASE_URL":"https://example.invalid","GITHUB_ENV":str(Path(d)/"env"),"CONFIG_JSON":json.dumps({"scriptMode":"manual","quality":"1080p60","videoSpeed":1.4,"voiceSpeed":.9,"enableBgm":False,"voiceProfile":"premium-ai-explainer","avatarStyle":"immersive","avatarOutfit":"professional","avatarWalking":False,"avatarCinematicCamera":False,"universe":{"style":"hybrid","lighting":"neon","intensity":35}})}
                 mock=Obj(content=text.encode(),raise_for_status=lambda:None)
                 with patch.dict(os.environ,env,clear=True),patch("dispatch.requests.get",return_value=mock) as get:
                     dispatch.main()
                     self.assertIn("/video-prompts/id-1/prompt.txt",get.call_args.args[0])
                 self.assertEqual(Path("worker/.cache/prompt.txt").read_text(),text)
                 config=Path("env").read_text()
-                for expected in ("RENDER_FPS=60","VIDEO_SPEED=1.4","VOICE_SPEED=0.9","ENABLE_BGM=false","VOICE_PROFILE=premium-ai-explainer","AVATAR_STYLE=immersive","AVATAR_OUTFIT=professional","AVATAR_WALKING=false","AVATAR_CINEMATIC_CAMERA=false"):self.assertIn(expected,config)
+                for expected in ("SCRIPT_MODE=manual","RENDER_FPS=60","VIDEO_SPEED=1.4","VOICE_SPEED=0.9","ENABLE_BGM=false","VOICE_PROFILE=premium-ai-explainer","AVATAR_STYLE=immersive","AVATAR_OUTFIT=professional","AVATAR_WALKING=false","AVATAR_CINEMATIC_CAMERA=false"):self.assertIn(expected,config)
                 self.assertIn('"style":"hybrid"',config)
                 self.assertIn('"intensity":35',config)
             finally:os.chdir(old)
@@ -34,3 +34,16 @@ class DispatchResearchTests(unittest.TestCase):
     def test_disabled(self):
         with patch.dict(os.environ,{"RESEARCH_ENABLED":"false"}):
             self.assertEqual(research.research_topic(None,"MCP")["status"],"disabled")
+
+    def test_adventure_dispatch(self):
+        with tempfile.TemporaryDirectory() as d:
+            old=os.getcwd();os.chdir(d)
+            try:
+                env={"TOPIC":"Explain Apex","PROJECT_ID":"adventure-demo","GITHUB_ENV":str(Path(d)/"env"),"CONFIG_JSON":json.dumps({"universe":{"style":"detective-bug-hunter","motion":"immersive","intensity":75},"avatarStyle":"immersive"})}
+                with patch.dict(os.environ,env,clear=True):
+                    dispatch.main()
+                cfg=dict(line.split("=",1) for line in Path("env").read_text().splitlines())
+                self.assertEqual(json.loads(cfg["UNIVERSE_CONFIG"])["style"],"detective-bug-hunter")
+                self.assertEqual(json.loads(cfg["UNIVERSE_CONFIG"])["intensity"],75)
+                self.assertEqual(cfg["AVATAR_STYLE"],"immersive")
+            finally:os.chdir(old)

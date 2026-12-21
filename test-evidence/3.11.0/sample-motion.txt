@@ -1,0 +1,1 @@
+No black intervals >=0.1s or frozen intervals >=0.5s detected.

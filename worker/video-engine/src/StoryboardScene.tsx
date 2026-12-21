@@ -9,7 +9,10 @@ import {buildStoryboardWorld,disposeShot,type Shot} from "./StoryboardWorld";
 import {avatarLayout,type AvatarConfig,type PresenceWindow} from "./avatar/logic";
 import {immersiveLayout,cinematicFrame,interaction} from "./avatar/immersive";
 import {Presenter} from "./avatar/Presenter";
-import {UniverseBackdrop,UniverseGrounding,isColorfulUniverse,type UniverseShot} from "./universe/UniverseBackdrop";
+import {AdventureChaseLayer} from "./avatar/AdventureChaseLayer";
+import {actionPhase,chaseLayout} from "./avatar/chase";
+import {isCinematicAdventure} from "./universe/office.mjs";
+import {UniverseBackdrop,UniverseGrounding,isColorfulUniverse,isAdventureUniverse,isOfficeUniverse,type UniverseShot} from "./universe/UniverseBackdrop";
 import catalog from "./storyboard-catalog.json";
 export const STORYBOARD_IDS=new Set(catalog.map(x=>x.id));
 const clamp=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -57,8 +60,11 @@ export const StoryboardScene:React.FC<{scene:Scene;brand:string;demo?:boolean;ba
  const compare=type==="technical_showdown"||type==="chaos_to_clarity";
  const win=avatar?windows.find(w=>frame>=w.start&&frame<w.end):undefined;
  const pos=win?.position,immersive=avatar?.style==="immersive";
- const full=pos&&immersive?immersiveLayout(width,height,pos):undefined;
- const layout=pos?(full||avatarLayout(width,height,pos)):undefined;
+ const action=isCinematicAdventure(universe?.style);
+ const actionDir:1|-1=avatar?.position==="right"?-1:1;
+ const actionBoard=action&&(!avatar||immersive||avatar.style==="none")?chaseLayout(width,height,actionPhase(scene.adventure_phase),p,actionDir,avatar?.walking!==false):undefined;
+ const full=actionBoard?{avatar:actionBoard.rect,stage:actionBoard.stage,detailsLeft:actionBoard.details.left,detailsRight:actionBoard.details.right,detailsTop:actionBoard.details.top,detailsBottom:actionBoard.details.bottom,titleTop:actionBoard.details.titleTop}:pos&&immersive?immersiveLayout(width,height,pos):undefined;
+ const layout=full||(pos?avatarLayout(width,height,pos):undefined);
  // Camera treatment remains continuous for the entire scene, including outside a presenter window.
  const camPos=windows[0]?.position??(index%2?"right":"left");
  const cam=cinematicFrame(frame,scene.durationInFrames,width,height,camPos,immersive&&avatar?.cinematic_camera!==false&&universe?.config.camera!==false);
@@ -68,7 +74,7 @@ export const StoryboardScene:React.FC<{scene:Scene;brand:string;demo?:boolean;ba
  const idx=scene.words?.findIndex(w=>frame>=w.startFrame&&frame<w.endFrame)??-1, words=idx>=0?scene.words!.slice(Math.floor(idx/4)*4,Math.floor(idx/4)*4+4):[];
  const startOpacity=.83+.17*ease(p*9);
  const titleSize=unit*clamp(100-title.length*.92,56,94);
- const colorful=isColorfulUniverse(universe?.style);
+ const colorful=isColorfulUniverse(universe?.style)||isAdventureUniverse(universe?.style)||isOfficeUniverse(universe?.style);
  const bg=type==="bug_explosion"?"#26131D":type==="technical_showdown"?"#142930":type==="macro_discovery"?"#202317":"#0C293B";
  return <AbsoluteFill style={{overflow:"hidden",background:`radial-gradient(ellipse at 50% 48%,${bg} 0%,#08131F 48%,#03070D 100%)`,fontFamily:"Noto Sans Devanagari, Arial, sans-serif",color:"#F4F8FC"}}>
    <div style={{position:"absolute",inset:0,opacity:idx>=0?.47:.35,background:`radial-gradient(ellipse at ${45+Math.sin(t*.7)*9}% 48%,${accent}27,transparent 44%)`}}/>
@@ -90,7 +96,8 @@ export const StoryboardScene:React.FC<{scene:Scene;brand:string;demo?:boolean;ba
       <Stage scene={current} t={t} p={p} width={stage.width} height={stage.height} accent={accent} secondary={secondary} backend={backend} unit={unit} emphasis={interactionGlow}/>
    </div>
    {avatar&&pos&&layout&&!immersive&&<UniverseGrounding shot={universe} rect={layout.avatar}/>}
-   {avatar&&pos&&layout&&<Presenter scene={scene} config={avatar} position={pos} rect={layout.avatar} speed={speed} window={win} universeStyle={universe?.style} grounding={universe?.config.grounding!==false}/>}
+   {avatar&&pos&&layout&&!(action&&immersive)&&<Presenter scene={scene} config={avatar} position={pos} rect={layout.avatar} speed={speed} window={win} universeStyle={universe?.style} grounding={universe?.config.grounding!==false}/>}
+   {action&&<AdventureChaseLayer scene={scene} avatar={avatar} window={win} speed={speed} grounding={universe?.config.grounding!==false} particles={universe?.config.particles!==false}/>}
    </AbsoluteFill>
    <div style={{position:"absolute",left:full?full.detailsLeft:layout?(wide?(layout.stage.left+width*.02):pos==="corner"?width*.36:width*.062):wide?width*.59:width*.062,right:full?full.detailsRight:layout&&wide?width-layout.stage.left-layout.stage.width+width*.02:width*.09,top:detailsTop,bottom:layout?layout.detailsBottom:height*.16,zIndex:6,display:"flex",flexDirection:"column",justifyContent:"flex-start",gap:unit*12,textShadow:colorful?"0 2px 9px #020B1B,0 1px 2px #020B1B":"none"}}>
     {!!codeLines.length&&<div style={{fontFamily:"monospace",fontSize:unit*(layout?.86:1)*clamp(codeLines.some(x=>x.length>40)?27:33,23,33),fontWeight:600,lineHeight:1.19,textShadow:"0 2px 7px #000",background:"linear-gradient(90deg,#06121be8,transparent)",borderLeft:`${unit*4}px solid ${accent}`,padding:`${unit*9}px ${unit*15}px`,overflowWrap:"anywhere",whiteSpace:"pre-wrap"}}>

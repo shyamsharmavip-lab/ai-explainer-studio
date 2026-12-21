@@ -40,6 +40,7 @@ export async function POST(req: Request) {
     if (progress !== undefined) updatePayload.progress = progress;
     if (videoUrl !== undefined && videoUrl !== null) updatePayload.video_url = videoUrl;
     if (errorMessage !== undefined && errorMessage !== null) updatePayload.error_message = errorMessage;
+    else if (status !== undefined && status !== "FAILED") updatePayload.error_message = null;
 
     const { data, error } = await supabase
       .from("video_projects")

@@ -1,0 +1,1 @@
+TypeScript explicit flags, src/index.ts entry point; exit 0

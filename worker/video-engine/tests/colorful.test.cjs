@@ -5,7 +5,7 @@ test("12 unique colorful asset-backed worlds, 18 unchanged classic styles",async
  const {isColorful,colorfulFrame}=await ready;
  const specs=catalog.filter(isColorful);
  assert.equal(specs.length,12);
- assert.equal(catalog.length-specs.length,18);
+ assert.equal(catalog.filter(x=>!isColorful(x)&&x.collection!=="adventure"&&x.collection!=="office").length,18);
  assert.equal(new Set(specs.map(s=>s.asset)).size,12);
  for(const s of specs){
    const data=fs.readFileSync("public/"+s.asset);

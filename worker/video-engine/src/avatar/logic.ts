@@ -2,7 +2,7 @@
 export type AvatarPosition = "auto"|"left"|"right"|"corner"|"hook";
 export interface AvatarConfig {style:"immersive"|"rigged"|"futuristic"|"3d"|"realistic"|"none"; position:AvatarPosition; presence:number; lip_sync:boolean; gestures:boolean;outfit?:"adaptive"|"signature"|"casual"|"professional";walking?:boolean;cinematic_camera?:boolean}
 export type AvatarPlacement="left"|"right"|"corner"|"hook"|"ending";
-export type SpeechScene={scene_template:string; phase?:string; durationInFrames:number; words?:{word:string;startFrame:number;endFrame:number}[]; visemes?:{phone:string;startFrame:number;endFrame:number}[]; speech_envelope?:number[]; speech_sample_hz?:number; audioFile?:string};
+export type SpeechScene={scene_template:string; phase?:string; adventure_phase?:string; durationInFrames:number; words?:{word:string;startFrame:number;endFrame:number}[]; visemes?:{phone:string;startFrame:number;endFrame:number}[]; speech_envelope?:number[]; speech_sample_hz?:number; audioFile?:string};
 export const defaultAvatar:AvatarConfig={style:"rigged",position:"auto",presence:60,lip_sync:true,gestures:true};
 const clamp=(n:number,min=0,max=1)=>Math.min(max,Math.max(min,n));
 export type PresenceWindow={sceneIndex:number;start:number;end:number;position:AvatarPlacement};

@@ -1,0 +1,82 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> video-engine@3.11.0 test
+> node --test tests/*.test.cjs
+
+✔ three adventure presets and all five story phases render actual props across all aspect ratios (326.071971ms)
+✔ motion and intensity controls, safe phase fallback and progressive containment (7.521283ms)
+✔ sample contains all five phases and a real immersive configuration (2.073493ms)
+(node:53) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ default avatar allocates exactly 60 percent and opening/left/right/ending (12.02324ms)
+✔ legacy/no avatar/zero presence remains untouched (0.200555ms)
+✔ 100 percent presence selects all shots (0.198742ms)
+✔ auto placement covers every storyboard (0.602176ms)
+✔ manual positioning overrides automatic (0.16341ms)
+✔ safe layout across portrait, wide, square and 4:5 (0.690006ms)
+✔ audio magnitude, silence, playback speed and controls (0.864623ms)
+✔ word timing fallback animates only during spoken words (0.135179ms)
+✔ avatar is actual animated Three.js meshes with finite camera (48.335397ms)
+✔ cartoon has timed lip closure and vowel shapes (1.006592ms)
+✔ cartoon renderer uses no portrait or image-based asset (0.283557ms)
+✔ GIF presenter frame selection is deterministic and respects silent/speaking modes (0.533906ms)
+✔ presence is frame exact across unequal scenes and short plans (3.612078ms)
+✔ manual placement and eligibility do not overpromise unsupported scenes (0.247004ms)
+✔ futuristic silence and consonant closure prevent open-mouth frames even with gestures (0.23793ms)
+✔ audio aperture distinguishes low and strong voiced samples (0.1965ms)
+✔ chase traverses the office and exact same rig palm anchors the catch in four ratios and both directions (22.808567ms)
+✔ action planner preserves exact presence and prioritizes catch and chase (0.484624ms)
+✔ real office and eight unique alpha bug assets, correct native layout, camera controls (13.976486ms)
+✔ 12 unique colorful asset-backed worlds, 18 unchanged classic styles (22.520744ms)
+✔ Frame-driven movement, toggles and palette settings produce actual output changes (1.794652ms)
+✔ mcp-demo.json has valid native scenes and graph edges (2.131679ms)
+✔ code-demo.json has valid native scenes and graph edges (0.397415ms)
+(node:68) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ all twelve colorful worlds have individual wardrobe selections and available leg artwork (1.728505ms)
+✔ walking begins and settles with planted feet; during motion one foot is planted (1.785068ms)
+✔ gesture is directed at technical stage, vanishes at edges and obeys controls (1.999504ms)
+✔ camera eases in and out continuously, respects off, layouts stay in frame for all ratios (1.295427ms)
+✔ immersive mode preserves exact presence budget and old defaults (0.668664ms)
+✔ adventure outfits, phase-directed gestures and mouth rig remain compatible (0.528147ms)
+(node:74) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ timed visemes distinguish pause, closure, open, round, wide, bite (2.401546ms)
+✔ skeletal matrices animate upper arms, forearms, wrists, and independent facial morphs (9.205752ms)
+✔ face and texture triangle draw commands are finite (15.38293ms)
+✔ GLB embeds real joints, morph targets, front and sealed back indexed mesh (1.828632ms)
+✔ actual sample manifest includes timed speech segments and 60% placement (0.967104ms)
+✔ mouth atlas uses localized textured phoneme shapes and neutral silence (3.194623ms)
+✔ phrase gestures alternate rather than mirror, and can be disabled (0.700841ms)
+✔ lip changes cannot move nose landmarks; mouth is bound to source UV (9.74736ms)
+✔ speaking gestures visibly move wrist landmarks and head without huge distortion (3.961412ms)
+(node:85) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ Bug Explosion builds actual animated 3D meshes and finite camera (32.831793ms)
+✔ Floating Code Studio builds actual animated 3D meshes and finite camera (12.695149ms)
+✔ Exploded Architecture builds actual animated 3D meshes and finite camera (6.091057ms)
+✔ Data Flow Journey builds actual animated 3D meshes and finite camera (7.276041ms)
+✔ Chaos to Clarity builds actual animated 3D meshes and finite camera (5.864379ms)
+✔ Live Execution builds actual animated 3D meshes and finite camera (4.908746ms)
+✔ AI Agent Universe builds actual animated 3D meshes and finite camera (9.668543ms)
+✔ Technical Showdown builds actual animated 3D meshes and finite camera (3.966659ms)
+✔ Macro Discovery builds actual animated 3D meshes and finite camera (5.7055ms)
+✔ Database Universe builds actual animated 3D meshes and finite camera (3.610285ms)
+✔ Performance Analytics builds actual animated 3D meshes and finite camera (1.325291ms)
+✔ Developer Walkthrough builds actual animated 3D meshes and finite camera (4.513405ms)
+✔ all twelve have unique geometry signatures (16.967379ms)
+✔ 18 distinct environments are deterministic and valid across formats (124.424637ms)
+✔ Motion, intensity, particles, lighting, and off are real output options (2.908793ms)
+✔ transitions are frame-stable, cut is immediate, effects are selective (1.290179ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1062.113599

@@ -19,6 +19,8 @@ def main():
     Path("worker/.cache").mkdir(parents=True,exist_ok=True)
     Path("worker/.cache/prompt.txt").write_text(raw,encoding="utf-8")
     config=json.loads(os.environ.get("CONFIG_JSON","{}") or "{}")
+    mode=config.get("scriptMode","ai")
+    if mode not in ("ai","manual"): raise ValueError("Invalid script mode")
     quality=config.get("quality","1080p")
     if quality not in ("1080p","1080p60","720p"): raise ValueError("Invalid quality")
     style=config.get("avatarStyle","immersive")
@@ -33,6 +35,7 @@ def main():
     if voice_profile not in ("indian-tech-mentor","energetic-tech-creator","premium-ai-explainer"):raise ValueError("Invalid voice profile")
     universe=normalize(config.get("universe"))
     safe={
+        "SCRIPT_MODE":mode,
         "UNIVERSE_CONFIG":json.dumps(universe,separators=(",",":")),
         "RENDER_FPS":"60" if quality=="1080p60" else "30", "QUALITY":quality,
         "THEME":config.get("theme","cinematic-tech"),"LANGUAGE":config.get("language","hinglish"),

@@ -1,8 +1,35 @@
-# AI Explainer Studio 3.9 · Immersive Presenter Edition · CloudAndCode60
+# AI Explainer Studio 3.11.0 · Cinematic Office & Bug Chase · CloudAndCode60
 
 A prompt-driven technical video studio. Existing Next.js portal, GitHub Actions render workflow, Gemini plan generation, Edge TTS narration, Supabase projects and legacy Remotion templates are retained.
 
-## 3.9 Immersive Presenter Edition
+## 3.11.0 Cinematic Office & Bug Chase
+
+- Three original rendered 3D office presets: Neon Detective Office, Sunlit Startup Studio, and Cyber Command Office.
+- The combined **Tech Detective × Bug Hunter · Cinematic 3D** coordinates the existing immersive presenter's pursuit, reaching arm and a rendered metallic bug's path; the catch locks the bug to the projected palm and holds it inside a containment ring.
+- Original 3.10 combined procedural room remains selectable as Classic 2.5D; all previous presets and the Colorful Hybrid default are retained (37 worlds total).
+- Native portrait/landscape assets and software-compatible rendering; the presenter remains the existing textured 2.5D rig rather than a newly modeled volumetric avatar.
+- [Cinematic Office guide](CINEMATIC_OFFICE_GUIDE.md), [implementation report](IMPLEMENTATION_REPORT_3.11.0.md), and sample `worker/video-engine/examples/detective-bug-hunter-3d-demo.json`.
+
+## 3.10.0 Interactive Tech Adventure Edition (historical)
+
+- Three selectable worlds: Tech Detective, Bug Hunting, and **Tech Detective × Bug Hunter** (the combined story universe).
+- Five scene-aware phases: threat, investigation, chase, containment, and restoration. The phase planner preserves your actual narration, code, diagrams and storyboard template.
+- Original procedural 2.5D sets, articulated digital bugs, animated clues, scanning magnifier, data trails and a containment field. They run in the existing renderer using deterministic timeline motion.
+- Compatible with the existing immersive presenter, adaptive outfits, phase-directed gestures, voice/lip sync, camera settings and all four aspect ratios.
+- The existing 30 presets and default Colorful Hybrid are retained. Automatic/Hybrid now include 33 presets.
+- Use the [Tech Adventure guide](TECH_ADVENTURE_GUIDE.md) and the example in `worker/video-engine/examples/detective-bug-hunter-demo.json`.
+
+## 3.9.1 Resilient AI Generation Edition (retained)
+
+- Bounded model switching and a per-request wall-clock timeout on the hosted Linux worker. No unbounded Gemini model-list expansion or hidden SDK retries.
+- Gemini defaults to Flash-Lite then Flash; optional OpenAI/Claude alternate providers are explicitly enabled by repository settings.
+- Private project-scoped script checkpoints written before audio synthesis, reused on same-job reruns.
+- Manual script mode accepts exact narration paragraphs or structured scene JSON without any text-AI calls.
+- Clear actionable failure status in the portal. Failed AI duration adjustments keep the prior good synchronized plan.
+- **Unchanged**: the version 3.9 presenter, wardrobe, walking, gestures, camera, all 30 universes, visual assets, Remotion renderer and voice selection.
+- Start with [3.9.1 install and recovery guide](AI_RECOVERY_GUIDE_3.9.1.md). The recovery checkpoint format remains compatible with 3.9.1.
+
+## 3.9 Immersive Presenter Edition (retained)
 
 - Full-body, illustrated tech mentor with the existing recognizable face, glasses and speech-driven facial rig.
 - Adaptive jacket colors and coordinated dark trousers, denim or chinos and shoes for all twelve colorful worlds.

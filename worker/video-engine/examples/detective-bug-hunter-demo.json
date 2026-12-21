@@ -1,0 +1,178 @@
+{
+  "plan": {
+    "engine": "cinematic-3d",
+    "storyboard_version": "3.9",
+    "render_backend": "software",
+    "demo": true,
+    "brand_cloud_text": "CloudAndCode60",
+    "aspect_ratio": "9:16",
+    "width": 720,
+    "height": 1280,
+    "fps": 30,
+    "video_speed": 1,
+    "enable_bgm": false,
+    "enable_sfx": false,
+    "sound_assets": false,
+    "universe": {
+      "style": "detective-bug-hunter",
+      "lighting": "cinematic",
+      "motion": "immersive",
+      "intensity": 75,
+      "transition": "morph",
+      "camera": true,
+      "grounding": true,
+      "lighting_effects": true,
+      "particles": true,
+      "scene_switching": true
+    },
+    "avatar": {
+      "style": "immersive",
+      "position": "auto",
+      "presence": 100,
+      "lip_sync": true,
+      "gestures": true,
+      "outfit": "adaptive",
+      "walking": true,
+      "cinematic_camera": true
+    },
+    "scenes": [
+      {
+        "id": "adventure-1",
+        "phase": "HOOK",
+        "scene_template": "bug_explosion",
+        "headline_top": "The query bug!",
+        "headline_accent": "101 SOQL queries",
+        "visual_focus": "A synchronous transaction can hit its query limit.",
+        "adventure_phase": "hook",
+        "universe_style": "detective-bug-hunter",
+        "accent_color": "#FF806C",
+        "secondary_color": "#FFBC76",
+        "camera": "reveal",
+        "durationInFrames": 42,
+        "audioFile": "",
+        "narration": "",
+        "words": []
+      },
+      {
+        "id": "adventure-2",
+        "phase": "INVESTIGATE",
+        "scene_template": "floating_code_studio",
+        "headline_top": "Find the culprit",
+        "headline_accent": "SOQL inside a loop",
+        "visual_focus": "",
+        "adventure_phase": "investigate",
+        "universe_style": "detective-bug-hunter",
+        "accent_color": "#88EAFB",
+        "secondary_color": "#CF9CFF",
+        "camera": "reveal",
+        "durationInFrames": 42,
+        "audioFile": "",
+        "narration": "",
+        "words": [],
+        "code_lines": [
+          "for (Id id : accountIds) {",
+          "  List<Contact> cs = [SELECT Id",
+          "  FROM Contact WHERE AccountId = :id];",
+          "}"
+        ]
+      },
+      {
+        "id": "adventure-3",
+        "phase": "HUNT",
+        "scene_template": "data_flow_journey",
+        "headline_top": "Track the queries",
+        "headline_accent": "One call per iteration",
+        "visual_focus": "Each iteration consumes another query.",
+        "adventure_phase": "hunt",
+        "universe_style": "detective-bug-hunter",
+        "accent_color": "#FFB46A",
+        "secondary_color": "#F77780",
+        "camera": "reveal",
+        "durationInFrames": 42,
+        "audioFile": "",
+        "narration": "",
+        "words": [],
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Loop",
+            "color": "#FFD481",
+            "sublabel": "",
+            "icon": ""
+          },
+          {
+            "id": "b",
+            "label": "SOQL",
+            "color": "#FF826D",
+            "sublabel": "",
+            "icon": ""
+          },
+          {
+            "id": "c",
+            "label": "Limit",
+            "color": "#EB7DFF",
+            "sublabel": "",
+            "icon": ""
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "a",
+            "to_id": "b",
+            "label": ""
+          },
+          {
+            "from_id": "b",
+            "to_id": "c",
+            "label": ""
+          }
+        ]
+      },
+      {
+        "id": "adventure-4",
+        "phase": "FIX",
+        "scene_template": "floating_code_studio",
+        "headline_top": "Contain the bug",
+        "headline_accent": "Use one bulk query",
+        "visual_focus": "",
+        "adventure_phase": "fix",
+        "universe_style": "detective-bug-hunter",
+        "accent_color": "#6AF0B8",
+        "secondary_color": "#88C7FF",
+        "camera": "reveal",
+        "durationInFrames": 42,
+        "audioFile": "",
+        "narration": "",
+        "words": [],
+        "code_lines": [
+          "List<Contact> cs = [",
+          "  SELECT Id, AccountId",
+          "  FROM Contact",
+          "  WHERE AccountId IN :accountIds];"
+        ]
+      },
+      {
+        "id": "adventure-5",
+        "phase": "CTA",
+        "scene_template": "technical_showdown",
+        "headline_top": "Case closed",
+        "headline_accent": "Bulkify before deploying",
+        "visual_focus": "",
+        "adventure_phase": "resolve",
+        "universe_style": "detective-bug-hunter",
+        "accent_color": "#6AF0B8",
+        "secondary_color": "#FF927C",
+        "camera": "reveal",
+        "durationInFrames": 42,
+        "audioFile": "",
+        "narration": "",
+        "words": [],
+        "compare_bad_title": "Loop query",
+        "compare_bad_stat": "Up to N queries",
+        "compare_good_title": "Bulk query",
+        "compare_good_stat": "One query"
+      }
+    ],
+    "studio_version": "3.10.0"
+  }
+}

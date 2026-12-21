@@ -4,7 +4,7 @@ const moduleReady=import("../src/universe/render.mjs");
 test("18 distinct environments are deterministic and valid across formats",async()=>{
  const {renderUniverse}=await moduleReady;
  const config={motion:"dynamic",intensity:45};
- const classic=catalog.filter(x=>x.collection!=="colorful");
+ const classic=catalog.filter(x=>x.collection!=="colorful"&&x.collection!=="adventure"&&x.collection!=="office");
  const out=new Set(classic.map(s=>renderUniverse(s,{width:1080,height:1920,time:1,config})));
  assert.equal(out.size,18);
  for(const spec of classic)for(const [width,height] of [[1080,1920],[1920,1080],[1080,1080],[1080,1350]]){

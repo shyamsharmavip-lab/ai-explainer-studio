@@ -1,0 +1,46 @@
+{
+  "scenes": [
+    {
+      "phase": "HOOK",
+      "scene_template": "macro_discovery",
+      "headline_top": "Lead to Opportunity",
+      "headline_accent": "Sales Cloud",
+      "narration": "Salesforce Sales Cloud में एक Lead कब Opportunity बनती है? चलिए एक छोटे example से समझते हैं।",
+      "visual_focus": "Lead qualification",
+      "kinetic_words": ["Lead", "Opportunity", "Salesforce"]
+    },
+    {
+      "phase": "BODY",
+      "scene_template": "data_flow_journey",
+      "headline_top": "Qualify the lead",
+      "headline_accent": "Track the deal",
+      "narration": "Lead को qualify करने के बाद आप उसे convert कर सकते हैं। Salesforce में Account और Contact बन सकते हैं, और जरूरत के अनुसार Opportunity भी बनाई जा सकती है।",
+      "nodes": [
+        {"id":"lead","label":"Lead","sublabel":"Qualify","icon":"","color":"#62E1FF"},
+        {"id":"account","label":"Account","sublabel":"Company","icon":"","color":"#FFAE68"},
+        {"id":"contact","label":"Contact","sublabel":"Person","icon":"","color":"#ADFFDE"},
+        {"id":"opportunity","label":"Opportunity","sublabel":"Optional deal","icon":"","color":"#94FAFF"}
+      ],
+      "edges": [
+        {"from_id":"lead","to_id":"account","label":"convert"},
+        {"from_id":"lead","to_id":"contact","label":"convert"},
+        {"from_id":"lead","to_id":"opportunity","label":"optional"}
+      ],
+      "kinetic_words": ["Qualify", "Convert", "Opportunity"]
+    },
+    {
+      "phase":"CTA",
+      "scene_template":"developer_walkthrough",
+      "headline_top":"Track your pipeline",
+      "narration":"Opportunity की stages से sales pipeline track करें। यही Sales Cloud का एक practical use case है।"
+    }
+  ],
+  "seo": {
+    "title": "Salesforce Sales Cloud: Lead to Opportunity",
+    "description": "Learn the basics of qualifying leads and tracking opportunities.",
+    "tags": ["Salesforce", "Sales Cloud", "CRM"],
+    "hashtags": ["#Salesforce", "#SalesCloud"],
+    "thumbnail_text": "LEAD TO OPPORTUNITY",
+    "pinned_comment": "Which Sales Cloud concept should we explain next?"
+  }
+}

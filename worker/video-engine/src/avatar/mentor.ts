@@ -170,3 +170,10 @@ export function paintMentor(ctx:CanvasRenderingContext2D,img:CanvasImageSource,d
  ctx.restore();
 }
 export const mentorRigInfo={bones:rig.bones.map(b=>b.name),targets:rig.targets,vertices:rig.vertices.length,triangles:rig.triangles.length};
+
+// Original palm landmarks: the corresponding mesh vertices have 100% hand weights.
+export function mentorPalm(pose:MentorPose,side:"left"|"right"):[number,number]{
+ const b=side==="right"?8:5,p=side==="right"?[402,552,27.095]:[102,552,26.025];
+ const v=new THREE.Vector3(...(p as [number,number,number])).applyMatrix4(boneMatrices(pose)[b]);
+ return [v.x,v.y];
+}

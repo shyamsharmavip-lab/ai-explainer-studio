@@ -5,6 +5,13 @@ export type Outfit="adaptive"|"signature"|"casual"|"professional";
 export type Wardrobe={jacket:string; trousers:"dark"|"denim"|"tan"};
 const signature:Wardrobe={jacket:"#24496F",trousers:"dark"};
 export const WARDROBES:Record<string,Wardrobe>={
+ "tech-detective":{jacket:"#6B4B9D",trousers:"dark"},
+ "bug-hunter":{jacket:"#337B63",trousers:"tan"},
+ "detective-bug-hunter-classic":{jacket:"#3E547F",trousers:"dark"},
+ "neon-detective-office":{jacket:"#634B9D",trousers:"dark"},
+ "sunlit-startup-office":{jacket:"#2B8D83",trousers:"tan"},
+ "cyber-command-office":{jacket:"#294E77",trousers:"dark"},
+ "detective-bug-hunter":{jacket:"#3E547F",trousers:"dark"},
  "cloud-candy-city":{jacket:"#346BA0",trousers:"denim"},
  "tropical-tech-island":{jacket:"#267C67",trousers:"tan"},
  "rainbow-data-factory":{jacket:"#9C486B",trousers:"dark"},
@@ -49,7 +56,7 @@ export function interaction(scene:SpeechScene,frame:number,fps:number,window:Pic
  const cue=speech?.length?speech[Math.floor(speech.length/2)].startFrame-window.start:length*.67;
  const width=Math.max(1,Math.min(fps*.85,length*.30));
  const amount=enabled?smooth(1-Math.abs(local-cue)/width)*smooth(t*8)*smooth((1-t)*10):0;
- const kind=["technical_showdown","chaos_to_clarity"].includes(scene.scene_template)?"compare":scene.scene_template==="live_execution"?"inspect":scene.phase==="CTA"?"celebrate":"explain";
+ const kind=scene.adventure_phase==="investigate"?"inspect":scene.adventure_phase==="hunt"||scene.adventure_phase==="hook"?"track":scene.adventure_phase==="fix"?"contain":scene.adventure_phase==="resolve"?"celebrate":["technical_showdown","chaos_to_clarity"].includes(scene.scene_template)?"compare":scene.scene_template==="live_execution"?"inspect":scene.phase==="CTA"?"celebrate":"explain";
  return {amount,side:isLeft(pos)?1:-1,kind};
 }
 export function immersiveMentorPose(scene:SpeechScene,frame:number,fps:number,speed:number,cfg:AvatarConfig,pos:AvatarPlacement,win:Pick<PresenceWindow,"start"|"end">){
@@ -59,6 +66,13 @@ export function immersiveMentorPose(scene:SpeechScene,frame:number,fps:number,sp
  pose.rotations[n][2]+=sign*.13*amount;pose.rotations[n+1][2]+=sign*.18*amount;pose.rotations[n+2][2]+=sign*.09*amount;
  pose.rotations[1][1]+=.10*side*amount;pose.rotations[0][2]+=.026*sign*amount;
  if(kind==="compare"){pose.rotations[side===1?4:7][2]-=sign*.12*amount;}
+ // Adventure gestures remain subtle and never alter the speech/mouth rig.
+ if(scene.adventure_phase){
+   if(kind==="inspect"){pose.rotations[n+1][2]+=sign*.06*amount;pose.rotations[1][2]-=.035*sign*amount}
+   if(kind==="track"){pose.rotations[n][2]+=sign*.08*amount;pose.rotations[1][1]+=.06*side*amount}
+   if(kind==="contain"){pose.rotations[side===1?4:7][2]-=sign*.12*amount;}
+   if(kind==="celebrate"){pose.rotations[n][2]+=sign*.10*amount;}
+ }
  return pose;
 }
 export function immersiveLayout(w:number,h:number,pos:AvatarPlacement){

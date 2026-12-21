@@ -1,0 +1,4 @@
+Python compilation: PASS
+Workflow YAML parsed: PASS
+Manual JSON example validated: 3 scenes
+Renderer integrity: 112 unchanged files, SHA-256 checked against original 3.9 ZIP

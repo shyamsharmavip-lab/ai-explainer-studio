@@ -2,6 +2,7 @@
 // Production still runs Remotion; this is a deliberately independent test harness.
 import fs from "node:fs";
 import {renderUniverse,transitionState} from "../src/universe/render.mjs";
+import {isAdventure,adventurePhase} from "../src/universe/adventure.mjs";
 import {colorfulFrame} from "../src/universe/colorful.mjs";
 import {execFileSync} from "node:child_process";
 import path from "node:path";
@@ -66,9 +67,10 @@ for(let i=0;i<manifest.scenes.length;i++){
   let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><defs><radialGradient id="bg"><stop stop-color="#14384d"/><stop offset="1" stop-color="#050a12"/></radialGradient><radialGradient id="halo"><stop stop-color="#336f94" stop-opacity=".55"/><stop offset="1" stop-color="#0b1420" stop-opacity="0"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#bg)"/>';
   const spec=universeCatalog.find(x=>x.id===s.universe_style),previous=universeCatalog.find(x=>x.id===manifest.scenes[i-1]?.universe_style);
   if(spec&&manifest.universe&&manifest.universe.style!=="off"){
-     const state=transitionState(manifest.universe.transition,f,fps,!!previous&&previous.id!==spec.id),opts={width,height,time:global/fps,config:manifest.universe};
-     if(previous&&state.blend<1)svg+=renderExampleUniverse(previous,{...opts,namespace:"prev"});
-     svg+='<g opacity="'+state.blend+'">'+renderExampleUniverse(spec,{...opts,namespace:"curr"})+'</g>';
+     const phase=adventurePhase(spec,s.adventure_phase),prevPhase=adventurePhase(previous,manifest.scenes[i-1]?.adventure_phase);
+     const state=transitionState(manifest.universe.transition,f,fps,!!previous&&(previous.id!==spec.id||(isAdventure(spec)&&phase!==prevPhase))),opts={width,height,time:global/fps,config:manifest.universe};
+     if(previous&&state.blend<1)svg+=renderExampleUniverse(previous,{...opts,namespace:"prev",adventurePhase:prevPhase,progress:1});
+     svg+='<g opacity="'+state.blend+'">'+renderExampleUniverse(spec,{...opts,namespace:"curr",adventurePhase:phase,progress:p})+'</g>';
   }else for(let j=0;j<14;j++)svg+='<circle cx="'+((j*137+31)%width)+'" cy="'+((j*271+t*12)%height)+'" r="'+(1+j%3)+'" fill="'+color+'" opacity=".16"/>';
   svg+=text("◆  CloudAndCode60",65,100,25,"#b9cddd")+text(manifest.universe?"UNIVERSE SHOWCASE":"AVATAR SHOWCASE",width-95,100,21,"#91a9bf",700,"end");
   svg+='<rect x="65" y="182" width="74" height="5" fill="'+color+'"/>';

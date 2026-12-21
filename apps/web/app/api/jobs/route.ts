@@ -19,6 +19,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     if (typeof body.topic !== "string" || !body.topic.trim()) return NextResponse.json({error:"Prompt is required"}, {status:400});
+    if (body.scriptMode !== undefined && body.scriptMode !== "ai" && body.scriptMode !== "manual") return NextResponse.json({error:"Invalid script generation mode"},{status:400});
     const topic = body.topic.trim();
     const bytes = new TextEncoder().encode(topic);
     if (topic.split(/\s+/u).length > 100000 || bytes.length > 4_000_000) return NextResponse.json({error:"Prompt exceeds 100,000 words or 4 MB UTF-8"}, {status:413});
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
     const universe=sanitizeUniverse(body.universe);
     if(template==="legacy-2d") universe.style="off";
     const config = {
+      scriptMode:choices(body.scriptMode,["ai","manual"],"ai"),
       universe,
       theme: typeof body.theme === "string" ? body.theme.slice(0,80) : "cinematic-tech",
       language: choices(body.language, ["hinglish","english"], "hinglish"),

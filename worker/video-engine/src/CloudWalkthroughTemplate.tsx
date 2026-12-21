@@ -10,8 +10,10 @@ import {
   interpolate,
 } from "remotion";
 import manifest from "./manifest.json";
+import type {AdventurePhase} from "./universe/adventure.mjs";
 import type {UniverseConfig,UniverseShot} from "./universe/UniverseBackdrop";
 import {CinematicScene} from "./CinematicScene";
+import {adventurePresenceWindows} from "./avatar/chase";
 import {avatarWindows, type AvatarConfig} from "./avatar/logic";
 import {StoryboardScene,STORYBOARD_IDS} from "./StoryboardScene";
 
@@ -49,6 +51,7 @@ export interface Scene {
   camera?: string;
   visual_focus?: string;
   universe_style?: string;
+  adventure_phase?: AdventurePhase;
   scene_template: string;
   accent_color?: string;
   secondary_color?: string;
@@ -542,7 +545,10 @@ export const CloudWalkthroughComposition: React.FC<{ plan?: VideoPlan }> = ({ pl
   const scenes: Scene[] = (activePlan.scenes || activePlan.beats || []).map((s:any)=>({...s,scene_template:s.scene_template||"kinetic_type",headline_top:s.headline_top||s.headline||"",headline_accent:s.headline_accent||""}));
   const brandText = activePlan.brand_cloud_text || "CloudAndCode60";
 
-  const presenterWindows=avatarWindows(scenes,activePlan.avatar,s=>STORYBOARD_IDS.has(s.scene_template));
+  const actionScenes=scenes.map(s=>({...s,universe_style:s.universe_style||activePlan.universe?.style}));
+  const presenterWindows=activePlan.avatar?.style==="immersive"&&actionScenes.some(s=>s.universe_style==="detective-bug-hunter")?
+    adventurePresenceWindows(actionScenes,activePlan.avatar,s=>STORYBOARD_IDS.has(s.scene_template)):
+    avatarWindows(scenes,activePlan.avatar,s=>STORYBOARD_IDS.has(s.scene_template));
   let start = 0;
   return (
     <AbsoluteFill style={{ backgroundColor: PALETTE.bg }}>
@@ -551,7 +557,7 @@ export const CloudWalkthroughComposition: React.FC<{ plan?: VideoPlan }> = ({ pl
         const dur = scene.durationInFrames || 90;
         const from = start;
         start += dur;
-        const universe:UniverseShot|undefined=activePlan.universe&&activePlan.universe.style!=="off" ? {style:scene.universe_style||activePlan.universe.style,previous:idx>0?(scenes[idx-1].universe_style||activePlan.universe.style):undefined,start:from,config:activePlan.universe}:undefined;
+        const universe:UniverseShot|undefined=activePlan.universe&&activePlan.universe.style!=="off" ? {style:scene.universe_style||activePlan.universe.style,previous:idx>0?(scenes[idx-1].universe_style||activePlan.universe.style):undefined,start:from,config:activePlan.universe,phase:scene.adventure_phase,previousPhase:idx>0?scenes[idx-1].adventure_phase:undefined,duration:dur}:undefined;
         const directed=universe&&universe.config.camera===false?{...scene,camera:"static"}:scene;
         return (
           <Sequence key={scene.id || idx} from={from} durationInFrames={dur}>

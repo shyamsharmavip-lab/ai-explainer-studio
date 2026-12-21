@@ -1,0 +1,1 @@
+Web tsc --noEmit; exit 0

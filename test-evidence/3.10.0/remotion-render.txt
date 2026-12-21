@@ -1,0 +1,21 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Bundling 6%
+/workspace/scratch/d6f788be99b2/project/ai-explainer-studio-3.9.1/worker/video-engine/node_modules/@remotion/renderer/dist/browser/BrowserRunner.js:295
+            reject(new Error([
+                   ^
+
+Error: Failed to launch the browser process!
+Error: Closed with 127 signal: null
+    at ChildProcess.<anonymous> (/workspace/scratch/d6f788be99b2/project/ai-explainer-studio-3.9.1/worker/video-engine/node_modules/@remotion/renderer/dist/browser/BrowserRunner.js:286:32)
+    at ChildProcess.emit (node:events:514:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+/usr/bin/chromium: 9: [: 5225701376: unexpected operator
+/usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found
+
+Troubleshooting: https://remotion.dev/docs/troubleshooting/browser-launch
+    at onClose (/workspace/scratch/d6f788be99b2/project/ai-explainer-studio-3.9.1/worker/video-engine/node_modules/@remotion/renderer/dist/browser/BrowserRunner.js:295:20)
+    at ChildProcess.<anonymous> (/workspace/scratch/d6f788be99b2/project/ai-explainer-studio-3.9.1/worker/video-engine/node_modules/@remotion/renderer/dist/browser/BrowserRunner.js:286:24)
+    at ChildProcess.emit (node:events:514:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+Node.js v24.24.0

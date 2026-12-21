@@ -1,0 +1,140 @@
+test_corrupt_local_cache_is_ignored_and_disabled_cache_no_writes (test_ai_recovery.CheckpointTests.test_corrupt_local_cache_is_ignored_and_disabled_cache_no_writes) ... ok
+test_private_remote_recovery_new_runner_and_isolation (test_ai_recovery.CheckpointTests.test_private_remote_recovery_new_runner_and_isolation) ... [Checkpoint] Saved privately
+[Checkpoint] Private remote hit
+ok
+test_failed_duration_revision_keeps_first_good_audio_and_plan (test_ai_recovery.IntegrationTests.test_failed_duration_revision_keeps_first_good_audio_and_plan) ... [Webhook skipped] GENERATING_SCRIPT (15%) 
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 1/2: target=30s, actual=2.2s
+[Duration Warning] Revision unavailable; preserving prior synchronized plan.
+ok
+test_manual_pipeline_no_ai_no_rewrite (test_ai_recovery.IntegrationTests.test_manual_pipeline_no_ai_no_rewrite) ... [Webhook skipped] RENDERING_VIDEO (70%) 
+[Webhook skipped] GENERATING_SCRIPT (15%) 
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 1/2: target=30s, actual=4.4s
+[Duration Warning] Requested duration: 30s; measured duration: 4.4s. Manual script preserved without rewriting.
+ok
+test_retry_after_tts_failure_reuses_validated_plan (test_ai_recovery.IntegrationTests.test_retry_after_tts_failure_reuses_validated_plan) ... [Webhook skipped] RENDERING_VIDEO (70%) 
+[Webhook skipped] GENERATING_SCRIPT (15%) 
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Webhook skipped] FAILED (0%) TTS unavailable
+[Webhook skipped] GENERATING_SCRIPT (15%) 
+[Checkpoint] Local hit
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 1/2: target=Auto, actual=2.2s
+ok
+test_json_preserves_visuals_and_ignores_untrusted_audio_paths (test_ai_recovery.ManualTests.test_json_preserves_visuals_and_ignores_untrusted_audio_paths) ... ok
+test_manual_invalid_and_no_truncation (test_ai_recovery.ManualTests.test_manual_invalid_and_no_truncation) ... ok
+test_plain_exact_narration_and_scene_delimiters (test_ai_recovery.ManualTests.test_plain_exact_narration_and_scene_delimiters) ... ok
+test_actual_gemini_sdk_transport_does_not_retry_503_internally (test_ai_recovery.RoutingTests.test_actual_gemini_sdk_transport_does_not_retry_503_internally) ... [Webhook skipped] RENDERING_VIDEO (70%) 
+[AI] gemini/model-one pass 1, timeout 3.0s
+[AI] gemini/model-one: overloaded (HTTP 503)
+[AI] gemini/model-two pass 1, timeout 3.0s
+[AI] Selected gemini/model-two
+ok
+test_all_overloaded_two_pass_cap_and_safe_error (test_ai_recovery.RoutingTests.test_all_overloaded_two_pass_cap_and_safe_error) ... [AI] gemini/one pass 1, timeout 3.0s
+[AI] gemini/one: overloaded (HTTP 503)
+[AI] gemini/two pass 1, timeout 3.0s
+[AI] gemini/two: overloaded (HTTP 503)
+[AI] gemini/one pass 2, timeout 3.0s
+[AI] gemini/one: overloaded (HTTP 503)
+[AI] gemini/two pass 2, timeout 3.0s
+[AI] gemini/two: overloaded (HTTP 503)
+ok
+test_alternate_providers_explicit_opt_in_and_dedup (test_ai_recovery.RoutingTests.test_alternate_providers_explicit_opt_in_and_dedup) ... ok
+test_auth_skip_and_404_skip (test_ai_recovery.RoutingTests.test_auth_skip_and_404_skip) ... [AI] gemini/a pass 1, timeout 3.0s
+[AI] gemini/a: authentication_or_permission (HTTP 401)
+[AI] openai/gone pass 1, timeout 3.0s
+[AI] openai/gone: model_not_available (HTTP 404)
+[AI] anthropic/good pass 1, timeout 3.0s
+[AI] Selected anthropic/good
+ok
+test_claude_tool_schema_and_local_validation (test_ai_recovery.RoutingTests.test_claude_tool_schema_and_local_validation) ... [AI] anthropic/test-model pass 1, timeout 3.0s
+[AI] Selected anthropic/test-model
+ok
+test_explicit_refusal_not_routed_around (test_ai_recovery.RoutingTests.test_explicit_refusal_not_routed_around) ... [AI] gemini/a pass 1, timeout 3.0s
+ok
+test_gemini_sdk_config_and_refusal (test_ai_recovery.RoutingTests.test_gemini_sdk_config_and_refusal) ... ok
+test_hard_deadline_interrupts_hung_call (test_ai_recovery.RoutingTests.test_hard_deadline_interrupts_hung_call) ... [AI] gemini/a pass 1, timeout 0.1s
+[AI] gemini/a: timeout
+ok
+test_invalid_schema_uses_next_model (test_ai_recovery.RoutingTests.test_invalid_schema_uses_next_model) ... [AI] gemini/a pass 1, timeout 3.0s
+[AI] gemini/a: invalid_output
+[AI] gemini/b pass 1, timeout 3.0s
+[AI] Selected gemini/b
+ok
+test_openai_protocol_and_local_schema (test_ai_recovery.RoutingTests.test_openai_protocol_and_local_schema) ... [AI] openai/test-model pass 1, timeout 3.0s
+[AI] Selected openai/test-model
+ok
+test_rate_limit_long_retry_after_not_retried (test_ai_recovery.RoutingTests.test_rate_limit_long_retry_after_not_retried) ... [AI] gemini/a pass 1, timeout 3.0s
+[AI] gemini/a: rate_limited (HTTP 429)
+ok
+test_real_sdk_503_rotates_before_retry (test_ai_recovery.RoutingTests.test_real_sdk_503_rotates_before_retry) ... [AI] gemini/model-a pass 1, timeout 3.0s
+[AI] gemini/model-a: overloaded (HTTP 503)
+[AI] gemini/model-b pass 1, timeout 3.0s
+[AI] Selected gemini/model-b
+[AI] gemini/model-b pass 1, timeout 3.0s
+[AI] Selected gemini/model-b
+ok
+test_shared_budget_and_reset_for_revision (test_ai_recovery.RoutingTests.test_shared_budget_and_reset_for_revision) ... [AI] gemini/a pass 1, timeout 3.0s
+[AI] Selected gemini/a
+[AI] gemini/a pass 1, timeout 3.0s
+[AI] Selected gemini/a
+ok
+test_avatar_settings_wired (test_avatar.AvatarTests.test_avatar_settings_wired) ... ok
+test_invalid_sample_rate (test_avatar.AvatarTests.test_invalid_sample_rate) ... ok
+test_real_decoded_audio_envelope (test_avatar.AvatarTests.test_real_decoded_audio_envelope) ... ok
+test_adventure_dispatch (test_dispatch_research.DispatchResearchTests.test_adventure_dispatch) ... ok
+test_disabled (test_dispatch_research.DispatchResearchTests.test_disabled) ... ok
+test_grounding_sources (test_dispatch_research.DispatchResearchTests.test_grounding_sources) ... ok
+test_private_full_prompt (test_dispatch_research.DispatchResearchTests.test_private_full_prompt) ... ok
+test_wrong_project_rejected (test_dispatch_research.DispatchResearchTests.test_wrong_project_rejected) ... ok
+test_duration_mismatch_continues_after_retry (test_pipeline_integration.PipelineIntegration.test_duration_mismatch_continues_after_retry) ... [Webhook skipped] GENERATING_SCRIPT (15%) 
+[Checkpoint] Plan not cacheable
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 1/2: target=60s, actual=20.2s
+[Checkpoint] Plan not cacheable
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 2/2: target=60s, actual=25.2s
+[Duration Warning] Requested duration: 60s; measured duration: 25.2s. Continuing with synchronized narration after one retry.
+ok
+test_worker_manifest_and_sidecars (test_pipeline_integration.PipelineIntegration.test_worker_manifest_and_sidecars) ... [Webhook skipped] RENDERING_VIDEO (70%) 
+[Webhook skipped] GENERATING_SCRIPT (15%) 
+[Checkpoint] Plan not cacheable
+[Webhook skipped] SYNTHESIZING_AUDIO (40%) 
+[Duration] Attempt 1/2: target=Auto, actual=1.5s
+ok
+test_durations (test_production.ProductionTests.test_durations) ... ok
+test_graph_switch_and_simulations (test_production.ProductionTests.test_graph_switch_and_simulations) ... ok
+test_long_prompt (test_production.ProductionTests.test_long_prompt) ... ok
+test_native (test_production.ProductionTests.test_native) ... ok
+test_real_word_offsets_and_speed (test_production.ProductionTests.test_real_word_offsets_and_speed) ... ok
+test_sidecars_and_sound (test_production.ProductionTests.test_sidecars_and_sound) ... ok
+test_auto_mapping_and_legacy (test_storyboards.StoryboardTests.test_auto_mapping_and_legacy) ... ok
+test_catalog_complete_and_wired (test_storyboards.StoryboardTests.test_catalog_complete_and_wired) ... ok
+test_every_storyboard_fixture (test_storyboards.StoryboardTests.test_every_storyboard_fixture) ... ok
+test_explicit_selection (test_storyboards.StoryboardTests.test_explicit_selection) ... ok
+test_graph_requires_source_nodes (test_storyboards.StoryboardTests.test_graph_requires_source_nodes) ... ok
+test_incompatible_chart_not_fabricated (test_storyboards.StoryboardTests.test_incompatible_chart_not_fabricated) ... ok
+test_adventure_arc_and_preservation (test_universe.UniverseTests.test_adventure_arc_and_preservation) ... ok
+test_adventure_small_and_automatic (test_universe.UniverseTests.test_adventure_small_and_automatic) ... ok
+test_all_33_styles (test_universe.UniverseTests.test_all_33_styles) ... ok
+test_auto_and_hybrid (test_universe.UniverseTests.test_auto_and_hybrid) ... ok
+test_colorful_assets_mirrored_and_valid_webp (test_universe.UniverseTests.test_colorful_assets_mirrored_and_valid_webp) ... ok
+test_colorful_only_modes_and_fixed_preset (test_universe.UniverseTests.test_colorful_only_modes_and_fixed_preset) ... ok
+test_director_guidance_only_for_adventure_presets (test_universe.UniverseTests.test_director_guidance_only_for_adventure_presets) ... ok
+test_fixed_mode_and_off (test_universe.UniverseTests.test_fixed_mode_and_off) ... ok
+test_keyword_matching (test_universe.UniverseTests.test_keyword_matching) ... ok
+test_selected_defaults (test_universe.UniverseTests.test_selected_defaults) ... ok
+test_ui_catalog_and_renderer_parity (test_universe.UniverseTests.test_ui_catalog_and_renderer_parity) ... ok
+test_validation (test_universe.UniverseTests.test_validation) ... ok
+test_closure_round_pause_and_playback_scaling (test_visemes.VisemeTests.test_closure_round_pause_and_playback_scaling) ... ok
+test_no_aligner_returns_empty_for_word_audio_fallback (test_visemes.VisemeTests.test_no_aligner_returns_empty_for_word_audio_fallback) ... ok
+test_all_profiles_have_distinct_delivery_settings (test_voice_profile.VoiceProfiles.test_all_profiles_have_distinct_delivery_settings) ... ok
+test_default_and_fallback (test_voice_profile.VoiceProfiles.test_default_and_fallback) ... ok
+
+----------------------------------------------------------------------
+Ran 59 tests in 1.972s
+
+OK
+[Webhook skipped] RENDERING_VIDEO (70%) 
+Python exit 0

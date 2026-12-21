@@ -52,6 +52,9 @@ jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    concurrency:
+      group: render-${{ github.event.inputs.project_id }}
+      cancel-in-progress: false
 
     steps:
       - name: Checkout repository
@@ -118,6 +121,20 @@ jobs:
       - name: Generate AI Script & Hinglish Word-Synced Audio
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          AI_FALLBACK_PROVIDERS: ${{ vars.AI_FALLBACK_PROVIDERS }}
+          AI_REQUEST_TIMEOUT_SECONDS: ${{ vars.AI_REQUEST_TIMEOUT_SECONDS }}
+          AI_GENERATION_BUDGET_SECONDS: ${{ vars.AI_GENERATION_BUDGET_SECONDS }}
+          RESEARCH_ENABLED: ${{ vars.RESEARCH_ENABLED }}
+          RESEARCH_MODEL: ${{ vars.RESEARCH_MODEL }}
+          SCRIPT_CACHE_ENABLED: ${{ vars.SCRIPT_CACHE_ENABLED }}
+          SCRIPT_REMOTE_CACHE: ${{ vars.SCRIPT_REMOTE_CACHE }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
           PROJECT_ID: ${{ github.event.inputs.project_id }}
@@ -222,6 +239,9 @@ jobs:
         run: |
           python - <<'EOF'
           import os, requests
+          from pathlib import Path
           if os.environ.get("WEBHOOK_URL"):
-              requests.post(os.environ["WEBHOOK_URL"],headers={"x-webhook-secret":os.environ["WEBHOOK_SECRET"]},json={"projectId":os.environ["PROJECT_ID"],"status":"FAILED","progress":0,"errorMessage":"Render workflow failed; see GitHub Actions logs"},timeout=15).raise_for_status()
+              error_file = Path("worker/.cache/job_error.txt")
+              message = error_file.read_text(encoding="utf-8")[:1000] if error_file.is_file() else "Render workflow failed; see GitHub Actions logs."
+              requests.post(os.environ["WEBHOOK_URL"],headers={"x-webhook-secret":os.environ["WEBHOOK_SECRET"]},json={"projectId":os.environ["PROJECT_ID"],"status":"FAILED","progress":0,"errorMessage":message},timeout=15).raise_for_status()
           EOF

@@ -1,0 +1,454 @@
+{
+  "unchanged_files": 112,
+  "scope": "Complete video-engine tree, universe UI files, universe planner, avatar envelope, viseme helper, voice profiles and production normalization",
+  "sha256": [
+    {
+      "file": "worker/universe.py",
+      "sha256": "0cfb9ae93060361d6b3e743cc8b6120c3f4b0edfdddae3f0327fabd5cce99651"
+    },
+    {
+      "file": "worker/visemes.py",
+      "sha256": "b880a0bcaf2a6d78d2bcb52a7ef8a1cb9008928033bb0bcf920f2c2ef9b01685"
+    },
+    {
+      "file": "worker/avatar.py",
+      "sha256": "4f073487caee815d3f4b315845cd59aa05438a1d5205ecf2fc546fcc5dbcb52a"
+    },
+    {
+      "file": "worker/video-engine/package-lock.json",
+      "sha256": "85bdbc41f5cc9131cf3210de5acc868f7c310e6cfee06e97f6fb1edcbffbc8fb"
+    },
+    {
+      "file": "worker/video-engine/public/universe/colorful/neon-arcade-lab.webp",
+      "sha256": "bbb690b6a023182a2377d47318a1126e9555958e03cd68ad7cde2a61eca79865"
+    },
+    {
+      "file": "worker/video-engine/public/universe/colorful/rainbow-data-factory.webp",
+      "sha256": "033b1bb2e9a33215f0436dead1cb956c6fa300701582c336ff76e234450ec603"
+    },
+    {
+      "file": "worker/video-engine/public/universe/colorful/cloud-candy-city.webp",
+      "sha256": "d3833de4e02978918ce7adf8853d57e622e5605c255493fdbbdc9f1df52132df"
+    },
+    {
+      "file": "worker/video-engine/public/universe/colorful/retro-computer-museum.webp",
+      "sha256": "eef287b2f5d8c3227567aea7c284acaaa2a6cf930a36d4777cd7f413f451184b"
+    },
+    {
+      "file": "worker/video-engine/public/universe/colorful/space-carnival.webp",
+      "sha256": "007e3d1e5125649745e24e765c49a377a296199a97c82b172617b00c5993a3ea"
+    },
+    {
+      "file": "worker/video-engine/public/universe/colorful/startup-sky-garden.webp",
+      "sha256": "53fcb3d1946621b335ce05b8092b77393af56d620c6bde4f775e9d92a4b21a49"
+    },
+    {
+      "file": "worker/video-engine/public/universe/colorful/crystal-code-cavern.webp",
+      "sha256": "e7b55a03c22c570b3306ec9700beb1b48bbc90a64c416e67917e8fad9e02cf9a"
+    },
+    {
+      "file": "worker/video-engine/public/universe/colorful/pixel-adventure-world.webp",
+      "sha256": "65fcde3ba820abe187ea196769e0cfeed170e60f63398dc7e9fc73739db3437b"
+    },
+    {
+      "file": "worker/video-engine/public/universe/colorful/tropical-tech-island.webp",
+      "sha256": "6a1dfacc4ab68e07be42e7de114dba6bbe9eaaec787acc7aa0bae43878d2901b"
+    },
+    {
+      "file": "worker/video-engine/public/universe/colorful/holographic-aquarium.webp",
+      "sha256": "565d155e2089eb503dcdd773cbdb54ec07ea860e3d4a6b68751312dfabf45662"
+    },
+    {
+      "file": "worker/video-engine/public/universe/colorful/origami-data-planet.webp",
+      "sha256": "4fb9fea152e48cdd9c481722d67be6b47085ce31847e8965cda287872ad93b3f"
+    },
+    {
+      "file": "worker/video-engine/public/universe/colorful/solar-circuit-desert.webp",
+      "sha256": "0073fc70e3c9fcae9d615e87e030b8b7056ac7c0e50663714d140d79aa370859"
+    },
+    {
+      "file": "worker/video-engine/public/sound/cue.wav",
+      "sha256": "01b86996ef5811ab986a59b24fd92296a9ff54f6b8cfa82c1bd61c5ec981c290"
+    },
+    {
+      "file": "worker/video-engine/public/sound/ambient.wav",
+      "sha256": "13f3f98ce3d361149df900616733f2ff2699c59495dce1418335120bfb64d1bc"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/immersive/dark.png",
+      "sha256": "b2c13ba4333c46eef09f9bad37ef1dbe4419045e1f36e637a448625c7f26eed4"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/immersive/tan.png",
+      "sha256": "6474a8e8a2b694593d0d3960966ba5f0b29027f795c84493e16716be5ee9e71b"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/immersive/denim.png",
+      "sha256": "a80e088956e2e0d764f04982da0451101c91f0edd25d481a4d707980a0e12cdf"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/rigged/mouth/round.png",
+      "sha256": "2d5327c1de68be54f15a3c83fb4c087064236e263d1f9ddd46be0f1d67cee16d"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/rigged/mouth/neutral.png",
+      "sha256": "073615d6c2782acbe0988338bc64f75ab0bdc2ef164165d6270c60e55f924438"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/rigged/mouth/open.png",
+      "sha256": "a96b1bfc0304ad2be9929630b1c3c825d717e3dad5270a1d37160ad557c0710a"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/rigged/mouth/purse.png",
+      "sha256": "b0e74b0c467a7d0c0b1d63a6325fcdc8dfc369f2953b3ea65d629eb4b2a22275"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/rigged/mouth/reference.png",
+      "sha256": "8173509f03146dfea2bbd8167aa412f8220438e2e0465cdc6fe84f896f4e51b1"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/rigged/mouth/wide.png",
+      "sha256": "5b3ac3424be4cd11cd4382ef14d9573650753012bb99e945b5417cd19e6b29c5"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/rigged/mouth/small.png",
+      "sha256": "05716824ce55efada21c4dc9390714472035aa63bdcb05cdfcdf7714bb80122e"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/rigged/mouth/bite.png",
+      "sha256": "447e8e4834aeb3706841d19ae0facf19e4c1d2be8be40149ac24d9e01fe7a6b6"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/rigged/mouth/press.png",
+      "sha256": "ae3664d8d71e4bed73be3405c50cc181dddfef50b249881afa1d657e1561a292"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/rigged/texture.png",
+      "sha256": "4f92492bfe725c938860bfdd838c5080465ba48ef03238985d0b47e2c51d2bfd"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/rigged/mentor.glb",
+      "sha256": "c4a9423f90a3bb700263397462f0b54f4254e8eb10539b3a2efcd578864bf9ea"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/frame-01.png",
+      "sha256": "bdb325df92079b096f27629807f6f5a232e663f3516df82a33daf87c90a560f4"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/frame-11.png",
+      "sha256": "6aadf9ff15e02aefaff53f4cae41ecc9b3fea15f44eff96e3cf12f5390081f40"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/frame-02.png",
+      "sha256": "e41d98acfa26b77f9072b4d5db0374eaebc9fa2371acb42c550e0e6bce38c4b1"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/frame-03.png",
+      "sha256": "f4cf7c9d660de132c6c13f30d8cec043a47a7eb209541452f8bc146d260cd799"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/frame-10.png",
+      "sha256": "1ab9ba2017e837986b36f847cf5cf2413e41fe2fe8fe71f4bd68f6fb97855f9e"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/frame-06.png",
+      "sha256": "b6e8fb353b02819fb215b6c7894914ccd5b1228109cdf6c32606a9b3851b3e1b"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/frame-04.png",
+      "sha256": "e7a1fb20f22c6943ceafc2f30cdb06ad3db1f1690754f953b854816307e2a6f6"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/frame-09.png",
+      "sha256": "8d53ced8966a25674ac4519a5d87192e433dc01cbd04bec08deb92fb7dbe6316"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/frame-08.png",
+      "sha256": "6faa936f751652268a4d6a59e890693ab5be2277d4a8f2c18d79b111a55ed889"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/source.gif",
+      "sha256": "7fc6c86c75ed80dbbe3209e6c42a632624c44d5278b2a7d1193b796bfb3001bb"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/frame-05.png",
+      "sha256": "552f57386004a2ad5621abc11fc9d4be75584c99e569f6e2d2873d29091a4cbf"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/frame-07.png",
+      "sha256": "c7a5f7c11f2d5c3b021d3f96f3dbc8b68ed32ae0d057484f7f244f7b0ea50245"
+    },
+    {
+      "file": "worker/video-engine/public/avatar/futuristic/frame-00.png",
+      "sha256": "6d541ddbc9e363fc5b63e2ce5267873daa4b148ecb2dd57a47e934eedb9b00a2"
+    },
+    {
+      "file": "worker/video-engine/package.json",
+      "sha256": "cdb61316f49dd7b8db9fdad810f32acf08af95f873ec9cc24f1117b32417d0b5"
+    },
+    {
+      "file": "worker/video-engine/tests/universe.test.cjs",
+      "sha256": "5f3a2f97d06ee1a3feffc20bd0da83a6ac04afe157185be851230faa5b13b475"
+    },
+    {
+      "file": "worker/video-engine/tests/avatar.test.cjs",
+      "sha256": "999bad73ee0b4b8af41b395b65aa1267fa4949862d03435602894484b84ffb9c"
+    },
+    {
+      "file": "worker/video-engine/tests/immersive.test.cjs",
+      "sha256": "9a0ec8826559801e756e494118bb8b671289d4e2073a14cfc9bd8976bf92919b"
+    },
+    {
+      "file": "worker/video-engine/tests/storyboard-world.test.cjs",
+      "sha256": "c4bb8ae58ee6e9bffeee24393ab28327f153738fed441f6d4f53e27aa34c716e"
+    },
+    {
+      "file": "worker/video-engine/tests/mentor.test.cjs",
+      "sha256": "dffbd39037d39cc4a6737880c92e9a4b8c220f274a95506a17d771bd479a0939"
+    },
+    {
+      "file": "worker/video-engine/tests/fixtures.test.cjs",
+      "sha256": "fdff5dffc530695ab62b1fd533d732afbd0039eb88649ee061d6a0d8ece150aa"
+    },
+    {
+      "file": "worker/video-engine/tests/colorful.test.cjs",
+      "sha256": "b1b274e24a27b14de9d116c76aff237e3972195a118965131ab3004cdfa7db1b"
+    },
+    {
+      "file": "worker/video-engine/src/StoryboardScene.tsx",
+      "sha256": "2598e73a5ceb92f9fbe28a38eaeabb65a27bfc411d0d70138948df0da3a12856"
+    },
+    {
+      "file": "worker/video-engine/src/universe/UniverseBackdrop.tsx",
+      "sha256": "2aecfc92631dd3a5d2033625f2b57b8f6a5720d42eb410b921a8ed3835c6dd77"
+    },
+    {
+      "file": "worker/video-engine/src/universe/colorful.d.mts",
+      "sha256": "c49a6554ca2897816a9b2202f7423f64a0550c51f3888a1b24540fd6b8708404"
+    },
+    {
+      "file": "worker/video-engine/src/universe/colorful.mjs",
+      "sha256": "102d932f369066c110727e8bdab004171bbb8d1a07a8ad2ce6ea6d1d5b150207"
+    },
+    {
+      "file": "worker/video-engine/src/universe/render.mjs",
+      "sha256": "de91dfaf2bdb824500ee4144a00cf52be64ad9f7d7d4078cef954c67638525da"
+    },
+    {
+      "file": "worker/video-engine/src/universe/catalog.json",
+      "sha256": "1f35c1896aeb6c18c60dac39f2d8fb7f196657ea65987623cc6d63785cf9dcd5"
+    },
+    {
+      "file": "worker/video-engine/src/universe/render.d.mts",
+      "sha256": "5eb9e935d6874eb3151e07a571c34104ca04de4aaafb3f96864e8db3972bb706"
+    },
+    {
+      "file": "worker/video-engine/src/CinematicScene.tsx",
+      "sha256": "3b4c2ce8af218861621b5e6fc4646d3fd3fe37d5e5d48ecf8ed4d7d0cb16815b"
+    },
+    {
+      "file": "worker/video-engine/src/MainVideo.tsx",
+      "sha256": "fe4b72c1cd7c546d76ec73dc3b390a335bc590715745572225d0ecc3fbb9da0d"
+    },
+    {
+      "file": "worker/video-engine/src/Root.tsx",
+      "sha256": "22fc9ac614d9ce96aeed6718cd1c9f233475f9de41e4912b90f2b556bc42c0f6"
+    },
+    {
+      "file": "worker/video-engine/src/storyboard-catalog.json",
+      "sha256": "a01e4f4307aae418e689bec0c7c0c9830accf6e3362325acb59f7e96ccb42246"
+    },
+    {
+      "file": "worker/video-engine/src/avatar/mentor.ts",
+      "sha256": "f9344e40a33849ba25fa00ac6712570dc5de7ac0938f55a1976b35c5338a9023"
+    },
+    {
+      "file": "worker/video-engine/src/avatar/world.ts",
+      "sha256": "f6b7667ab889cc6de81a6c72586019ab36f0980806291159b74954126e0ba203"
+    },
+    {
+      "file": "worker/video-engine/src/avatar/Presenter.tsx",
+      "sha256": "924bd9da1b66a978444aeb74ab8020ab6d2da8cdf15b2db3f38e3363761f27f1"
+    },
+    {
+      "file": "worker/video-engine/src/avatar/immersive.ts",
+      "sha256": "db4947e4429b1a4c70b9182a0baa66cae4136a13adfc43bc5f7bba92e7247349"
+    },
+    {
+      "file": "worker/video-engine/src/avatar/ImmersivePresenter.tsx",
+      "sha256": "36f9688714539b404708340bee3b7108f1db9abff1f49f1215763cb9dd186abc"
+    },
+    {
+      "file": "worker/video-engine/src/avatar/logic.ts",
+      "sha256": "7c0ee695627e6c05cd41e09123209d2edfc76a43d047e8c23397a7eba11a3da3"
+    },
+    {
+      "file": "worker/video-engine/src/avatar/mentor-rig.json",
+      "sha256": "d835475eee039682af8150e3cfd3250f300e018d00f885c622ec28b69d935091"
+    },
+    {
+      "file": "worker/video-engine/src/index.ts",
+      "sha256": "1070077fdea812f6cfac0d3d7930fdcd70f450edc5ac0a341d1b2a1237a788e5"
+    },
+    {
+      "file": "worker/video-engine/src/StoryboardWorld.ts",
+      "sha256": "b67b7da13d7da9fbb1ad4e3f2b46e2c673a115441fa1fb15e411c721ca1ebbf0"
+    },
+    {
+      "file": "worker/video-engine/src/manifest.json",
+      "sha256": "8bdc7b9fa8094d24d878a1cd53d7c7a4b7de07cd2d1dd1720d03d8b392eba690"
+    },
+    {
+      "file": "worker/video-engine/src/CloudWalkthroughTemplate.tsx",
+      "sha256": "0749c4fc88b9a5584bf458588a88297ebfa35df202c82e0b0090bf7d6812661b"
+    },
+    {
+      "file": "worker/video-engine/src/SoftwareWorld.tsx",
+      "sha256": "7a870beac4f12bc46f890aa700ec0299a5a5cc1906fcbd8244020802f5988796"
+    },
+    {
+      "file": "worker/video-engine/examples/render_avatar_showcase.mjs",
+      "sha256": "100674f3134edb95cff746578ccec2a3c8fb5e5143958fe3ae4b10be7b0ed771"
+    },
+    {
+      "file": "worker/video-engine/examples/futuristic-technical-presenter.json",
+      "sha256": "0d618dc2d881de98b0ac0c7597e55a01fbc15638cb1d58d8b7eed3d249b6c94a"
+    },
+    {
+      "file": "worker/video-engine/examples/create_avatar_showcases.py",
+      "sha256": "6f8e16140f84ab03dfa889b352051487e6ee2437300a62942535ff9be6977f25"
+    },
+    {
+      "file": "worker/video-engine/examples/avatar-technical-presenter.json",
+      "sha256": "d6bb1dacb49146b5c526289f8832865541e54a75ebc5294b00535cc7a1074fe6"
+    },
+    {
+      "file": "worker/video-engine/examples/universe-oauth-demo.json",
+      "sha256": "af80073592c970ae649087cdc15f647d34cb02afdb088369f46201f4bb8743d1"
+    },
+    {
+      "file": "worker/video-engine/examples/cartoon-agentic-presenter.json",
+      "sha256": "68a67b08449dd5346be6c83b157d55f35daf79d3a0cda37fc02eb60f0e95c3f2"
+    },
+    {
+      "file": "worker/video-engine/examples/universe-glassmorphism-demo.json",
+      "sha256": "bf8120e274b08c0b224d55d126c5f23c1ef642c0c115071ca1ab01563e7642c4"
+    },
+    {
+      "file": "worker/video-engine/examples/build_mentor_rig.py",
+      "sha256": "ad80c5487f54b9dfb9f1c75e4cd4a192f46f6ce694da5f9083ac845d2cee6e13"
+    },
+    {
+      "file": "worker/video-engine/examples/rasterize_mentor.py",
+      "sha256": "413143028ed4adcf4c16745dba2b5938478b896c6771c80b75aba43c29166aa7"
+    },
+    {
+      "file": "worker/video-engine/examples/avatar-agentic-presenter.json",
+      "sha256": "7b8a366807ff08201662041eba145eb8328457b114291e2da17889d1c861124b"
+    },
+    {
+      "file": "worker/video-engine/examples/60fps-check.json",
+      "sha256": "cbfbeb9fcb7eb4fe3784df7ce851aa7b877a9ea970ce0579d5e2bab55126cb74"
+    },
+    {
+      "file": "worker/video-engine/examples/cartoon-technical-presenter.json",
+      "sha256": "076c86106fd3ec8214c0091ddbd83e6a072934ae638cc1d5470ab21ba1c732fb"
+    },
+    {
+      "file": "worker/video-engine/examples/create_mentor_showcase.py",
+      "sha256": "e03a5383c5af1d3a2f00c3ac571b57359bed4ce4778d61cd91aecaf215cab0c5"
+    },
+    {
+      "file": "worker/video-engine/examples/storyboard-03-developer-insights.json",
+      "sha256": "02a382aa8dff442aa45006514db9d778ddc2a97f57ae4aac2dd57e3494dee85b"
+    },
+    {
+      "file": "worker/video-engine/examples/mcp-demo.json",
+      "sha256": "06bff85b281a2455f7ab8d3043e3876fae32806dc65125711c7549b867be756d"
+    },
+    {
+      "file": "worker/video-engine/examples/immersive-presenter-showcase.json",
+      "sha256": "425a36c9e1b796439019e01632ed3c256bff502e08f9a4e425b1f4e93614ddba"
+    },
+    {
+      "file": "worker/video-engine/examples/code-demo.json",
+      "sha256": "852cbe346dcaf7efb0b03f878ff2e2f7c869808d1995d20954e7c0616c283ea3"
+    },
+    {
+      "file": "worker/video-engine/examples/futuristic-agentic-presenter.json",
+      "sha256": "de4f309c8e613bae44467b0e0397e943254a71ff442cdea61753b30f2cb8984e"
+    },
+    {
+      "file": "worker/video-engine/examples/storyboard-02-agentic-workflows.json",
+      "sha256": "0f0f07fd7774aca73c2afb13aa646e353177b65b045000dfa989e4f3af5df131"
+    },
+    {
+      "file": "worker/video-engine/examples/mentor-presenter.json",
+      "sha256": "79b181a572c7fa4246266b373351d817aa20da6d6ea26662780b49a0414d2649"
+    },
+    {
+      "file": "worker/video-engine/examples/colorful-universe-showcase.json",
+      "sha256": "6dc373507f881c477f63b37d8617f709b5cd90a5732d23e2abae9c794f82cc6f"
+    },
+    {
+      "file": "worker/video-engine/examples/storyboard-01-technical-hooks.json",
+      "sha256": "6efd8ad1b54fa63e94e4d92c0313bb1d9ad37d2898ade57dee787a2ff96adc19"
+    },
+    {
+      "file": "worker/video-engine/examples/verify_mouth_mask.py",
+      "sha256": "57146240c8a391e7a93a125f9aa0b5a912d7880503d2593ed5d787f015b517e9"
+    },
+    {
+      "file": "worker/video-engine/examples/build_mouth_atlas.py",
+      "sha256": "f2fc1d2cc5e5f8ee6c067e16be279f90cd798c1b8119ea7870a12672a250beb0"
+    },
+    {
+      "file": "worker/video-engine/examples/export_avatar_showcase.py",
+      "sha256": "c39d47448d3cebe6091c4474a547a12a3fa312e34986387bfb33fce5989c80bf"
+    },
+    {
+      "file": "worker/video-engine/examples/futuristic-sync-presenter.json",
+      "sha256": "556b4edd7cfd267482ddfded2b3a1671a6972b243211064b9c4a11c5f746e879"
+    },
+    {
+      "file": "worker/video-engine/examples/create_storyboard_showcases.py",
+      "sha256": "fcd9496c9435a5153687ccd9c4714ac3138fa331f5db66efca21df6c8a1bcdfc"
+    },
+    {
+      "file": "worker/voice_profile.py",
+      "sha256": "36c0117f46ac3da980d367772dbbf2fcdacb0c207e5d7cbaddc33e119aa5fb3a"
+    },
+    {
+      "file": "worker/production.py",
+      "sha256": "cf609c09b06a12ec54a80c0cc780c17ff269647c3569a386a442c36873549bf6"
+    },
+    {
+      "file": "apps/web/app/universe/colorful.d.mts",
+      "sha256": "c49a6554ca2897816a9b2202f7423f64a0550c51f3888a1b24540fd6b8708404"
+    },
+    {
+      "file": "apps/web/app/universe/colorful.mjs",
+      "sha256": "102d932f369066c110727e8bdab004171bbb8d1a07a8ad2ce6ea6d1d5b150207"
+    },
+    {
+      "file": "apps/web/app/universe/render.mjs",
+      "sha256": "de91dfaf2bdb824500ee4144a00cf52be64ad9f7d7d4078cef954c67638525da"
+    },
+    {
+      "file": "apps/web/app/universe/UniverseSettings.tsx",
+      "sha256": "5659aa5b236ff49539fb04a55a700d94b03d68813193edff1658a66f79285e6b"
+    },
+    {
+      "file": "apps/web/app/universe/catalog.json",
+      "sha256": "1f35c1896aeb6c18c60dac39f2d8fb7f196657ea65987623cc6d63785cf9dcd5"
+    },
+    {
+      "file": "apps/web/app/universe/config.ts",
+      "sha256": "4ba2c0c06f11ce3c67a52639686d60efb344bc704010ddd4c5d4b1ccb4cd0389"
+    },
+    {
+      "file": "apps/web/app/universe/render.d.mts",
+      "sha256": "5eb9e935d6874eb3151e07a571c34104ca04de4aaafb3f96864e8db3972bb706"
+    }
+  ]
+}

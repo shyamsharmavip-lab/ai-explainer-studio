@@ -2,6 +2,8 @@ import React,{useEffect,useLayoutEffect} from "react";
 import {useCurrentFrame,useVideoConfig,staticFile,delayRender,continueRender,cancelRender} from "remotion";
 import {mentorDraw,paintMentor,MENTOR_CANVAS,mouthNames,type MouthTextures,createTextureWorkspace,type TextureWorkspace} from "./mentor";
 import {wardrobeFor,walkPose,immersiveMentorPose} from "./immersive";
+import type {GaitPose} from "./chase";
+import type {MentorPose} from "./mentor";
 import type {AvatarConfig,AvatarPlacement,Rect,SpeechScene,PresenceWindow} from "./logic";
 const W=720,H=1330,LEG_W=340,LEG_H=635,WAIST=584,LEG_X=1.37;
 const load=(p:string)=>new Promise<HTMLImageElement>((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(Error("Presenter asset unavailable: "+p));image.src=staticFile(p)});
@@ -30,8 +32,8 @@ function paintLeg(ctx:CanvasRenderingContext2D,image:HTMLImageElement,side:numbe
   ctx.drawImage(image,sx,top,sw,dy,sx,top,sw,dy);ctx.restore();
  }
 }
-type Props={scene:SpeechScene;config:AvatarConfig;position:AvatarPlacement;rect:Rect;speed:number;window?:PresenceWindow;universeStyle?:string;grounding?:boolean};
-export const ImmersivePresenter:React.FC<Props>=({scene,config,position,rect,speed,window,universeStyle,grounding=true})=>{
+type Props={scene:SpeechScene;config:AvatarConfig;position:AvatarPlacement;rect:Rect;speed:number;window?:PresenceWindow;universeStyle?:string;grounding?:boolean;action?:{gait:GaitPose;pose:MentorPose}};
+export const ImmersivePresenter:React.FC<Props>=({scene,config,position,rect,speed,window,universeStyle,grounding=true,action})=>{
  const frame=useCurrentFrame(),{fps}=useVideoConfig(),outfit=wardrobeFor(universeStyle,config.outfit);
  const [assets,setAssets]=React.useState<{texture:HTMLImageElement;legs:HTMLImageElement;mouths:MouthTextures}|null>(null);
  const [handle]=React.useState(()=>delayRender("Load immersive mentor assets"));
@@ -42,19 +44,19 @@ export const ImmersivePresenter:React.FC<Props>=({scene,config,position,rect,spe
  Promise.all([load("avatar/rigged/texture.png"),load("avatar/immersive/"+outfit.trousers+".png"),...mouthNames.map(n=>load("avatar/rigged/mouth/"+n+".png"))]).then(([texture,legs,...mouths])=>{if(active){setTinted(tintJacket(texture,outfit.jacket));setAssets({texture,legs,mouths:Object.fromEntries(mouthNames.map((n,i)=>[n,mouths[i]])) as MouthTextures})}}).catch(e=>{if(active)cancelRender(e)});
  return ()=>{active=false;release()}},[handle,outfit.trousers,outfit.jacket]);
  const win=window||{start:0,end:scene.durationInFrames,sceneIndex:0,position};
- const gait=walkPose(frame,fps,win,position,config.walking!==false);
+ const gait=action?.gait??walkPose(frame,fps,win,position,config.walking!==false);
  useLayoutEffect(()=>{
  if(!assets||!tinted||!canvas.current)return;
  const ctx=canvas.current.getContext("2d");if(!ctx){cancelRender(Error("Canvas unavailable"));return}
  if(!upper.current){upper.current=document.createElement("canvas");upper.current.width=MENTOR_CANVAS.width;upper.current.height=MENTOR_CANVAS.height;work.current=createTextureWorkspace()}
  const torso=upper.current.getContext("2d")!;
  // The original face/viseme atlas remains unchanged; tint is isolated to jacket pixels.
- paintMentor(torso,tinted,mentorDraw(immersiveMentorPose(scene,frame,fps,speed,config,position,win)),assets.mouths,work.current!);
+ paintMentor(torso,tinted,mentorDraw(action?.pose??immersiveMentorPose(scene,frame,fps,speed,config,position,win)),assets.mouths,work.current!);
  ctx.clearRect(0,0,W,H);
  if(grounding){ctx.save();ctx.translate(W/2+gait.root,WAIST+LEG_H-3);ctx.scale(1,.15);const shadow=ctx.createRadialGradient(0,0,10,0,0,205);shadow.addColorStop(0,"#020713B0");shadow.addColorStop(1,"#02071300");ctx.fillStyle=shadow;ctx.fillRect(-205,-205,410,410);ctx.restore();}
  paintLeg(ctx,assets.legs,0,gait.left,gait.root,gait.bob);paintLeg(ctx,assets.legs,1,gait.right,gait.root,gait.bob);
  ctx.drawImage(upper.current,(W-MENTOR_CANVAS.width)/2+gait.root,9+gait.bob);release();
- },[frame,fps,speed,config,position,assets,tinted,grounding,scene,win,gait]);
+ },[frame,fps,speed,config,position,assets,tinted,grounding,scene,win,gait,action]);
  const scale=Math.min(rect.width/W,rect.height/H),w=W*scale,h=H*scale;
  return <canvas ref={canvas} width={W} height={H} style={{position:"absolute",left:rect.left+(rect.width-w)/2,top:rect.top+rect.height-h,width:w,height:h,zIndex:5,pointerEvents:"none"}}/>;
 };

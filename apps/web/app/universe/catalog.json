@@ -529,5 +529,110 @@
     "collection": "colorful",
     "asset": "universe/colorful/space-carnival.webp",
     "particle": "sparkle"
+  },
+  {
+    "id": "tech-detective",
+    "name": "Tech Detective",
+    "description": "Investigate a neon tech city with holographic evidence, scanning magnifiers and execution clues.",
+    "accent": "#86F0FF",
+    "secondary": "#C8A3FF",
+    "base": "#251D48",
+    "keywords": [
+      "tech detective",
+      "mystery debugging",
+      "error investigation",
+      "root cause analysis"
+    ],
+    "collection": "adventure"
+  },
+  {
+    "id": "bug-hunter",
+    "name": "Bug Hunting",
+    "description": "Track animated digital bugs along circuit pathways and contain them with corrective energy.",
+    "accent": "#80F5AC",
+    "secondary": "#FFAD75",
+    "base": "#151D3A",
+    "keywords": [
+      "bug hunting",
+      "bug hunter",
+      "digital bug",
+      "bug chase"
+    ],
+    "collection": "adventure"
+  },
+  {
+    "id": "detective-bug-hunter",
+    "name": "Tech Detective × Bug Hunter · Cinematic 3D",
+    "description": "Physically rendered detective office, animated 3D bug sprites and a coordinated full-body presenter chase, grab and hold.",
+    "accent": "#6CE9F4",
+    "secondary": "#A887F8",
+    "base": "#251D48",
+    "keywords": [
+      "detective bug hunter",
+      "detective bug hunting",
+      "tech adventure universe",
+      "debugging adventure",
+      "detective x bug hunter",
+      "detective and bug hunter",
+      "detective and bug hunting"
+    ],
+    "collection": "adventure"
+  },
+  {
+    "id": "detective-bug-hunter-classic",
+    "name": "Tech Detective × Bug Hunter (Classic 2.5D)",
+    "description": "Original neon 2.5D adventure with animated evidence, bugs and containment field.",
+    "accent": "#6CE9F4",
+    "secondary": "#A887F8",
+    "base": "#251D48",
+    "keywords": [
+      "classic bug hunter",
+      "classic tech adventure"
+    ],
+    "collection": "adventure"
+  },
+  {
+    "id": "neon-detective-office",
+    "name": "Neon Detective Office",
+    "description": "Cinematic purple and cyan detective workstation, case board, city window and an open teaching floor.",
+    "accent": "#6CE9F4",
+    "secondary": "#C38CFF",
+    "base": "#241A47",
+    "keywords": [
+      "neon detective office",
+      "detective room",
+      "investigation office"
+    ],
+    "collection": "office"
+  },
+  {
+    "id": "sunlit-startup-office",
+    "name": "Sunlit Startup Studio",
+    "description": "A warm, bright developer office with teal desks, modern seating, indoor plants and daylight.",
+    "accent": "#70E8D1",
+    "secondary": "#FFD081",
+    "base": "#1B4F52",
+    "keywords": [
+      "sunlit startup studio",
+      "startup office",
+      "modern office room",
+      "developer workspace"
+    ],
+    "collection": "office"
+  },
+  {
+    "id": "cyber-command-office",
+    "name": "Cyber Command Office",
+    "description": "Dark professional command room with multiple large monitoring screens, dramatic cyan and magenta accents.",
+    "accent": "#7CE7FF",
+    "secondary": "#FF9BD2",
+    "base": "#142C46",
+    "keywords": [
+      "cyber command office",
+      "command center office",
+      "monitoring room",
+      "security operations office"
+    ],
+    "collection": "office"
   }
 ]

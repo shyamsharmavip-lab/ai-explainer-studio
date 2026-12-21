@@ -43,3 +43,16 @@ test("immersive mode preserves exact presence budget and old defaults",()=>{
  const windows=avatarWindows(Array(4).fill(scene),{...cfg,presence:65});
  assert.equal(windows.reduce((s,w)=>s+w.end-w.start,0),312);
 });
+
+test("adventure outfits, phase-directed gestures and mouth rig remain compatible",()=>{
+ const ids=["tech-detective","bug-hunter","detective-bug-hunter"];
+ assert.equal(new Set(ids.map(id=>wardrobeFor(id).jacket)).size,3);
+ for(const id of ids)assert(fs.existsSync("public/avatar/immersive/"+wardrobeFor(id).trousers+".png"));
+ const source={...scene,phase:"EXPLAIN",adventure_phase:"investigate"};
+ assert.equal(interaction(source,78,30,win,"left",true).kind,"inspect");
+ assert.equal(interaction({...source,adventure_phase:"hunt"},78,30,win,"left",true).kind,"track");
+ assert.equal(interaction({...source,adventure_phase:"fix"},78,30,win,"left",true).kind,"contain");
+ assert.equal(interaction({...source,adventure_phase:"resolve"},78,30,win,"left",true).kind,"celebrate");
+ assert.deepEqual(immersiveMentorPose(source,78,30,1,cfg,"left",win).mouth,mentorPose(source,78,30,1,cfg,"left").mouth);
+ assert.deepEqual(immersiveMentorPose(source,78,30,1,{...cfg,gestures:false},"left",win),mentorPose(source,78,30,1,{...cfg,gestures:false},"left"));
+});
