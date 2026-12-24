@@ -158,6 +158,11 @@ jobs:
             --audio-codec=aac \
             --pixel-format=yuv420p --gl=angle --concurrency=2 --crf=18
 
+      - name: Fit MP4 to Supabase storage budget
+        env:
+          VIDEO_MAX_BYTES: ${{ vars.VIDEO_MAX_BYTES }}
+        run: python worker/storage_budget.py worker/video-engine/out/final.mp4
+
       - name: Validate Export with FFprobe
         env:
           ASPECT_RATIO: ${{ github.event.inputs.aspect_ratio }}
@@ -210,6 +215,13 @@ jobs:
               )
 
           if not upload.ok:
+              from pathlib import Path
+              error = Path("worker/.cache/job_error.txt")
+              error.parent.mkdir(parents=True, exist_ok=True)
+              if upload.status_code == 413 or "EntityTooLarge" in upload.text:
+                  error.write_text("Supabase rejected the MP4 size. Check global and videos bucket limits; lower VIDEO_MAX_BYTES and rerun.", encoding="utf-8")
+              else:
+                  error.write_text(f"Supabase video upload failed (HTTP {upload.status_code}).", encoding="utf-8")
               print("Supabase upload failed:", upload.status_code, upload.text)
               upload.raise_for_status()
 
